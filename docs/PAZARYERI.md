@@ -146,6 +146,15 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   hazırlanır. E-fatura entegratörü açıksa kendiliğinden kesilir ve satıcıya gider; değilse ekranda bekler, muhasebeden kesilip numarasıyla
   "Kesildi" işaretlenir. Satıcı Finans › Faturalarım'dan indirir. Tutarlar KDV dahil kabul edilir (komisyonun üstüne ayrıca KDV eklenmez).
 
+## Destek ve duyurular (28 Aralık 2026, `modules/support`)
+
+- **Müşteri:** /destek formu (üye olmadan da), sipariş sayfasından siparişe bağlı açılır; en çok 3 ekran görüntüsü ya da PDF. Üye olmayan
+  müşteri talebi e-postasındaki gizli bağlantıdan takip eder; üye Hesabım › Destek taleplerim'den görür.
+- **Satıcı:** Satıcı paneli › Destek'ten Rafımda'ya talep açar.
+- **Ekip:** Müşteri iletişimi › Destek talepleri: açık, süresi geçen, yanıtlanan, kapanan, bana atanan; öncelik, iç not (müşteri görmez), yanıtta
+  müşteriye e-posta. İlk yanıt hedefi ayardan (varsayılan 24 saat).
+- **Duyurular:** Pazaryeri › Satıcı duyuruları; satıcı panelinde okunmamış duyuru uyarısı, isteğe bağlı bütün onaylı satıcılara e-posta.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Satıcının XML ile otomatik ürün aktarımı ve öğrenen kategori eşleme sonraki iş (Excel ile toplu yükleme var).

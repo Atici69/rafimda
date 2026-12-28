@@ -1,4 +1,5 @@
 <?php /** @var array $counts @var array $products @var array|null $balance @var int $late @var array $vendor */ ?>
+<?= implode('', (array) app()->events()->filter('vendor.panel.dashboard_alerts', [], ['vendor' => $vendor])) /* modüllerin kaçışladığı uyarılar */ ?>
 <?php if ($late > 0): ?><div class="alert alert-warning"><?= $late ?> paketin son kargoya veriliş tarihi geçti. <a href="<?= e(url('/satici-paneli/siparisler?durum=processing')) ?>">Siparişlere git</a></div><?php endif; ?>
 <?php if ($products['rejected'] > 0): ?><div class="alert alert-error"><?= $products['rejected'] ?> ürününüz onaylanmadı. <a href="<?= e(url('/satici-paneli/urunler?durum=rejected')) ?>">Sebeplerini görün</a></div><?php endif; ?>
 <div class="stat-grid">

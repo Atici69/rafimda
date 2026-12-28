@@ -133,7 +133,8 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
         <?php $fp = $store->footerPages(); ?>
         <div><h4>Kurumsal</h4><ul><?php foreach ($fp['kurumsal'] ?? [] as $pg): ?><li><a href="<?= e(url('/sayfa/' . $pg['slug'])) ?>"><?= e($pg['title']) ?></a></li><?php endforeach; ?></ul></div>
         <div><h4>Yardım</h4><ul><?php foreach ($fp['yardim'] ?? [] as $pg): ?><li><a href="<?= e(url('/sayfa/' . $pg['slug'])) ?>"><?= e($pg['title']) ?></a></li><?php endforeach; ?>
-            <li><a href="<?= e(url('/sss')) ?>">Sık sorulan sorular</a></li><li><a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a></li></ul></div>
+            <li><a href="<?= e(url('/sss')) ?>">Sık sorulan sorular</a></li><li><a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a></li>
+            <?php if (app()->container->has('support')): ?><li><a href="<?= e(url('/destek')) ?>">Destek talebi</a></li><?php endif; ?></ul></div>
         <div class="contact"><h4>İletişim</h4>
             <?php if ($v = setting('site.phone')): ?><div><?= ic('phone', 18) ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $v)) ?>"><?= e($v) ?></a></div><?php endif; ?>
             <?php if ($wa): ?><div><?= ic('wa', 18) ?><a href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp destek hattı</a></div><?php endif; ?>
