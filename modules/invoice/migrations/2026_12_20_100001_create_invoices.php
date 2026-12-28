@@ -12,7 +12,7 @@ return [
             $t->string('provider', 30);
             $t->string('kind', 12);                    // e-arsiv | e-fatura
             $t->string('status', 12)->default('pending');   // pending | issued | failed | cancelled
-            $t->string('number', 40);                   // GİB fatura no (ör. SPG2026000000001)
+            $t->string('number', 40);                   // GİB fatura no (ör. RFM2026000000001)
             $t->string('uuid', 64);                     // ETTN
             $t->string('pdf_path', 255);                // storage/invoices altındaki kopya
             $t->string('pdf_url', 500);

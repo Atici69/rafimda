@@ -474,7 +474,7 @@ final class Catalog
                 $db->update('products', $row, ['id' => $id]);
             } else {
                 if (empty($row['sku'])) {
-                    $row['sku'] = 'SPG-' . strtoupper(bin2hex(random_bytes(3)));
+                    $row['sku'] = 'RFM-' . strtoupper(bin2hex(random_bytes(3)));
                 }
                 $row['created_at'] = $row['updated_at'];
                 $row += ['specs' => '[]', 'description' => ''];

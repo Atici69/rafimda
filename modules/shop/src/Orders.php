@@ -112,7 +112,7 @@ final class Orders
                     'ip' => (string) ($data['ip'] ?? ''), 'user_agent' => mb_substr((string) ($data['user_agent'] ?? ''), 0, 255), 'stock_restored' => 0,
                     'created_at' => $db->now(), 'updated_at' => $db->now(),
                 ]);
-                $number = strtoupper(setting('shop.order_prefix', 'SPG')) . (100000 + $id);
+                $number = strtoupper(setting('shop.order_prefix', 'RFM')) . (100000 + $id);
                 $db->update('orders', ['number' => $number], ['id' => $id]);
                 foreach ($items as $i) {
                     $db->insert('order_items', ['order_id' => $id, 'product_id' => (int) $i['product']['id'], 'variant_id' => (int) ($i['variant']['id'] ?? 0),

@@ -103,7 +103,7 @@ final class Banks
         return $out;
     }
 
-    /** Banka sipariş no'su: harf/rakam, her denemede tekil (SPG100245T12345678) */
+    /** Banka sipariş no'su: harf/rakam, her denemede tekil (RFM100245T12345678) */
     public static function oid(string $number): string
     {
         return preg_replace('/[^A-Za-z0-9]/', '', $number) . 'T' . substr((string) time(), -6) . random_int(10, 99);

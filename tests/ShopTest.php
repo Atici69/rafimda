@@ -82,7 +82,7 @@ final class ShopTest extends TestCase
         $this->assertSame(302, $r->status);
         $o = $app->db()->first('SELECT * FROM orders');
         $this->assertSame('pending', $o['status']);
-        $this->assertSame('SPG' . (100000 + (int) $o['id']), $o['number']);
+        $this->assertSame('RFM' . (100000 + (int) $o['id']), $o['number']);
         $this->assertSame(649.9, (float) $o['grand_total']);
         $this->assertSame(3, (int) $app->db()->value('SELECT stock FROM products WHERE id = ?', [$pid]), 'stok sipariş anında düşmeli');
         $this->assertContains('/siparis/' . $o['track_token'] . '/ode', $r->headers['Location']);

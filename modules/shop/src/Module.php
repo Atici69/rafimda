@@ -97,7 +97,7 @@ final class Module extends BaseModule
 
         $ev->on('admin.settings.sections', function (array $sections) {
             $sections[] = ['title' => 'Satış', 'fields' => [
-                ['key' => 'shop.order_prefix', 'label' => 'Sipariş numarası ön eki', 'type' => 'text', 'help' => 'Varsayılan: SPG (ör. SPG100245)'],
+                ['key' => 'shop.order_prefix', 'label' => 'Sipariş numarası ön eki', 'type' => 'text', 'help' => 'Varsayılan: RFM (ör. RFM100245)'],
                 ['key' => 'shop.unpaid_cancel_hours', 'label' => 'Ödemesi tamamlanmayan kartlı siparişi kaç saat sonra iptal et', 'type' => 'number', 'help' => 'Stok geri eklenir. Varsayılan: 2'],
                 ['key' => 'shop.points_enabled', 'label' => 'Rafımda puanı açık', 'type' => 'bool'],
                 ['key' => 'shop.points_percent', 'label' => 'Teslim edilen siparişte kazanılan puan (%)', 'type' => 'number', 'help' => '1 puan = 1 TL. Varsayılan: 1'],
