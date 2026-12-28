@@ -325,7 +325,7 @@ class StoreController extends Controller
         if (!$ids) {
             return [];
         }
-        return $this->app->db()->all('SELECT id, name FROM brands WHERE id IN (' . implode(',', $ids) . ') ORDER BY name');
+        return $this->app->db()->all('SELECT id, name FROM brands WHERE active = 1 AND id IN (' . implode(',', $ids) . ') ORDER BY name');
     }
 
     /**

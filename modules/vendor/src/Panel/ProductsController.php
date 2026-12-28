@@ -448,8 +448,8 @@ final class ProductsController extends PanelController
         $slug = slugify($name);
         $id = (int) $db->value('SELECT id FROM brands WHERE slug = ?', [$slug]);
         if (!$id) {
-            $id = $db->insert('brands', ['name' => mb_substr($name, 0, 120), 'slug' => $slug, 'description' => '', 'active' => 1, 'created_at' => $db->now(), 'updated_at' => $db->now()]);
-            $this->app->events()->dispatch('brand.saved', ['id' => $id]);
+            // listede olmayan marka Rafımda onayına düşer; onaylanana kadar vitrinde marka olarak görünmez
+            $id = (int) $this->app->container->get('vendor.brands')->request($name, $this->vendorId());
         }
         return $id;
     }

@@ -418,7 +418,7 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 | Varyantlı ürün ekleme (renk, beden) | İkisi | ✓ Var (PR #5) | Orta | Açılış |
 | Yaprak kategori seçimi ve kategoriye göre zorunlu özellikler | İkisi | ✓ Var (PR #2: yaprak kategori kuralı ayarla açılıp kapanır) | Büyük | Açılış |
 | Özellik değerini listeden seçme veya izin varsa elle yazma | İkisi | ✓ Var (PR #2) | (üstteki işe dahil) | Açılış |
-| Marka listesi, marka ekleme talebi | İkisi | Kısmen (marka yönetimde) | Küçük | Açılış |
+| Marka listesi, marka ekleme talebi | İkisi | ✓ Var (PR #PR #33: satıcının yazdığı yeni marka onaya düşer; yönetim onaylar, var olan markayla birleştirir ya da gerekçeyle reddeder) | Küçük | Açılış |
 | Barkoddan kategori ve katalog bilgisi bulma | Trendyol | Yok | Orta | Sonra |
 | Katalogdaki ürüne teklif ekleyerek hızlı listeleme | İkisi | Yok (Rafımda’da her satıcının kendi sayfası var; karşılığı içeriği kopyalayıp kendi ilanını açmak) | Orta | Sonra |
 | Ürün videosu yükleme | Trendyol | Yok | Küçük | Sonra |
@@ -638,7 +638,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Şüpheli sipariş tespiti ve güvenlik iptali (satıcıya ceza yazılmaz) | Trendyol | Yok | Orta | Sonra |
 | Sahte yorum tespiti | İkisi | Yok | Orta | Sonra |
 | Riskli satıcı işareti ve izleme | Hepsiburada | Yok | Küçük | Sonra |
-| IBAN değişikliği, çok hızlı büyüyen yeni satıcı, ani fiyat düşüşü uyarıları | — (önerim) | Kısmen ✓ (PR #3: IBAN değişikliği onaya bağlı; diğer uyarılar yok) | Küçük | Açılış |
+| IBAN değişikliği, çok hızlı büyüyen yeni satıcı, ani fiyat düşüşü uyarıları | — (önerim) | ✓ Var (PR #3 IBAN onayı; PR #PR #33 risk uyarıları: ani fiyat düşüşü ve hızlı büyüyen yeni mağaza, sınırlar ayarda) | Küçük | Açılış |
 | Hakedişte şüpheli satıcının ödemesini bekletme | İkisi | ✓ Var (PR #17) | Küçük | Açılış |
 
 ### Kurallar ve şeffaflık
