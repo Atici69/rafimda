@@ -387,6 +387,48 @@ final class Vendors
     }
 
     /** Mağaza bilgileri (satıcı panelinden). IBAN ve vergi bilgisi buradan değişmez. @param array<string, mixed> $in */
+    /** Başarılı satıcı: puanı ve teslim edilen paket sayısı ayardaki sınırı geçen mağaza. */
+    public static function isTopSeller(array $v): bool
+    {
+        if (!empty($v['is_platform']) || $v['score'] === null) {
+            return false;
+        }
+        $min = (float) (parse_number(setting('vendor.top_score', '9')) ?? 9);
+        $orders = max(0, (int) (setting('vendor.top_min_orders', '20') ?: 20));
+        return (float) $v['score'] >= $min && (int) app()->db()->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'delivered'", [$v['id']]) >= $orders;
+    }
+
+    /** @return list<int> başarılı satıcıların numaraları (filtre için) */
+    public function topSellerIds(): array
+    {
+        $min = (float) (parse_number(setting('vendor.top_score', '9')) ?? 9);
+        $orders = max(0, (int) (setting('vendor.top_min_orders', '20') ?: 20));
+        return array_map('intval', array_column($this->app->db()->all("SELECT v.id FROM vendors v WHERE v.is_platform = 0 AND v.status = 'approved' AND v.score >= ?
+            AND (SELECT COUNT(*) FROM vendor_orders vo WHERE vo.vendor_id = v.id AND vo.status = 'delivered') >= ?", [$min, $orders]), 'id'));
+    }
+
+    /**
+     * Satıcı rozetleri: Resmi mağaza (ürünün markasının sahibi), Yetkili satıcı (marka yetki belgesi onaylı), Başarılı satıcı.
+     * @return list<array{label: string, hint: string}>
+     */
+    public function badges(array $v, int $brandId = 0): array
+    {
+        $out = [];
+        if ($brandId > 0 && empty($v['is_platform'])) {
+            $role = (string) $this->app->db()->value("SELECT role FROM brand_authorizations WHERE vendor_id = ? AND brand_id = ? AND status = 'approved'
+                AND (expires_at IS NULL OR expires_at >= ?) ORDER BY role = 'owner' DESC LIMIT 1", [$v['id'], $brandId, date('Y-m-d')]);
+            if ($role === 'owner') {
+                $out[] = ['label' => 'Resmi mağaza', 'hint' => 'Bu markanın sahibi; Rafımda belgeyle doğruladı'];
+            } elseif ($role === 'authorized') {
+                $out[] = ['label' => 'Yetkili satıcı', 'hint' => 'Marka yetki belgesi Rafımda tarafından onaylandı'];
+            }
+        }
+        if (self::isTopSeller($v)) {
+            $out[] = ['label' => 'Başarılı satıcı', 'hint' => 'Yüksek satıcı puanı ve çok sayıda teslim edilmiş sipariş'];
+        }
+        return $out;
+    }
+
     /** İade (teslim alma) adresi: satıcı ayrı adres girdiyse o, yoksa şirket adresi. @return array{name: string, phone: string, address: string, district: string, city: string} */
     public static function returnAddress(array $v): array
     {

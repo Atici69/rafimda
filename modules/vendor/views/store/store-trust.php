@@ -2,6 +2,7 @@
 <div class="store-trust" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px">
     <span class="badge" title="Zamanında kargo, iptal oranı, soru cevaplama ve müşteri puanından hesaplanır">Satıcı puanı: <strong><?= e(Scores::format($v['score'] === null ? null : (float) $v['score'])) ?></strong></span>
     <span class="muted small"><?= (int) $v['follower_count'] ?> takipçi</span>
+    <?php if (\Sp\Modules\Vendor\Vendors::isTopSeller($v)): ?><span class="badge badge-ok" title="Yüksek satıcı puanı ve çok sayıda teslim edilmiş sipariş">Başarılı satıcı</span><?php endif; ?>
     <form method="post" action="<?= e(url('/magaza/' . $v['slug'] . '/takip')) ?>" class="inline-form"><?= csrf_field() ?>
         <button class="btn <?= $following ? 'btn-light' : 'btn-primary' ?> btn-sm" aria-pressed="<?= $following ? 'true' : 'false' ?>"><?= $following ? 'Takip ediliyor' : 'Mağazayı takip et' ?></button>
     </form>

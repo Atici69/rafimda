@@ -18,6 +18,10 @@ final class TrustController extends StoreController
             throw new HttpException(404);
         }
         $back = '/magaza/' . $v['slug'];
+        $ref = (string) ($r->server['HTTP_REFERER'] ?? '');
+        if ($r->str('geri') === 'urun' && $ref !== '' && str_starts_with($ref, rtrim(url('/'), '/'))) {
+            $back = (string) (parse_url($ref, PHP_URL_PATH) ?: $back);
+        }
         $c = $this->app->container->get('customers')->current();
         if (!$c) {
             return $this->redirect('/hesabim/giris?next=' . rawurlencode($back), 'Mağazayı takip etmek için giriş yapın.', 'info');

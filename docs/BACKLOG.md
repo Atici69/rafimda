@@ -61,12 +61,12 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Marka filtresi (aramalı, popüler markalar üstte) | İkisi | Kısmen ✓ (PR #13: 8’den çok markada arama kutusu) | Küçük | Açılış |
+| Marka filtresi (aramalı, popüler markalar üstte) | İkisi | ✓ Var (PR #13 arama kutusu; PR #PRNO çok ürünlü markalar üstte, ürün sayısıyla) | Küçük | Açılış |
 | Fiyat aralığı: elle ve hazır aralıklar | İkisi | ✓ Var (PR #13: listedeki fiyatlardan 4 hazır aralık) | Küçük | Açılış |
 | Kategoriye özel özellik filtreleri (renk, beden, ebat, materyal, emiş gücü…) | İkisi | ✓ Var (PR #2) | Büyük | Açılış |
 | Filtre içinde arama ve “popüler filtreler” | Hepsiburada | Yok | Küçük | Sonra |
 | Ürün puanı filtresi (4,5+, 4+, 3+) | İkisi | ✓ Var (PR #13) | Küçük | Açılış |
-| Satıcı filtresi ve satıcı tipi (resmi, başarılı, yetkili satıcı) | İkisi | Kısmen ✓ (PR #13: satıcı filtresi puanla; satıcı tipi yok) | Küçük | Açılış |
+| Satıcı filtresi ve satıcı tipi (resmi, başarılı, yetkili satıcı) | İkisi | ✓ Var (PR #13 satıcı filtresi; PR #PRNO Resmi mağaza, Yetkili satıcı, Başarılı satıcı rozetleri ve "Başarılı satıcılar" filtresi) | Küçük | Açılış |
 | Kargo bedava, hızlı teslimat, yarın kargoda filtreleri | İkisi | ✓ Var (PR #13: kargo bedava, hızlı kargo = 1 iş gününde kargoda) | Küçük | Açılış |
 | Kuponlu, kampanyalı, fırsatlı, flaş, çok al az öde, birlikte al filtreleri | Trendyol | Yok | Küçük | Sonra |
 | Fiyat geçmişi filtresi (son 10/14/30/90 günün en düşüğü) | Trendyol | Yok (fiyat geçmişi tutulmuyor) | Orta | Sonra |
@@ -122,7 +122,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Açıklamada satıcının kargo notu, stok uyarısı, adet sınırı, barkod, iade koşulları | İkisi | ✓ Var (PR #PR #32: satıcının kargo notu, bir siparişte en fazla adet, barkod; stok uyarısı ve iade metni vardı) | Küçük | Açılış |
 | Ürün güvenliği bilgisi (üretici, ithalatçı, uyarılar) | Trendyol | ✓ Var (PR #5) | Küçük | Açılış |
 | “Hatalı içerik bildir”, “Geri bildirim ver”, “Şikâyet et” | İkisi | ✓ Var (PR #3: “Şikâyet et” formu, hatalı içerik sebebi dahil) | Küçük | Açılış |
-| Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | Kısmen ✓ (PR #8: ad, satıcı puanı, müşteri puanı, mağaza bağlantısı; takip düğmesi mağaza sayfasında) | Orta | Açılış |
+| Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | ✓ Var (PR #8 ad, puanlar, mağaza bağlantısı; PR #PRNO ürün sayfasında takip düğmesi, takipçi sayısı ve rozetler) | Orta | Açılış |
 | Resmi satıcı rozeti | İkisi | Yok | Küçük | Sonra |
 | Aynı ürünü satan diğer satıcılar | İkisi | Var (“Bu ürün diğer satıcılarda” kutusu) | — | — |
 | Benzer ürünler | İkisi | Var | — | — |

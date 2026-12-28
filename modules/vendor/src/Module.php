@@ -156,8 +156,11 @@ final class Module extends BaseModule
         $ev->on('storefront.product_after_buy', function (array $blocks, array $ctx) use ($app) {
             $p = $ctx['product'];
             $v = $app->container->get('vendors')->find((int) ($p['vendor_id'] ?? 0));
+            $cust = $app->container->has('customers') ? $app->container->get('customers')->id() : 0;
             $blocks[] = $app->view()->render('vendor::store/product-seller', [
                 'v' => $v, 'p' => $p, 'others' => (new StoreQuery($app))->otherSellers($p), 'rating' => $v ? (new StoreQuery($app))->rating((int) $v['id']) : null,
+                'badges' => $v ? $app->container->get('vendors')->badges($v, (int) ($p['brand_id'] ?? 0)) : [],
+                'following' => $v && $cust ? $app->container->get('vendor.followers')->follows((int) $v['id'], $cust) : false,
                 'estimate' => $v && !empty($ctx['in_stock']) ? Delivery::estimate(Delivery::shipDays($p, $v)) : null,
             ]);
             return $blocks;
@@ -264,6 +267,11 @@ final class Module extends BaseModule
             if (($ctx['query']['hizli'] ?? '') === '1') {
                 $f['max_ship_days'] = 1;
             }
+            if (($ctx['query']['basarili'] ?? '') === '1' && empty($ctx['base']['vendor'])) {
+                $top = app()->container->get('vendors')->topSellerIds();
+                $f['vendors'] = !empty($f['vendors']) ? array_values(array_intersect($f['vendors'], $top)) : $top;
+                $f['vendors'] = $f['vendors'] ?: [-1];
+            }
             return $f;
         });
         $ev->on('catalog.query_conditions', function (array $pair, array $f) {
@@ -288,6 +296,9 @@ final class Module extends BaseModule
         $ev->on('storefront.listing_facets', function (array $facets, array $ctx) use ($app) {
             $q = $ctx['query'];
             $html = '<section><h3>Kargo</h3><label><input type="checkbox" name="hizli" value="1"' . (($q['hizli'] ?? '') === '1' ? ' checked' : '') . '> Hızlı kargo (1 iş gününde kargoda)</label></section>';
+            if (empty($ctx['base']['vendor'])) {
+                $html .= '<section><h3>Satıcı tipi</h3><label><input type="checkbox" name="basarili" value="1"' . (($q['basarili'] ?? '') === '1' ? ' checked' : '') . '> Başarılı satıcılar</label></section>';
+            }
             if (empty($ctx['base']['vendor'])) {
                 $count = [];
                 foreach ($ctx['rows'] as $row) {
@@ -327,6 +338,11 @@ final class Module extends BaseModule
                 $qq = $q;
                 unset($qq['hizli']);
                 $chips[] = ['label' => 'Hızlı kargo', 'url' => '?' . http_build_query($qq)];
+            }
+            if (($q['basarili'] ?? '') === '1') {
+                $qq = $q;
+                unset($qq['basarili']);
+                $chips[] = ['label' => 'Başarılı satıcılar', 'url' => '?' . http_build_query($qq)];
             }
             return $chips;
         });
@@ -458,6 +474,8 @@ final class Module extends BaseModule
                 ['key' => 'vendor.ship_reminder_hours', 'label' => 'Kargo hatırlatması (son kargolama saatinden kaç saat önce)', 'type' => 'number', 'help' => 'Varsayılan: 6'],
                 ['key' => 'vendor.ship_reminder_sms', 'label' => 'Kargo hatırlatmasını SMS ile de gönder', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
                 ['key' => 'vendor.first_late_grace', 'label' => 'Satıcının ilk gecikmesi puana yazılmasın, yalnızca uyarı gitsin', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
+                ['key' => 'vendor.top_score', 'label' => 'Başarılı satıcı rozeti: en az satıcı puanı', 'type' => 'number', 'help' => '10 üzerinden. Varsayılan: 9'],
+                ['key' => 'vendor.top_min_orders', 'label' => 'Başarılı satıcı rozeti: en az teslim edilen paket', 'type' => 'number', 'help' => 'Varsayılan: 20'],
                 ['key' => 'vendor.brand_approval', 'label' => 'Satıcının yazdığı yeni marka onaydan sonra açılsın', 'type' => 'bool', 'default' => '1', 'help' => 'Açıkken listede olmayan marka Pazaryeri › Marka talepleri ekranında bekler; ürün bu sırada markasız görünür.'],
                 ['key' => 'vendor.alert_price_drop', 'label' => 'Ani fiyat düşüşü uyarısı (% düşüş)', 'type' => 'number', 'help' => 'Satıcı fiyatı bir seferde bu oranda ya da daha fazla düşürürse Risk uyarıları ekranına düşer. 0: kapalı. Varsayılan: 50'],
                 ['key' => 'vendor.alert_new_seller_sales', 'label' => 'Hızlı büyüyen yeni mağaza uyarısı (son 7 gün satış, TL)', 'type' => 'number', 'help' => 'Son 30 günde onaylanan mağaza 7 günde bu tutarı aşarsa uyarı. 0: kapalı. Varsayılan: 50000'],
