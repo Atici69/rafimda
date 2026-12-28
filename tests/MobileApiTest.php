@@ -178,4 +178,21 @@ final class MobileApiTest extends TestCase
         $this->assertContains('Siparişiniz kargoda', implode('|', $titles));
         $this->assertSame('ExponentPushToken[abcDEF1234567890]', array_values(array_filter($sent, fn($x) => str_contains($x['url'], 'exp.host')))[0]['body'][0]['to']);
     }
+
+    public function testAccountDeletionFromApp(): void
+    {
+        $app = $this->installedApp(['system', 'media', 'catalog', 'storefront', 'shop', 'shipping', 'marketing', 'mobileapi']);
+        [$st, $reg] = $this->api('POST', '/auth/register', ['email' => 'sil@test.local', 'password' => 'guclu-sifre-1', 'first_name' => 'Can', 'last_name' => 'Er', 'accept_terms' => true]);
+        $this->assertSame(201, $st);
+        $token = $reg['data']['token'];
+        [$st, $data] = $this->api('GET', '/me/data', [], $token);
+        $this->assertSame([200, 'sil@test.local'], [$st, $data['data']['hesap']['email']]);
+        [$st] = $this->api('POST', '/me/delete', ['password' => 'yanlis'], $token);
+        $this->assertSame(422, $st);
+        [$st] = $this->api('POST', '/me/delete', ['password' => 'guclu-sifre-1'], $token);
+        $this->assertSame(200, $st);
+        $this->assertSame(0, (int) $app->db()->value('SELECT COUNT(*) FROM mobile_tokens'));
+        [$st] = $this->api('GET', '/me', [], $token);
+        $this->assertSame(401, $st, 'silinen hesabın anahtarı geçersiz');
+    }
 }

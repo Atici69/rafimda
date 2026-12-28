@@ -19,6 +19,7 @@ final class Module extends BaseModule
         $c = $app->container;
         $c->set('cart', fn() => new Cart($app));
         $c->set('customers', fn() => new Customers($app));
+        $c->set('shop.privacy', fn() => new Privacy($app));
         $c->set('orders', fn() => new Orders($app));
         $c->set('payments', fn() => new Payments($app));
         $c->set('shop.mail', fn() => new ShopMail($app));
@@ -117,6 +118,11 @@ final class Module extends BaseModule
         $r->get('/hesabim/adresler', [AccountController::class, 'addresses']);
         $r->post('/hesabim/adresler', [AccountController::class, 'saveAddress']);
         $r->post('/hesabim/adresler/{id:int}/sil', [AccountController::class, 'deleteAddress']);
+        $r->get('/hesabim/verilerim', [AccountController::class, 'privacy']);
+        $r->post('/hesabim/verilerim/indir', [AccountController::class, 'exportData'])->middleware('throttle:5,600');
+        $r->post('/hesabim/verilerim/sil', [AccountController::class, 'deleteAccount'])->middleware('throttle:5,600');
+        $r->get('/hesabim/bildirimler', [AccountController::class, 'notifications']);
+        $r->post('/hesabim/bildirimler', [AccountController::class, 'saveNotifications']);
         $r->get('/hesabim/bilgiler', [AccountController::class, 'profile']);
         $r->post('/hesabim/bilgiler', [AccountController::class, 'saveProfile']);
         $r->get('/favoriler', [AccountController::class, 'favorites'])->name('favorites');

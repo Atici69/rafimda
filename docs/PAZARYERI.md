@@ -177,6 +177,13 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Kargo hatırlatması**: son kargolama saatine 6 saat kala (Ayarlar › Pazaryeri'den değişir) satıcıya bir kez e-posta ve SMS gider.
 - **Gecikme uyarısı**: süre geçince bir kez e-posta ve SMS gider. Satıcının ilk gecikmesi puanına ve performans raporuna yazılmaz, karar kayıtlarına "Uyarı verildi" olarak geçer (ayardan kapatılabilir).
 
+## Hesap, KVKK ve bildirimler (28 Aralık 2026)
+
+- **Kişisel verilerim** (Hesabım › Kişisel verilerim): "Verilerimi indir" hesap, adres, sipariş, favori, iade, yorum, alarm ve ileti izni kayıtlarını JSON dosyası olarak verir. "Hesabımı sil" şifre ve SİL onayı ister; ad, e-posta, telefon, adres, favori ve izinler silinir, yorumlar "Silinmiş üye" adıyla kalır, sipariş ve fatura kayıtları vergi mevzuatı gereği saklanır. Teslim edilmemiş sipariş ya da sonuçlanmamış iade varken silme yapılmaz. Talepler `privacy_requests` tablosuna e-posta açık yazılmadan kaydedilir.
+- **Mobil uygulama**: `POST /api/app/v1/me/delete` (şifreyle hesap silme, App Store ve Google Play kuralı) ve `GET /api/app/v1/me/data` (verilerimi indir).
+- **Bildirim tercihleri** (Hesabım › Bildirimler): kampanya e-postası ve SMS izni (İYS'ye bildirilir) ve "favorimdeki ürünün fiyatı düşünce e-posta" (varsayılan açık). Favoriye eklenen ürün için fiyat alarmı kendiliğinden kurulur; fiyat düşünce e-posta gider, aynı ürün için 7 gün içinde yeniden gönderilmez.
+- **Hoş geldin kuponu**: Ayarlar › Hoş geldin kuponu alanına bir kupon kodu yazılırsa yeni üyeye e-postayla gönderilir. Kuponu Pazarlama › Kuponlar'da "yalnızca ilk sipariş" ve "kişi başı 1" seçerek oluşturun. Tutar sizin kararınız; alan boşken kupon gönderilmez.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.

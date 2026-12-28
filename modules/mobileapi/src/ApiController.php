@@ -309,6 +309,32 @@ final class ApiController
         return $this->json(['data' => $this->me()]);
     }
 
+    /** Hesabı sil (App Store ve Google Play kuralı): şifreyle; web'deki "Hesabımı sil" ile aynı kurallar. */
+    public function deleteAccount(Request $r): Response
+    {
+        $this->bind($r);
+        $this->needCustomer();
+        $j = $r->json() + $r->post;
+        $err = $this->app->container->get('shop.privacy')->delete($this->customerId, (string) ($j['password'] ?? ''), $r->ip());
+        if ($err) {
+            return $this->error($err);
+        }
+        $db = $this->app->db();
+        $db->delete('mobile_tokens', ['customer_id' => $this->customerId]);
+        if ($db->tableExists('mobile_devices')) {
+            $db->delete('mobile_devices', ['customer_id' => $this->customerId]);
+        }
+        return $this->json(['data' => ['ok' => true, 'message' => 'Hesabınız silindi.']]);
+    }
+
+    /** Verilerimi indir (KVKK). */
+    public function exportData(Request $r): Response
+    {
+        $this->bind($r);
+        $this->needCustomer();
+        return $this->json(['data' => $this->app->container->get('shop.privacy')->export($this->customerId)]);
+    }
+
     public function orders(Request $r): Response
     {
         $this->bind($r);
