@@ -321,7 +321,7 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Sipariş, kargo, teslim, iade e-postaları | İkisi | Var | — | — |
-| SMS bildirimleri | İkisi | ✓ Var (PR #4 beş SMS firması; PR #PRNO sipariş alındı, paket başına kargoya verildi ve takip no, teslim, teslim edilemedi, iptal, para iadesi; yönetimden tek tek kapatılır, müşteri hesabından kapatır) | Küçük | Açılış |
+| SMS bildirimleri | İkisi | ✓ Var (PR #4 beş SMS firması; PR #PR #29 sipariş alındı, paket başına kargoya verildi ve takip no, teslim, teslim edilemedi, iptal, para iadesi; yönetimden tek tek kapatılır, müşteri hesabından kapatır) | Küçük | Açılış |
 | Uygulama anında bildirimi (push) | İkisi | Var (mobil uygulamada) | — | — |
 | Site içi bildirim merkezi | İkisi | Yok | Küçük | Sonra |
 | Bildirim tercihleri: hangi kanal, hangi konu (İYS ile uyumlu) | İkisi | ✓ Var (PR #20: kampanya e-posta/SMS, favori fiyat düşüşü) | Küçük | Açılış |
