@@ -40,6 +40,7 @@ final class Module extends BaseModule
                 ['key' => 'store.low_stock_badge', 'label' => '"Son X ürün" uyarısı (stok bu sayı ve altındaysa; 0 kapatır)', 'type' => 'number', 'help' => 'Boş bırakılırsa 3'],
                 ['key' => 'store.shipping_fee', 'label' => 'Kargo ücreti (TL)', 'type' => 'number'],
                 ['key' => 'store.dispatch_text', 'label' => 'Ürün sayfasında kargo bilgisi', 'type' => 'text', 'help' => 'Ör. "1-2 iş gününde kargoda"'],
+                ['key' => 'shop.installment_table', 'label' => 'Taksit tablosu (ürün sayfasında "Taksit seçenekleri" sekmesi)', 'type' => 'textarea', 'help' => 'Her satıra bir kart programı, "taksit=toplam vade farkı %" biçiminde. Ör. "Bonus: 2=0, 3=1.9, 6=4.5". Oranlar ödeme kuruluşunuzun oranlarıyla aynı olmalı. Boş: sekme gösterilmez.'],
                 ['key' => 'store.exchange_days', 'label' => 'Değişim/iade süresi (gün)', 'type' => 'number'],
                 ['key' => 'store.instagram', 'label' => 'Instagram adresi', 'type' => 'text'],
                 ['key' => 'store.facebook', 'label' => 'Facebook adresi', 'type' => 'text'],

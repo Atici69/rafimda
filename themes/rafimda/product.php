@@ -10,7 +10,8 @@ $this->extend('layout', ['title' => $title, 'description' => $description, 'cano
 $disc = Catalog::discountPercent($p);
 $inStock = Catalog::inStock($p);
 $compare = Catalog::comparePrice($p);
-$free = $store->freeShippingLimit();
+$free = (float) app()->events()->filter('storefront.product_free_limit', $store->freeShippingLimit(), ['product' => $p]);
+$noReturn = (int) ($p['category_id'] ?? 0) && (bool) app()->db()->value('SELECT no_return FROM categories WHERE id = ?', [(int) $p['category_id']]);
 $wa = $store->whatsappLink('Merhaba, bu ürün hakkında bilgi almak istiyorum: ' . $p['name'] . ' (' . $p['sku'] . ') ' . Catalog::productUrl($p));
 $exchangeDays = setting_int('store.exchange_days', 14, 1);
 $variants = array_values(array_filter($p['variants'], fn($v) => $v['active']));
@@ -80,6 +81,7 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
             <div class="pd-price <?= $disc ? 'sale' : '' ?>">
                 <div class="row">
                     <b data-price><?= e(money($p['price'])) ?></b>
+                    <?php if ($unit = Catalog::unitPrice($p)): ?><small class="unit-price"><?= e($unit) ?></small><?php endif; ?>
                     <s data-old><?= $compare ? e(money($compare)) : '' ?></s>
                     <?php if ($disc >= 3): ?><span class="badge b-sale">%<?= $disc ?> indirim</span><?php endif; ?>
                 </div>
@@ -146,7 +148,9 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
         <?php endif; ?>
         <div class="tab-panel" id="t-ship" role="tabpanel">
             <p><strong>Kargo:</strong> <?= $free > 0 ? e(money($free)) . ' ve üzeri siparişlerde kargo ücretsizdir.' : 'Kargo ücreti sepette gösterilir.' ?> <?= e(setting('store.dispatch_text')) ?></p>
-                        <p><strong>İade:</strong> Teslimattan itibaren <?= $exchangeDays ?> gün içinde iade talebi oluşturabilirsiniz. Ayrıntılar: <a href="<?= e(url('/sayfa/iade-ve-degisim')) ?>" style="color:var(--action)">İade ve değişim</a>.</p>
+                        <p><strong>İptal:</strong> Siparişiniz kargoya verilene kadar Siparişlerim sayfasından iptal edebilirsiniz; ödemeniz aynı yöntemle iade edilir.</p>
+                        <?php if ($noReturn): ?><p><strong>İade:</strong> Bu ürün sağlık ve hijyen nedeniyle (ambalajı açıldıktan sonra) ya da kişiye özel hazırlandığı için cayma hakkı kapsamında iade edilemez. Ayıplı ya da hasarlı gelirse iade ve değişim hakkınız saklıdır.</p>
+                        <?php else: ?><p><strong>İade:</strong> Teslimattan itibaren <?= $exchangeDays ?> gün içinde iade talebi oluşturabilirsiniz; satıcının anlaşmalı kargo koduyla gönderimde kargo ücreti alınmaz. Ayrıntılar: <a href="<?= e(url('/sayfa/iade-ve-degisim')) ?>" style="color:var(--action)">İade ve değişim</a>.</p><?php endif; ?>
         </div>
         <?php foreach ($extraTabs as $tab): ?><div class="tab-panel" id="<?= e($tab['id']) ?>" role="tabpanel"><?= $tab['html'] ?></div><?php endforeach; ?>
     </section>

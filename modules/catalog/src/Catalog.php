@@ -406,12 +406,31 @@ final class Catalog
      * @param array<string, mixed> $data
      * @return int ürün id
      */
+    public const UNIT_TYPES = ['adet' => 'adet', 'g' => 'gram', 'kg' => 'kilogram', 'ml' => 'mililitre', 'l' => 'litre', 'm' => 'metre'];
+
+    /** Birim fiyat ("12,50 TL / adet", "84,00 TL / kg"); gram ve mililitre kilogram ve litreye çevrilir. Tek adetlik üründe gösterilmez. */
+    public static function unitPrice(array $p, ?float $price = null): ?string
+    {
+        $amount = (float) ($p['unit_amount'] ?? 0);
+        $type = (string) ($p['unit_type'] ?? '');
+        if ($amount <= 0 || !isset(self::UNIT_TYPES[$type])) {
+            return null;
+        }
+        [$amount, $label] = match ($type) {
+            'g' => [$amount / 1000, 'kg'], 'ml' => [$amount / 1000, 'L'], 'l' => [$amount, 'L'], default => [$amount, $type],
+        };
+        if ($amount <= 0 || ($label === 'adet' && $amount <= 1)) {
+            return null;
+        }
+        return money(round(($price ?? (float) $p['price']) / $amount, 2)) . ' / ' . $label;
+    }
+
     public function save(array $data, ?int $id = null): int
     {
         $db = $this->db();
         $cols = ['sku', 'barcode', 'name', 'slug', 'brand_id', 'category_id', 'model', 'short_description', 'description', 'price', 'compare_price',
             'cost', 'vat_rate', 'stock', 'track_stock', 'allow_backorder', 'item_condition', 'warranty_months', 'weight', 'desi', 'active', 'featured', 'sort',
-            'seo_title', 'seo_description', 'supplier_id', 'supplier_code', 'price_locked', 'legacy_id'];
+            'unit_amount', 'unit_type', 'seo_title', 'seo_description', 'supplier_id', 'supplier_code', 'price_locked', 'legacy_id'];
         $row = array_intersect_key($data, array_flip($cols));
         if (isset($data['specs'])) {
             $row['specs'] = json_encode(array_values(array_filter((array) $data['specs'], fn($s) => trim((string) ($s['k'] ?? '')) !== '')), JSON_UNESCAPED_UNICODE);

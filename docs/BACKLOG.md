@@ -82,7 +82,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 |---|---|---|---|---|
 | Sıralama: önerilen, en düşük, en yüksek fiyat, en yeniler, en çok satan | İkisi | Var | — | — |
 | Sıralama: en favoriler, en çok değerlendirilen, birim fiyata göre artan | Trendyol | Yok | Küçük | Sonra |
-| Kartta puan ve yorum sayısı, fotoğraflı yorum işareti | İkisi | Kısmen ✓ (PR #13: puan ve yorum sayısı; fotoğraflı yorum işareti yok) | Küçük | Açılış |
+| Kartta puan ve yorum sayısı, fotoğraflı yorum işareti | İkisi | ✓ Var (PR #13 puan ve yorum sayısı; PR #URUN fotoğraflı yorum işareti) | Küçük | Açılış |
 | Kartta “sepette %X indirim”, kupon fırsatı, “2 adede %5”, “2. ürün %2” rozetleri | Trendyol | Yok | Orta | Sonra |
 | Kartta üyelik fiyatı (“Plus ile …”) | Trendyol | Yok | Küçük | İleride |
 | Kartta “yarın kargoda”, “bugün kargoda”, kargo bedava etiketi | İkisi | ✓ Var (PR #13: “Hızlı kargo” ve “Ücretsiz kargo” rozetleri) | Küçük | Açılış |
@@ -91,7 +91,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Kartta sosyal kanıt: “16,1B kişi favoriledi”, “3 günde 712 kişi ekledi” | Trendyol | Yok | Küçük | Sonra |
 | Kartta resmi satıcı, başarılı satıcı, influencer seçimi, videolu ürün rozetleri | Trendyol | Yok | Küçük | Sonra |
 | Kartta “son 30 günün en düşük fiyatı” etiketi | Trendyol | Yok | Küçük | Sonra |
-| Kartta birim fiyat (“258 TL/adet”) | Trendyol | Yok | Küçük | Açılış |
+| Kartta birim fiyat (“258 TL/adet”) | Trendyol | ✓ Var (PR #URUN: paket içeriği adet/g/kg/ml/L/m; kartta ve ürün sayfasında) | Küçük | Açılış |
 | Kartta taksit bilgisi (“peşin fiyatına 9 x …”) | Hepsiburada | Yok | Küçük | Sonra |
 | Kartta doğrudan “sepete ekle” | Hepsiburada | ✓ Var | Küçük | Açılış |
 | Kartta flaş ürün geri sayımı | Trendyol | Kısmen (fırsat alanında var) | Küçük | Sonra |
@@ -114,8 +114,8 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Üyelik fiyatı gösterimi | Trendyol | Yok | Küçük | İleride |
 | Kampanya rozetleri ve geri sayım (sepette indirim, 2+ ürüne indirim) | Trendyol | Yok | Orta | Sonra |
 | Kupon kutusu: alt limit, son tarih, “Kazan” düğmesi, alındı durumu | Trendyol | Yok (kupon kodu var, toplanabilir kupon yok) | Orta | Sonra |
-| Taksit bilgisi ve banka banka taksit tablosu | İkisi | Kısmen (banka POS var) | Küçük | Açılış |
-| Ücretsiz kargo eşiği bilgisi | İkisi | Kısmen | Küçük | Açılış |
+| Taksit bilgisi ve banka banka taksit tablosu | İkisi | ✓ Var (PR #URUN: yöneticinin girdiği oranlarla "Taksit seçenekleri" sekmesi) | Küçük | Açılış |
+| Ücretsiz kargo eşiği bilgisi | İkisi | ✓ Var (PR #URUN: satıcının kendi sınırı ya da genel sınır, kartta ve ürün sayfasında) | Küçük | Açılış |
 | Teslimat adresi seçici, geri sayım (“X saat içinde al, yarın kargoda”) ve tahmini teslim tarihi | İkisi | Kısmen ✓ (PR #3: tahmini teslim tarihi var; adres seçici ve geri sayım yok) | Orta | Açılış |
 | “Şimdi al” (sepete uğramadan ödeme) ve “Sepete ekle” | Trendyol | Kısmen (sepete ekle var) | Küçük | Sonra |
 | Öne çıkan özellikler özeti ve kategori özellik tablosu | İkisi | ✓ Var (PR #2: özellik değerleri ürün özellik tablosuna yazılıyor) | Orta | Açılış |
@@ -131,7 +131,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Birlikte al (set) teklifi | Trendyol | Var (set ürün) | — | — |
 | Favoriye ekle, paylaş | İkisi | Var | — | — |
 | Stok gelince ve fiyat düşünce haber ver | İkisi | Var | — | — |
-| Sekmeler: açıklama, yorumlar, soru-cevap, iptal ve iade koşulları, tüm ürün bilgileri | Hepsiburada | Kısmen | Küçük | Açılış |
+| Sekmeler: açıklama, yorumlar, soru-cevap, iptal ve iade koşulları, tüm ürün bilgileri | Hepsiburada | ✓ Var (PR #URUN: kargo, iptal ve iade sekmesi; cayma hakkı olmayan kategori uyarısı) | Küçük | Açılış |
 
 ### Varyantlar
 
@@ -238,7 +238,7 @@ Sepet ve ödeme Rafımda’da güçlü başlıyor (satıcı başına paket, PayT
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Tek sepette birden çok satıcı, satıcı başına paket ve kargo ücreti | İkisi | Var | — | — |
-| Paket başına ücretsiz kargo eşiği ve “X TL daha ekle, kargo bedava” | İkisi | Kısmen (eşik var, eksik tutar mesajı doğrulanmalı) | Küçük | Açılış |
+| Paket başına ücretsiz kargo eşiği ve “X TL daha ekle, kargo bedava” | İkisi | ✓ Var (sepette satıcı satıcı "X TL daha ekleyin, kargo bedava"; PR #URUN ürün sayfasında satıcının sınırı) | Küçük | Açılış |
 | Sepette uygulanan kampanyaların satır satır görünmesi | Trendyol | Yok | Orta | Sonra |
 | Sepette toplanabilir kuponlar | Trendyol | Yok | Orta | Sonra |
 | Sepette fiyatı düşen veya stoku azalan ürün uyarısı | İkisi | Yok | Küçük | Sonra |

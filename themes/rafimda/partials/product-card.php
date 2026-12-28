@@ -6,7 +6,7 @@ use Sp\Modules\Catalog\Catalog;
 $url = Catalog::productUrl($p);
 $disc = Catalog::discountPercent($p);
 $inStock = Catalog::inStock($p);
-$free = $store->freeShippingLimit();
+$free = (float) app()->events()->filter('storefront.product_free_limit', $store->freeShippingLimit(), ['product' => $p]);
 ?>
 <article class="card-p">
     <a class="card-media" href="<?= e($url) ?>" tabindex="-1" aria-hidden="true">
@@ -35,6 +35,7 @@ $free = $store->freeShippingLimit();
         <div class="price <?= $disc ? 'sale' : '' ?>">
             <?php if ($disc): ?><s><?= e(money(Catalog::comparePrice($p))) ?></s><?php endif; ?>
             <b><?= e(money($p['price'])) ?></b>
+            <?php if ($unit = Catalog::unitPrice($p)): ?><small class="unit-price"><?= e($unit) ?></small><?php endif; ?>
         </div>
         <form class="card-foot" method="post" action="<?= e(url('/sepet/ekle')) ?>">
             <?= csrf_field() ?>

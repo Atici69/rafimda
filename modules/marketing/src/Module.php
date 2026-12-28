@@ -121,6 +121,15 @@ final class Module extends BaseModule
             return \Sp\Core\Queue\JobResult::done("$n alarm gönderildi");
         });
 
+        // kartta fotoğraflı yorum işareti (onaylı, fotoğraflı yorumu olan ürünler; istek başına bir sorgu)
+        $photoIds = null;
+        $ev->on('storefront.card_badges', function (array $badges, array $ctx) use ($app, &$photoIds) {
+            $photoIds ??= array_flip(array_map('intval', array_column($app->db()->all("SELECT DISTINCT product_id FROM product_reviews WHERE status = 'approved' AND photos NOT IN ('', '[]')"), 'product_id')));
+            if (isset($photoIds[(int) ($ctx['product']['id'] ?? 0)])) {
+                $badges[] = ['label' => 'Fotoğraflı yorum', 'class' => 'b-photo'];
+            }
+            return $badges;
+        });
         // favorideki ürünün fiyatı düşünce bildirim (müşterinin bildirim tercihine bağlı)
         $ev->on('favorite.toggled', function (array $p) use ($app) {
             $c = $app->db()->first('SELECT email, notify_price_drop FROM customers WHERE id = ?', [(int) $p['customer_id']]);
