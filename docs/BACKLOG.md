@@ -486,13 +486,13 @@ Satıcının satışını büyüteceği araçların hiçbiri Rafımda satıcı p
 |---|---|---|---|---|
 | Özet: bugünkü sipariş, bekleyen paket, bakiye | İkisi | Var | — | — |
 | Canlı performans: anında ciro, ziyaret, satış, dönüşüm oranı, dünün aynı saatiyle kıyas | Trendyol | Yok | Orta | Sonra |
-| En çok satan 5 ürün ve stokları | Trendyol | ✓ Var (PR #RAPOR) | Küçük | Sonra |
-| Tarih aralıklı satış ve operasyon raporları (ürün, marka, kategori kırılımı) | İkisi | ✓ Var (PR #RAPOR: gün, ürün, kategori, marka) | Orta | Sonra |
+| En çok satan 5 ürün ve stokları | Trendyol | ✓ Var (PR #18) | Küçük | Sonra |
+| Tarih aralıklı satış ve operasyon raporları (ürün, marka, kategori kırılımı) | İkisi | ✓ Var (PR #18: gün, ürün, kategori, marka) | Orta | Sonra |
 | Ürün bazlı görüntülenme, favori ve sepete ekleme sayıları | İkisi | Yok (ziyaretçi analizi yönetimde var) | Orta | Sonra |
 | Kampanya ve indirim raporu | Trendyol | Yok | Küçük | Sonra |
 | Değerlendirmelerim: ürün ve sipariş yorumları | İkisi | Kısmen ✓ (PR #8: satıcı panelinde mağaza değerlendirmeleri ve cevap; ürün yorumları yönetimde) | Küçük | Açılış |
 | En çok görüntülenen ürünler | Hepsiburada | Yok | Küçük | Sonra |
-| Raporları Excel olarak indirme | İkisi | ✓ Var (PR #RAPOR) | Küçük | Sonra |
+| Raporları Excel olarak indirme | İkisi | ✓ Var (PR #18) | Küçük | Sonra |
 
 ## Satıcı: sipariş, kargo, iade, soru-cevap, müşteri iletişimi
 
@@ -654,8 +654,8 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Satıcı performans raporu (iptal, gecikme, iade, puan) | İkisi | ✓ Var (PR #RAPOR) | Orta | Açılış |
-| Pazaryeri cirosu, komisyon geliri, kategori ve satıcı kırılımı | İkisi | ✓ Var (PR #RAPOR) | Küçük | Açılış |
+| Satıcı performans raporu (iptal, gecikme, iade, puan) | İkisi | ✓ Var (PR #18) | Orta | Açılış |
+| Pazaryeri cirosu, komisyon geliri, kategori ve satıcı kırılımı | İkisi | ✓ Var (PR #18) | Küçük | Açılış |
 | Sonuçsuz arama raporu | İkisi | Yok | Küçük | Sonra |
 | Ziyaretçi analizi, GA4 | İkisi | Var | — | — |
 | Sayfa, SSS, slider, kampanya sayfası, popup yönetimi | İkisi | Var | — | — |
