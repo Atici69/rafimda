@@ -22,6 +22,22 @@ final class Module extends BaseModule
         $c->set('orders', fn() => new Orders($app));
         $c->set('payments', fn() => new Payments($app));
         $c->set('shop.mail', fn() => new ShopMail($app));
+        $c->set('refunds', fn() => new Refunds($app));
+
+        // ---- para iadesi: sipariş tamamen iptal ya da iade edilince kalan tutar; iade talebi "ücret iade edildi" olunca o kalemin tutarı
+        $app->events()->on('order.status_changed', function (array $p) use ($app) {
+            if (in_array($p['to'] ?? '', ['cancelled', 'refunded'], true)) {
+                $app->container->get('refunds')->refundRemaining((int) $p['id'], $p['to'] === 'cancelled' ? 'Sipariş iptali' : 'Sipariş iadesi', 'order', 'order:' . $p['id'] . ':' . $p['to']);
+            }
+        }, 50);
+        $app->events()->on('return.updated', function (array $p) use ($app) {
+            $rr = $app->db()->first('SELECT * FROM return_requests WHERE id = ?', [(int) $p['id']]);
+            if (($p['to'] ?? '') !== 'refunded' || !$rr || $rr['type'] !== 'return') {
+                return;
+            }
+            $amount = Refunds::itemShare($app, (int) $rr['order_item_id'], (int) $rr['qty']);
+            $app->container->get('refunds')->refund((int) $rr['order_id'], $amount, 'İade: ' . $rr['reason'], 'return', 'return:' . $rr['id']);
+        }, 50);
         $ev = $app->events();
 
         // Yönetim panosu: mağazanın sipariş almasını engelleyen ya da yanlış gösteren ayarlar
@@ -122,6 +138,12 @@ final class Module extends BaseModule
         $r->group('/yonetim/iadeler', ['auth', 'perm:shop.returns'], function (Router $r) {
             $r->get('/', [ReturnsController::class, 'index'])->name('admin.returns');
             $r->post('/{id:int}', [ReturnsController::class, 'update']);
+            $r->get('/{id:int}/foto/{n:int}', [ReturnsController::class, 'photo']);
+        });
+        $r->group('/yonetim/para-iadeleri', ['auth', 'perm:shop.returns'], function (Router $r) {
+            $r->get('', [\Sp\Modules\Shop\Admin\RefundsController::class, 'index']);
+            $r->post('/{id:int}/yapildi', [\Sp\Modules\Shop\Admin\RefundsController::class, 'done']);
+            $r->post('/{id:int}/tekrar', [\Sp\Modules\Shop\Admin\RefundsController::class, 'retry']);
         });
 
         // REST API (ör. muhasebe/ERP entegrasyonu)
@@ -170,6 +192,7 @@ final class Module extends BaseModule
             ['label' => 'Siparişler', 'url' => '/yonetim/siparisler', 'icon' => 'box', 'permission' => 'shop.orders', 'order' => 10, 'group' => 'Satış'],
             ['label' => 'Müşteriler', 'url' => '/yonetim/musteriler', 'icon' => 'users', 'permission' => 'shop.customers', 'order' => 11, 'group' => 'Satış'],
             ['label' => 'İade ve değişim', 'url' => '/yonetim/iadeler', 'icon' => 'redirect', 'permission' => 'shop.returns', 'order' => 12, 'group' => 'Satış'],
+            ['label' => 'Para iadeleri', 'url' => '/yonetim/para-iadeleri', 'icon' => 'card', 'permission' => 'shop.returns', 'order' => 13, 'group' => 'Satış'],
         ];
     }
 }

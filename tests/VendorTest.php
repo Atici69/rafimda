@@ -342,7 +342,8 @@ final class VendorTest extends TestCase
         $this->assertSame('cancelled', $app->db()->value('SELECT status FROM vendor_orders WHERE id = ?', [$vos[$a]]));
         $this->assertSame(5, (int) $app->db()->value('SELECT stock FROM products WHERE id = ?', [$pa]), 'stok geri eklendi');
         $this->assertSame('processing', $app->db()->value('SELECT status FROM orders WHERE id = ?', [$o['id']]));
-        $this->assertContains('iade edilmeli', (string) $app->db()->value('SELECT note FROM order_history WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$o['id']]));
+        $this->assertContains('iade başlatıldı', (string) $app->db()->value("SELECT note FROM order_history WHERE order_id = ? AND note LIKE '%paketi%' ORDER BY id DESC LIMIT 1", [$o['id']]));
+        $this->assertSame(1, (int) $app->db()->value("SELECT COUNT(*) FROM refunds WHERE order_id = ? AND ref LIKE 'package:%'", [$o['id']]), 'paket iptalinde para iadesi kaydı');
 
         // yönetim bütün siparişi iptal eder: B paketi de iptal, A'nın stoğu ikinci kez eklenmez
         $app->container->get('orders')->setStatus((int) $o['id'], 'cancelled', 'Müşteri vazgeçti', false);

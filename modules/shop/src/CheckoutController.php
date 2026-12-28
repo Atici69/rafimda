@@ -191,10 +191,20 @@ final class CheckoutController extends StoreController
         $reason = mb_substr($r->str('reason'), 0, 60);
         $n = 0;
         $db = $this->app->db();
+        $defect = in_array($reason, Returns::DEFECT_REASONS, true);
+        $photos = Returns::storePhotos($this->app, $r->files['photos'] ?? []);
+        if (is_string($photos)) {
+            return $this->redirect($back, $photos, 'error');
+        }
+        $blocked = [];
         foreach ((array) $r->input('items', []) as $itemId => $qty) {
             $item = $db->first('SELECT * FROM order_items WHERE id = ? AND order_id = ?', [(int) $itemId, $o['id']]);
             $qty = (int) $qty;
-            if (!$item || $qty <= 0) {
+            if (!$item || $qty <= 0 || !empty($item['cancelled'])) {
+                continue;
+            }
+            if ($type === 'return' && !$defect && Returns::noReturn($this->app, (int) $item['product_id'])) {
+                $blocked[] = (string) $item['name'];
                 continue;
             }
             $already = (int) $db->value("SELECT COALESCE(SUM(qty), 0) FROM return_requests WHERE order_item_id = ? AND status != 'rejected'", [$item['id']]);
@@ -204,12 +214,14 @@ final class CheckoutController extends StoreController
             }
             $id = $db->insert('return_requests', ['order_id' => $o['id'], 'order_item_id' => $item['id'], 'customer_id' => (int) $o['customer_id'], 'qty' => $qty,
                 'type' => $type, 'reason' => $reason, 'customer_note' => mb_substr($r->str('note'), 0, 2000), 'status' => 'requested', 'admin_note' => '',
+                'photos' => json_encode($photos), 'reject_reason' => '', 'decided_by' => '',
                 'created_at' => $db->now(), 'updated_at' => $db->now()]);
             $this->app->events()->dispatch('return.requested', ['id' => $id, 'order' => $o['number'], 'type' => $type]);
             $n++;
         }
         if (!$n) {
-            return $this->redirect($back, 'İade veya değişim için en az bir ürün ve adet seçin.', 'error');
+            return $this->redirect($back, $blocked ? implode(', ', $blocked) . ': hijyen ya da kişiye özel ürün olduğu için kusurlu ya da yanlış gelmedikçe iade edilemez.'
+                : 'İade veya değişim için en az bir ürün ve adet seçin.', 'error');
         }
         $this->orders()->history((int) $o['id'], $o['status'], ($type === 'exchange' ? 'Değişim' : 'İade') . " talebi alındı ($n ürün). Sebep: $reason");
         if ($admin = setting('mail.admin_to') ?: setting('site.email')) {

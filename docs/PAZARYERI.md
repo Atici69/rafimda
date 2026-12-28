@@ -106,12 +106,26 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   aynı model kodu ya da stok koduyla yeniden yükleme günceller; satır satır sonuç raporu. Fiyat-stok listesini indirip güncelleme.
 - **Komisyon:** satıcı her ürününün komisyon oranını ürün listesinde ve formunda görür.
 
+## İptal, iade ve para iadesi (28 Aralık 2026)
+
+- **Para iadesi:** iyzico ve PayTR ile ödenen siparişte iade ödeme kuruluşunun API'siyle kendiliğinden yapılır (iyzico: ödeme kalemlerine dağıtarak,
+  PayTR: imzalı iade isteği). Kapıda ödeme, havale ya da reddedilen iade **Satış › Para iadeleri**'nde "Yapılacak" olarak durur; yönetim yapıp
+  işaretler, müşteriye e-posta gider. Her iade bir kez yapılır, toplam iade ödenen tutarı geçmez.
+- **Müşteri iptali:** sipariş sayfasında kargoya verilmemiş ürünler sebep seçilerek iptal edilir; satıcıya e-posta gider.
+- **Satıcı iptali:** paketin tamamı ya da bazı ürünleri (stok yok, fiyat hatası…); müşteriye bildirilir.
+- **Kısmi iptalde** paket tutarı ve komisyon yeniden hesaplanır, stok geri eklenir, kalemin (indirim payı düşülmüş) tutarı iade edilir.
+- **İade talebi:** müşteri en çok 3 fotoğraf ekleyebilir; "iade edilemez" işaretli kategorilerde (hijyen, kişiye özel) kusurlu ya da yanlış ürün
+  dışında iade alınmaz (Katalog › Kategoriler'de işaret; alt kategorilere geçer).
+- **Satıcı iade ekranı (Satıcı paneli › İadeler):** onay (müşteriye iade adresi ve Rafımda kargo kodu gider), sebepli ret, "ürün ulaştı", "iadeyi
+  tamamla" (müşteriye para iadesi ve hakedişten düşüm). Satıcı 48 saatte (ayar) yanıt vermezse talep kendiliğinden onaylanır.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Satıcının XML ile otomatik ürün aktarımı ve öğrenen kategori eşleme sonraki iş (Excel ile toplu yükleme var).
 - Varyant ürünlerde varyant başına görsel henüz yok.
 - Kupon ve Rafımda puanı indirimi Rafımda'nın cebinden çıkar; satıcının hakedişi ürünün liste fiyatı üzerinden hesaplanır.
 - Paket kargo ücreti indirim öncesi paket tutarıyla hesaplanır. Ücretsiz kargo kuponu kullanılırsa ana siparişteki kargo paketlere oransal dağıtılır.
+- iyzico ve PayTR iadeleri sahte yanıtlarla denendi; canlıya geçmeden önce test (sandbox) hesabıyla bir iade denenmeli.
 - Teslim edildi bilgisini şimdilik satıcı ya da yönetim işaretler; kargo firmasının API'sinden otomatik teslim bilgisi sonraki iş.
   Kargo modülünün "ödeme alınınca gönderiyi otomatik oluştur" ayarı siparişin tamamı için tek gönderi açar; pazaryerinde kapalı tutun.
 - Satıcı puanı şimdilik satıcının ürün yorumlarının ortalaması; sipariş sonrası satıcı değerlendirmesi sonraki iş.

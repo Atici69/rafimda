@@ -14,6 +14,12 @@ final class Module extends BaseModule
             $list[] = new IyzicoGateway();
             return $list;
         });
+        $app->events()->on('shop.refund', function ($res, array $p) use ($app) {
+            if ($res !== null || ($p['order']['payment_method'] ?? '') !== 'iyzico' || !(new IyzicoGateway())->enabled($app)) {
+                return $res;
+            }
+            return (new IyzicoGateway())->refund($app, $p['order'], (float) $p['amount'], $p['refund']);
+        });
         $app->events()->on('admin.settings.sections', function (array $sections) {
             $sections[] = ['title' => 'Ödeme: iyzico', 'fields' => [
                 ['key' => 'pay.iyzico.enabled', 'label' => 'iyzico ile ödeme açık', 'type' => 'bool'],

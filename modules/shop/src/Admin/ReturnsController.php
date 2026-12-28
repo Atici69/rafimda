@@ -26,23 +26,20 @@ final class ReturnsController extends AdminController
 
     public function update(Request $r): Response
     {
-        $id = (int) $r->param('id');
-        $db = $this->app->db();
-        $rr = $db->first('SELECT rr.*, o.email, o.number, o.track_token, o.id AS oid, oi.name AS item_name FROM return_requests rr JOIN orders o ON o.id = rr.order_id
-            LEFT JOIN order_items oi ON oi.id = rr.order_item_id WHERE rr.id = ?', [$id]);
-        $status = $r->str('status');
-        if (!$rr || !isset(self::STATUSES[$status])) {
-            return $this->redirect('/yonetim/iadeler', 'Talep bulunamadı.', 'error');
+        $err = \Sp\Modules\Shop\Returns::setStatus($this->app, (int) $r->param('id'), $r->str('status'), $r->str('admin_note'), (bool) $r->input('notify'), 'admin',
+            $r->str('reject_reason'), $this->app->auth()->id(), $r->post);
+        return $this->redirect('/yonetim/iadeler', $err ?? 'Talep güncellendi.', $err ? 'error' : 'success');
+    }
+
+    public function photo(Request $r): Response
+    {
+        $rr = $this->app->db()->first('SELECT photos FROM return_requests WHERE id = ?', [(int) $r->param('id')]);
+        $list = $rr ? (json_decode((string) $rr['photos'], true) ?: []) : [];
+        $path = \Sp\Modules\Shop\Returns::photoPath($this->app, (string) ($list[(int) $r->param('n')] ?? ''));
+        if (!$path) {
+            throw new \Sp\Core\Http\HttpException(404);
         }
-        $db->update('return_requests', ['status' => $status, 'admin_note' => mb_substr($r->str('admin_note'), 0, 2000), 'updated_at' => $db->now()], ['id' => $id]);
-        $this->app->container->get('orders')->history((int) $rr['oid'], (string) $db->value('SELECT status FROM orders WHERE id = ?', [$rr['oid']]),
-            ($rr['type'] === 'exchange' ? 'Değişim' : 'İade') . ' talebi: ' . self::STATUSES[$status] . ($r->str('admin_note') !== '' ? ' · ' . $r->str('admin_note') : ''), (bool) $r->input('notify'), $this->app->auth()->id());
-        if ($r->input('notify') && $status !== $rr['status']) {
-            $this->app->container->get('shop.mail')->send($rr['email'], ($rr['type'] === 'exchange' ? 'Değişim' : 'İade') . ' talebiniz: ' . self::STATUSES[$status], 'return-status',
-                ['rr' => $rr, 'label' => self::STATUSES[$status], 'note' => $r->str('admin_note')]);
-        }
-        Activity::log('return.update', 'return', $id, ['status' => [$rr['status'], $status]]);
-        $this->app->events()->dispatch('return.updated', ['id' => $id, 'from' => $rr['status'], 'to' => $status, 'request' => $rr, 'input' => $r->post]);
-        return $this->redirect('/yonetim/iadeler', 'Talep güncellendi.');
+        return new Response((string) file_get_contents($path), 200, ['Content-Type' => (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path),
+            'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
     }
 }

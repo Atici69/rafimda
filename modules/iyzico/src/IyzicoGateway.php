@@ -104,9 +104,69 @@ final class IyzicoGateway implements Gateway
         $number = (string) ($res['basketId'] ?? '');
         $ok = ($res['status'] ?? '') === 'success' && ($res['paymentStatus'] ?? '') === 'SUCCESS' && (int) ($res['fraudStatus'] ?? 1) === 1;
         $data = array_intersect_key($res, array_flip(['paymentId', 'price', 'paidPrice', 'installment', 'cardAssociation', 'cardFamily', 'binNumber', 'lastFourDigits', 'fraudStatus', 'authCode']));
+        // kalem bazında iade için ödeme kalemleri (iyzico iadeyi paymentTransactionId üzerinden yapar)
+        $data['tx'] = array_values(array_map(fn($t) => ['id' => (string) ($t['paymentTransactionId'] ?? ''), 'paid' => (float) ($t['paidPrice'] ?? $t['price'] ?? 0)],
+            array_filter((array) ($res['itemTransactions'] ?? []), fn($t) => is_array($t) && !empty($t['paymentTransactionId']))));
         // "price" sepet tutarıdır; "paidPrice" taksit farkını içerebilir
         return new PaymentResult($number, $ok, (string) ($res['paymentId'] ?? ''), (float) ($res['price'] ?? 0),
             $ok ? '' : (string) ($res['errorMessage'] ?? 'Ödeme onaylanmadı'), $data, 'OK', max(1, (int) ($res['installment'] ?? 1)));
+    }
+
+    /**
+     * Para iadesi. Ödeme kalemleri biliniyorsa iade kalemlere dağıtılarak V1 (/payment/refund, paymentTransactionId) ile yapılır;
+     * bilinmiyorsa V2 (/v2/payment/refund, paymentId). Yarım kalan iade tekrar denenince kaldığı yerden devam eder.
+     * @param array<string, mixed> $order @param array<string, mixed> $refund @return array{ok: bool, ref: string, message: string}
+     */
+    public function refund(App $app, array $order, float $amount, array $refund): array
+    {
+        $data = (array) json_decode((string) $order['payment_data'], true);
+        $key = (string) $refund['ref'];
+        $done = (float) ($data['refund_progress'][$key] ?? 0);
+        $left = round($amount - $done, 2);
+        $ip = (string) ($order['ip'] ?: '127.0.0.1');
+        $save = function () use ($app, $order, &$data) {
+            $app->db()->update('orders', ['payment_data' => json_encode($data, JSON_UNESCAPED_UNICODE)], ['id' => $order['id']]);
+        };
+        if ($left < 0.01) {
+            return ['ok' => true, 'ref' => '', 'message' => ''];
+        }
+        $txs = (array) ($data['tx'] ?? []);
+        if (!$txs) {
+            $res = $this->call($app, '/v2/payment/refund', ['locale' => 'tr', 'conversationId' => $key, 'paymentId' => (string) $order['payment_ref'],
+                'price' => Basket::amount($left), 'currency' => 'TRY', 'ip' => $ip]);
+            if (($res['status'] ?? '') !== 'success') {
+                return ['ok' => false, 'ref' => '', 'message' => (string) ($res['errorMessage'] ?? 'iyzico yanıt vermedi')];
+            }
+            $data['refund_progress'][$key] = $amount;
+            $save();
+            return ['ok' => true, 'ref' => (string) ($res['paymentId'] ?? ''), 'message' => ''];
+        }
+        $refs = [];
+        foreach ($txs as $t) {
+            if ($left < 0.01) {
+                break;
+            }
+            $cap = round((float) $t['paid'] - (float) ($data['tx_refunded'][$t['id']] ?? 0), 2);
+            $part = round(min($cap, $left), 2);
+            if ($part < 0.01) {
+                continue;
+            }
+            $res = $this->call($app, '/payment/refund', ['locale' => 'tr', 'conversationId' => $key, 'paymentTransactionId' => (string) $t['id'],
+                'price' => Basket::amount($part), 'currency' => 'TRY', 'ip' => $ip]);
+            if (($res['status'] ?? '') !== 'success') {
+                $save();
+                return ['ok' => false, 'ref' => implode(',', $refs), 'message' => (string) ($res['errorMessage'] ?? 'iyzico yanıt vermedi')];
+            }
+            $data['tx_refunded'][$t['id']] = round((float) ($data['tx_refunded'][$t['id']] ?? 0) + $part, 2);
+            $data['refund_progress'][$key] = round((float) ($data['refund_progress'][$key] ?? 0) + $part, 2);
+            $left = round($left - $part, 2);
+            $refs[] = (string) ($res['refundHostReference'] ?? $res['hostReference'] ?? $t['id']);
+            $save();
+        }
+        if ($left >= 0.01) {
+            return ['ok' => false, 'ref' => implode(',', $refs), 'message' => 'İade tutarı ödenen tutarı aşıyor (' . Basket::amount($left) . ' TL iade edilemedi).'];
+        }
+        return ['ok' => true, 'ref' => implode(',', $refs), 'message' => ''];
     }
 
     public function handleReturn(App $app, Request $r): PaymentResult
