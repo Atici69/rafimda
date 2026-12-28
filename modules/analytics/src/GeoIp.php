@@ -98,7 +98,7 @@ final class GeoIp
     public function refresh(?string $file = null): int
     {
         if (function_exists('set_time_limit')) {
-            @set_time_limit(0);
+            \Sp\Core\Support\Env::timeLimit(0);
         }
         $dir = $this->app->path('storage/tmp');
         if (!is_dir($dir)) {
