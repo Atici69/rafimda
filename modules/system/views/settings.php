@@ -9,7 +9,7 @@
             <?php foreach ($s['fields'] as $f):
                 $name = str_replace('.', '__', $f['key']);
                 $type = $f['type'] ?? 'text';
-                $val = $type === 'secret' ? '' : $settings->get($f['key']); ?>
+                $val = $type === 'secret' ? '' : $settings->get($f['key'], (string) ($f['default'] ?? '')); ?>
                 <?php if ($type === 'bool'): ?>
                     <label class="check span-2"><input type="checkbox" name="<?= e($name) ?>" value="1" <?= $val === '1' ? 'checked' : '' ?>> <?= e($f['label']) ?></label>
                 <?php elseif ($type === 'textarea'): ?>

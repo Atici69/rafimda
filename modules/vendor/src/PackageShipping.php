@@ -79,6 +79,9 @@ final class PackageShipping
             if ($o) {
                 $mail->send((string) $o['email'], 'Paketiniz teslim edilemedi: ' . $vo['number'], 'undelivered-customer', ['vo' => $vo, 'o' => $o]);
             }
+            if ($this->app->container->has('shop.order_sms')) {
+                $this->app->container->get('shop.order_sms')->send((int) $vo['order_id'], 'undelivered', ['package' => (string) $vo['number']]);
+            }
         }
     }
 
