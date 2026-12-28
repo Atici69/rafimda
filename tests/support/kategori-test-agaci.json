@@ -1,0 +1,27 @@
+{
+  "Robot Süpürgeler": [
+    "Robot Süpürge",
+    "Robot Süpürge ve Paspas",
+    "İstasyonlu Robot Süpürge"
+  ],
+  "Dikey Süpürgeler": [
+    "Kablosuz Dikey Süpürge",
+    "Islak Kuru Süpürge"
+  ],
+  "Şarjlı El Süpürgeleri": [],
+  "Yedek Parça ve Aksesuar": [
+    "Fırça ve Filtre",
+    "Paspas ve Bez",
+    "Toz Torbası",
+    "Batarya"
+  ],
+  "İkinci El Robotlar": [],
+  "Küçük Ev Aletleri": [
+    "Airfryer",
+    "Hava Temizleyici"
+  ],
+  "Mobilite": [
+    "Elektrikli Scooter",
+    "Elektrikli Bisiklet"
+  ]
+}
