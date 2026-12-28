@@ -74,19 +74,28 @@ final class Webhooks
     /** Yerel/özel ağ adreslerine gönderimi engeller (SSRF). */
     public static function safeUrl(string $url): bool
     {
+        return self::pin($url) !== null;
+    }
+
+    /**
+     * Adresi denetler ve cURL'e verilecek sabit IP kaydını döndürür (CURLOPT_RESOLVE). Denetimden sonra alan adının
+     * başka (iç ağdaki) bir IP'ye çevrilmesini önler. @return list<string>|null null: adres güvenli değil
+     */
+    public static function pin(string $url): ?array
+    {
         $parts = parse_url($url);
-        if (!$parts || !in_array($parts['scheme'] ?? '', ['https', 'http'], true) || empty($parts['host'])) {
-            return false;
+        if (!$parts || !in_array($parts['scheme'] ?? '', ['https', 'http'], true) || empty($parts['host']) || isset($parts['user'])) {
+            return null;
         }
         $ips = gethostbynamel($parts['host']) ?: [];
         if (!$ips) {
-            return false;
+            return null;
         }
         foreach ($ips as $ip) {
             if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return false;
+                return null;
             }
         }
-        return true;
+        return [$parts['host'] . ':' . ($parts['port'] ?? ($parts['scheme'] === 'https' ? 443 : 80)) . ':' . $ips[0]];
     }
 }

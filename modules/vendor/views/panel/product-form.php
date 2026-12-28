@@ -5,7 +5,7 @@ $val = function (string $k, string $default = '') use ($p, $old) {
     return $p !== null && isset($p[$k]) && is_scalar($p[$k]) ? (string) $p[$k] : $default;
 };
 $num = fn(string $k) => $p && !isset($old[$k]) ? number_format((float) $p[$k], 2, ',', '') : $val($k);
-$approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' => 'Onaylanmadı'];
+$approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' => 'Onaylanmadı', 'draft' => 'Eksik bilgi'];
 $options = $old['options'] ?? ($p['options'] ?? []);
 $options = array_map(fn($o) => ['name' => (string) ($o['name'] ?? ''), 'values' => is_array($o['values'] ?? null) ? implode(', ', $o['values']) : (string) ($o['values'] ?? '')], array_values($options));
 while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
@@ -16,6 +16,7 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
         <?php if ($p['vendor_archived']): ?> <span class="badge badge-muted">Arşivde</span><?php endif; ?>
         <?php if ($p['active']): ?> · <a href="<?= e(Catalog::productUrl($p)) ?>" target="_blank" rel="noopener">Vitrinde gör ↗</a><?php endif; ?>
         <?php if ($commissionRate !== null): ?> · Komisyon oranı: %<?= e(rtrim(rtrim(number_format($commissionRate, 2, ',', ''), '0'), ',')) ?><?php endif; ?></p>
+    <?php if ($p['approval_status'] === 'draft'): ?><div class="alert alert-warning"><?= e($p['reject_reason'] ?: 'Eksik bilgi var') ?>. Tamamlayıp kaydettiğinizde ürün onaya gider.</div><?php endif; ?>
     <?php if ($p['approval_status'] === 'rejected'): ?><div class="alert alert-error">Onaylanmadı: <?= e($p['reject_reason']) ?>. Düzeltip kaydettiğinizde yeniden onaya gider.</div><?php endif; ?>
 <?php endif; ?>
 <form class="card form" method="post" enctype="multipart/form-data" action="<?= e(url($p ? '/satici-paneli/urunler/' . $p['id'] : '/satici-paneli/urunler/yeni')) ?>">
@@ -46,6 +47,7 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
         <div data-attr-fields><?= $attrFields ?></div>
     </fieldset>
     <fieldset><legend>Varyantlar (renk, beden gibi seçenekleri olan ürünler için)</legend>
+        <?php if ($fixedOptions): ?><p class="muted small">Seçenekler aktarımdan geldi; burada fiyat, stok ve barkodlarını değiştirebilirsiniz.</p><?php else: ?>
         <?php if ($variantAttrs): ?><p class="muted small">Bu kategoride varyant oluşturan özellikler: <?php foreach ($variantAttrs as $i => $a): ?><?= $i ? ', ' : '' ?><strong><?= e($a['name']) ?></strong><?= $a['options'] ? ' (' . e(implode(', ', array_slice($a['options'], 0, 12))) . (count($a['options']) > 12 ? '…' : '') . ')' : '' ?><?php endforeach; ?>. Seçenek adını aynı yazın, değerleri listeden seçin.</p><?php endif; ?>
         <datalist id="variant-names"><?php foreach ($variantAttrs as $a): ?><option value="<?= e($a['name']) ?>"><?php endforeach; ?></datalist>
         <?php foreach ($options as $i => $o): ?>
@@ -53,6 +55,7 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
                 <input name="options[<?= $i ?>][values]" value="<?= e($o['values']) ?>" placeholder="Değerler, virgülle (Siyah, Beyaz)"></div>
         <?php endforeach; ?>
         <button class="btn" name="generate_variants" value="1">Varyantları oluştur</button>
+        <?php endif; ?>
         <?php if (!empty($p['variants'])): ?>
             <div class="table-wrap"><table class="table"><thead><tr><th>Varyant</th><th>Barkod</th><th>Fiyat (boş: ürün fiyatı)</th><th>Stok</th><th>Satışta</th></tr></thead><tbody>
             <?php foreach ($p['variants'] as $i => $var): ?>

@@ -83,7 +83,8 @@ final class Queue
                     $stats['done']++;
                 } else {
                     $this->db->update('jobs', ['status' => 'pending', 'state' => json_encode($result->state, JSON_UNESCAPED_UNICODE),
-                        'progress' => $result->progress, 'message' => $result->message, 'attempts' => 0, 'updated_at' => $this->db->now()], ['id' => $job['id']]);
+                        'progress' => $result->progress, 'message' => $result->message, 'attempts' => 0, 'available_at' => $this->db->now(),   // sıranın sonuna: büyük bir iş diğerlerini bekletmesin
+                        'updated_at' => $this->db->now()], ['id' => $job['id']]);
                     $stats['continued']++;
                 }
             } catch (Throwable $e) {
@@ -108,7 +109,7 @@ final class Queue
     /** @return array<string, mixed>|null */
     private function reserve(?string $onlyType): ?array
     {
-        $sql = "SELECT * FROM jobs WHERE status = 'pending' AND available_at <= ?" . ($onlyType ? ' AND type = ?' : '') . ' ORDER BY id LIMIT 1';
+        $sql = "SELECT * FROM jobs WHERE status = 'pending' AND available_at <= ?" . ($onlyType ? ' AND type = ?' : '') . ' ORDER BY available_at, id LIMIT 1';
         $params = [$this->db->now()];
         if ($onlyType) {
             $params[] = $onlyType;

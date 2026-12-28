@@ -35,7 +35,7 @@ final class ProductsController extends PanelController
         $where[] = $tab === 'arsiv' ? 'p.vendor_archived = 1' : 'p.vendor_archived = 0';
         if ($tab === 'yayinda') {
             $where[] = 'p.active = 1';
-        } elseif (in_array($tab, ['pending', 'rejected'], true)) {
+        } elseif (in_array($tab, ['pending', 'rejected', 'draft'], true)) {
             $where[] = 'p.approval_status = ?';
             $vars[] = $tab;
         } elseif ($tab === 'stoksuz') {
@@ -47,14 +47,14 @@ final class ProductsController extends PanelController
         }
         $w = implode(' AND ', $where);
         $page = $this->paginate("SELECT COUNT(*) FROM products p WHERE $w",
-            "SELECT p.*, (SELECT m.path FROM product_images pi JOIN media m ON m.id = pi.media_id WHERE pi.product_id = p.id ORDER BY pi.sort, pi.id LIMIT 1) AS image
+            "SELECT p.*, (SELECT COUNT(*) FROM product_variants pv WHERE pv.product_id = p.id) AS variant_count, (SELECT m.path FROM product_images pi JOIN media m ON m.id = pi.media_id WHERE pi.product_id = p.id ORDER BY pi.sort, pi.id LIMIT 1) AS image
              FROM products p WHERE $w ORDER BY p.id DESC", $vars, $r->int('sayfa', 1), 30);
         $commission = $this->app->container->get('vendor.commission');
         foreach ($page['rows'] as &$row) {
             $row['commission_rate'] = $commission->rateFor($row);
         }
         unset($row);
-        return $this->page('vendor::panel/products', 'Ürünler', $page + ['filters' => $r->query]);
+        return $this->page('vendor::panel/products', 'Ürünler', $page + ['filters' => $r->query, 'tools' => (array) $this->app->events()->filter('vendor.panel.product_tools', [['label' => 'Kategori şablonuyla yükle', 'url' => '/satici-paneli/toplu-islemler']])]);
     }
 
     public function form(Request $r): Response
@@ -77,6 +77,7 @@ final class ProductsController extends PanelController
             'old' => $old,
             'leaf' => array_map(fn($c) => !$c['children'], $this->catalog()->categories()),
             'attrFields' => $this->app->view()->render('catalog::attributes/fields', ['attrs' => $attrs->forCategory($catId), 'values' => $values]),
+            'fixedOptions' => $p && self::fixedOptions($p),
             'variantAttrs' => array_values(array_filter($attrs->forCategory($catId), fn($a) => $a['variant'])),
             'commissionRate' => $p ? $this->app->container->get('vendor.commission')->rateFor($p) : null,
         ]);
@@ -103,7 +104,9 @@ final class ProductsController extends PanelController
         if (!$errors && !$this->app->container->get('catalog.attributes')->isLeaf($catId)) {
             $errors['category_id'] = 'Ürünü en alt kategoriye ekleyin (alt kategorisi olmayan bir kategori seçin).';
         }
-        [$options, $variants, $varErrors] = $this->variantInput($r);
+        // formda gösterilemeyen seçenekler (2'den çok seçenek, virgüllü değer): yapı korunur, yalnızca varyantın fiyatı, stoğu, barkodu değişir
+        $fixed = $before && self::fixedOptions($before);
+        [$options, $variants, $varErrors] = $fixed ? [$before['options'], self::mergeRows($before, (array) $r->input('variants', [])), []] : $this->variantInput($r);
         if ($varErrors) {
             $errors['variants'] = implode(' ', $varErrors);
         }
@@ -137,6 +140,19 @@ final class ProductsController extends PanelController
             'weight' => max(0, self::decimal($r->input('weight'))),
             'options' => $options, 'variants' => $variants,
         ];
+        if ($before) {
+            // varyantın üstü çizili fiyatı formda yok: korunur
+            $was = array_column($before['variants'], 'compare_price', 'id');
+            foreach ($data['variants'] as &$v) {
+                $c = (float) ($was[$v['id'] ?? 0] ?? 0);
+                $v['compare_price'] = $c > ((float) $v['price'] ?: $price) ? $c : 0;
+            }
+            unset($v);
+        }
+        $priced = array_filter(array_map(fn($v) => empty($v['active']) ? 0.0 : (float) $v['price'], $data['variants']));
+        if ($priced && count($priced) === count(array_filter($data['variants'], fn($v) => !empty($v['active'])))) {
+            $data['price'] = min($priced);       // her varyantın kendi fiyatı varsa listede en düşüğü görünür
+        }
         $safety = ['origin' => mb_substr(trim($r->str('origin')), 0, 60), 'manufacturer' => mb_substr(trim($r->str('manufacturer')), 0, 255),
             'importer_info' => mb_substr(trim($r->str('importer_info')), 0, 255), 'safety_info' => mb_substr(trim((string) $r->input('safety_info', '')), 0, 3000)];
         $shipDays = max(0, min(30, (int) $r->input('ship_days', 0)));
@@ -150,9 +166,10 @@ final class ProductsController extends PanelController
             $this->catalog()->save($data, $id);
             $upd = ['seller_sku' => $sellerSku, 'ship_days' => $shipDays] + $safety;
             $msg = 'Ürün kaydedildi.';
-            if ($before['approval_status'] === 'rejected') {
-                $upd += ['approval_status' => 'pending', 'reject_reason' => ''];
-                $msg = 'Ürün kaydedildi ve yeniden onaya gönderildi.';
+            if (in_array($before['approval_status'], ['rejected', 'draft'], true)) {
+                $live = !$needsApproval && $before['approval_status'] === 'draft';
+                $upd += ['approval_status' => $live ? 'approved' : 'pending', 'reject_reason' => ''] + ($live ? ['active' => 1, 'approved_at' => $db->now()] : []);
+                $msg = $live ? 'Ürün kaydedildi ve yayına alındı.' : ($before['approval_status'] === 'draft' ? 'Ürün tamamlandı ve onaya gönderildi.' : 'Ürün kaydedildi ve yeniden onaya gönderildi.');
             } elseif ($needsApproval && $before['approval_status'] === 'approved' && $contentChanged && setting('vendor.reapprove_on_edit', '1') === '1') {
                 $upd += ['approval_status' => 'pending'];
                 $msg = 'Ürün bilgileri değiştiği için düzenleme onaya gönderildi' . ($data['active'] ? '; ürün bu sırada satışta kalır.' : '.');
@@ -186,6 +203,9 @@ final class ProductsController extends PanelController
         $p = $this->own((int) $r->param('id'));
         if (!$p) {
             return $this->redirect('/satici-paneli/urunler', 'Ürün bulunamadı.', 'error');
+        }
+        if ($p['variants']) {
+            return $this->redirect('/satici-paneli/urunler/' . $p['id'], 'Bu ürünün varyantları var; fiyat ve stoğu varyant satırlarından değiştirin.', 'error');
         }
         $price = self::decimal($r->input('price'));
         $data = ['stock' => max(0, (int) $r->input('stock'))];
@@ -239,6 +259,47 @@ final class ProductsController extends PanelController
             $this->app->events()->dispatch('product.updated', ['id' => $productId]);
         }
         return $added;
+    }
+
+    /** Aktarımla gelen bazı seçenekler formdaki iki virgüllü alana sığmaz; form onları yeniden kurmaya kalkarsa varyantlar silinirdi. */
+    private static function fixedOptions(array $p): bool
+    {
+        if (!$p['variants']) {
+            return false;
+        }
+        $names = array_column($p['options'], 'name');
+        if (count($names) > 2 || !$names) {
+            return true;
+        }
+        foreach ($p['options'] as $o) {
+            if (mb_strlen((string) $o['name']) > 40 || count($o['values']) > 30 || array_filter($o['values'], fn($v) => str_contains((string) $v, ',') || trim((string) $v) !== (string) $v)) {
+                return true;
+            }
+        }
+        foreach ($p['variants'] as $v) {
+            if (count($v['options']) !== count($names)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function mergeRows(array $p, array $rows): array
+    {
+        $byId = [];
+        foreach ($rows as $row) {
+            if (is_array($row)) {
+                $byId[(int) ($row['id'] ?? 0)] = $row;
+            }
+        }
+        return array_map(function ($v) use ($byId) {
+            $in = $byId[(int) $v['id']] ?? null;
+            $price = $in ? self::decimal($in['price'] ?? 0) : 0;
+            return ['id' => (int) $v['id'], 'options' => $v['options'], 'barcode' => $in ? mb_substr((string) preg_replace('/[^0-9A-Za-z\-]/', '', (string) ($in['barcode'] ?? '')), 0, 40) : $v['barcode'],
+                'price' => $price > 0 ? $price : (float) $v['price'], 'compare_price' => 0, 'stock' => $in ? max(0, (int) ($in['stock'] ?? 0)) : (int) $v['stock'],
+                'active' => $in ? !empty($in['active']) : (bool) $v['active']];
+        }, $p['variants']);
     }
 
     /**

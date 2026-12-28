@@ -9,6 +9,8 @@ namespace Sp\Modules\Importer\Reader;
  */
 final class CsvSource implements Source
 {
+    use TableRows;
+
     private string $delimiter;
     private bool $utf8;
 
@@ -21,10 +23,16 @@ final class CsvSource implements Source
         for ($cut = 0; $cut <= 3 && !$this->utf8; $cut++) {
             $this->utf8 = mb_check_encoding($cut ? substr($chunk, 0, -$cut) : $chunk, 'UTF-8');
         }
-        $first = strtok(str_replace("\r", '', $sample), "\n") ?: '';
+        $lines = array_slice(array_values(array_filter(preg_split('/\r\n|\r|\n/', $sample) ?: [], fn($l) => trim($l) !== '')), 0, 15);
         $scores = [];
         foreach ([';', ',', "\t", '|'] as $d) {
-            $scores[$d] = substr_count($first, $d);
+            $scores[$d] = substr_count($lines[0] ?? '', $d);
+        }
+        if (max($scores) === 0) {
+            // ilk satır yalnızca bir başlık yazısı: ayıracı sonraki satırlardan bul
+            foreach ($scores as $d => $_) {
+                $scores[$d] = max(array_map(fn($l) => substr_count($l, (string) $d), $lines ?: ['']));
+            }
         }
         arsort($scores);
         $this->delimiter = (string) array_key_first($scores);
@@ -69,38 +77,5 @@ final class CsvSource implements Source
             $header[$i] = $seen[$h] > 1 ? $h . '_' . $seen[$h] : $h;
         }
         return $header;
-    }
-
-    public function count(): int
-    {
-        $n = -1;
-        foreach ($this->rows() as $_) {
-            $n++;
-        }
-        return max(0, $n);
-    }
-
-    public function items(int $offset = 0, int $limit = PHP_INT_MAX): \Generator
-    {
-        $header = null;
-        $i = 0;
-        $done = 0;
-        foreach ($this->rows() as $row) {
-            if ($header === null) {
-                $header = self::uniqueHeader($row);
-                continue;
-            }
-            if ($i++ < $offset) {
-                continue;
-            }
-            $item = [];
-            foreach ($header as $k => $h) {
-                $item[$h] = $row[$k] ?? '';
-            }
-            yield $i - 1 => $item;
-            if (++$done >= $limit) {
-                break;
-            }
-        }
     }
 }

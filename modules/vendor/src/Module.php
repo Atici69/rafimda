@@ -88,6 +88,9 @@ final class Module extends BaseModule
             }
         }, 1);
 
+        // Yönetimin XML/Excel aktarımı aynı barkod ya da stok koduyla bir satıcının ürününe yazmasın
+        $ev->on('importer.owns_product', fn(bool $ok, array $p) => $ok && (int) $app->db()->value('SELECT vendor_id FROM products WHERE id = ?', [$p['product_id']]) === $app->container->get('vendors')->platformId());
+
         // Kargo: satıcı başına ayrı paket ve ayrı ücret (ücretsiz kargo sınırı paket başına). Kupon kuralı (öncelik 20) bundan sonra çalışır.
         $ev->on('shop.cart.shipping', function (float $fee, array $ctx) use ($app) {
             if (!$ctx['items']) {
@@ -375,6 +378,7 @@ final class Module extends BaseModule
         $r->get('/yonetim/satici-davetleri', [VendorsController::class, 'invites'])->middleware('auth', 'perm:vendor.manage')->name('admin.vendor_invites');
         $r->group('/yonetim/satici-urunleri', ['auth', 'perm:vendor.products'], function (Router $r) {
             $r->get('', [AdminProductsController::class, 'index'])->name('admin.vendor_products');
+            $r->post('/toplu', [AdminProductsController::class, 'bulk']);
             $r->post('/{id:int}/onayla', [AdminProductsController::class, 'approve']);
             $r->post('/{id:int}/reddet', [AdminProductsController::class, 'reject']);
         });

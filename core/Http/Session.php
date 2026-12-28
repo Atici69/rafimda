@@ -55,6 +55,14 @@ final class Session
         }
     }
 
+    /** Uzun süren isteklerde oturum kilidini bırakır; aynı kullanıcının diğer sayfaları beklemez. Sonrasında oturuma yazılamaz. */
+    public function release(): void
+    {
+        if ($this->native && session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+
     public function regenerate(): void
     {
         if ($this->native && $this->started) {

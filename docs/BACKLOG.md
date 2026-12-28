@@ -431,7 +431,7 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 | Kilitli ürünler: kilidi açma talebi, silme, Rafımda’ya bildirme | İkisi | Yok | Küçük-Orta | Açılış |
 | Toplu işlem sonucu takibi (yükleme raporu, hatalı satırlar) | İkisi | ✓ Var (PR #5) | Küçük | Açılış |
 | Satıcının Excel şablonuyla toplu ürün yüklemesi (kategoriye özel şablon) | İkisi | ✓ Var (PR #5: aynı model kodlu satırlar varyant olur) | Orta | Açılış |
-| Satıcının XML ile otomatik ürün ve stok aktarımı | — (eski Rafımda) | Yok (yönetimde XML var) | Orta | Açılış |
+| Satıcının XML ile otomatik ürün ve stok aktarımı (iki yönlü: siteden Rafımda'ya, Rafımda'dan siteye) | — (eski Rafımda) | ✓ Var ([URUN-AKTARMA.md](URUN-AKTARMA.md)) | Orta | Açılış |
 | Öğrenen kategori eşleme tablosu | — (eski Rafımda) | Yok | Orta | Açılış |
 | Büyüme önerileri: eksik fotoğraf, kısa açıklama, eksik özellik | Trendyol | Yok (yapay zekâ yazıcı var) | Küçük | Sonra |
 | Yapay zekâ ile başlık ve açıklama yazdırma | — | Var (yönetimde) | Küçük | Sonra (satıcıya açmak) |

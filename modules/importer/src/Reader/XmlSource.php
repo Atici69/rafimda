@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Sp\Modules\Importer\Reader;
 
+use Sp\Modules\Importer\Detector;
+
 /**
  * XML okuyucu (akış halinde, büyük dosyalarda bellek dostu). Ürün düğümü verilmezse kendisi bulur:
  * en az iki kez tekrar eden ve alt elemanları olan en sığ eleman (ör. products/product, rss/channel/item, Urunler/Urun).
@@ -10,6 +12,8 @@ namespace Sp\Modules\Importer\Reader;
  */
 final class XmlSource implements Source
 {
+    private const VARIANT = '/^(variants?|varia(tion|nt)s?|varyant(lar|lari)?|varyasyon(lar|lari)?|secenek(ler|leri)?|urunsecenek(leri)?|subproducts?|alturun(ler|leri)?|combinations?|productvariants?)$/';
+
     private string $itemPath;
 
     public function __construct(private string $file, string $itemPath = '')
@@ -184,7 +188,57 @@ final class XmlSource implements Source
         $root = $dom->documentElement;
         if ($root) {
             $walk($root, '');
+            [$prefix, $nodes] = self::variantNodes($root);
+            if ($nodes) {
+                $out['_variant_path'] = $prefix;
+                $out['_variants'] = array_map(fn($n) => self::flatten((string) $dom->saveXML($n)), $nodes);
+            }
         }
         return $out;
+    }
+
+    /**
+     * Ürünün içindeki varyant düğümleri (ör. UrunSecenek/Secenek, variants/variant, subproducts/subproduct): adı varyanta benzeyen
+     * ve içinde kendi stok, fiyat, barkod ya da stok kodu olan elemanlar. @return array{0: string, 1: list<\DOMElement>} [yol, düğümler]
+     */
+    private static function variantNodes(\DOMElement $root): array
+    {
+        $found = [];
+        $walk = function (\DOMElement $el, string $path) use (&$walk, &$found) {
+            $parent = Detector::norm($el->nodeName);
+            foreach ($el->childNodes as $c) {
+                if (!$c instanceof \DOMElement) {
+                    continue;
+                }
+                $p = ($path === '' ? '' : $path . '/') . $c->nodeName;
+                if ((preg_match(self::VARIANT, Detector::norm($c->nodeName)) || ($path !== '' && preg_match(self::VARIANT, $parent))) && self::sellable($c)) {
+                    $found[$p][] = $c;
+                    continue;
+                }
+                $walk($c, $p);
+            }
+        };
+        $walk($root, '');
+        if (!$found) {
+            return ['', []];
+        }
+        uasort($found, fn($a, $b) => count($b) <=> count($a));
+        $path = (string) array_key_first($found);
+        return [$path, $found[$path]];
+    }
+
+    private static function sellable(\DOMElement $el): bool
+    {
+        $names = [];
+        foreach ($el->attributes ?? [] as $a) {
+            $names[] = $a->nodeName;
+        }
+        foreach ($el->childNodes as $c) {
+            if ($c instanceof \DOMElement) {
+                $names[] = $c->nodeName;
+            }
+        }
+        $hits = array_filter($names, fn($n) => preg_match('/(sto[ck]k?|fiyat|price|bar[ck]ode?|sku|quantity|miktar)/', Detector::norm($n)));
+        return count($names) >= 2 && $hits !== [];
     }
 }

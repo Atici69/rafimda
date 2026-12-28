@@ -109,7 +109,11 @@ final class Blueprint
 
     public function index(): self
     {
-        $this->indexes[] = [$this->table . '_' . $this->columns[$this->last]['name'] . '_ix', [$this->columns[$this->last]['name']], false];
+        $name = $this->table . '_' . $this->columns[$this->last]['name'] . '_ix';
+        // foreignId() zaten indeks ekler; MySQL aynı adlı ikinci indekste kurulumu durdurur
+        if (!in_array($name, array_column($this->indexes, 0), true)) {
+            $this->indexes[] = [$name, [$this->columns[$this->last]['name']], false];
+        }
         return $this;
     }
 

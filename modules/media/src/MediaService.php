@@ -102,13 +102,14 @@ final class MediaService
     }
 
     /** Uzak adresten indirir (SSRF korumalı, boyut sınırlı). @return array<string, mixed> */
-    public function storeFromUrl(string $url, string $alt = '', int $userId = 0): array
+    public function storeFromUrl(string $url, string $alt = '', int $userId = 0, int $hops = 0): array
     {
         $existing = $this->db->first('SELECT * FROM media WHERE source_url = ?', [$url]);
         if ($existing && is_file($this->root . '/' . $existing['path'])) {
             return $existing;
         }
-        if (!Webhooks::safeUrl($url)) {
+        $pin = Webhooks::pin($url);
+        if ($pin === null) {
             throw new MediaException('Görsel adresi güvenli değil: ' . $url);
         }
         if (!function_exists('curl_init')) {
@@ -119,7 +120,7 @@ final class MediaService
         $received = 0;
         $ch = curl_init($url);
         curl_setopt_array($ch, [
-            CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 30, CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 30, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_RESOLVE => $pin,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Rafimda-Media/1.0',
             CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use ($fh, &$received) {
                 $received += strlen($chunk);
@@ -137,11 +138,11 @@ final class MediaService
         try {
             if ($redirect !== '' && in_array($code, [301, 302, 303, 307, 308], true)) {
                 @unlink((string) $tmp);
-                // Yönlendirme hedefi de doğrulanır (tek adım)
-                if (!Webhooks::safeUrl($redirect) || $redirect === $url) {
+                // Yönlendirme hedefi de doğrulanır (en çok 3 adım)
+                if ($hops >= 3 || !Webhooks::safeUrl($redirect) || $redirect === $url) {
                     throw new MediaException('Güvensiz yönlendirme: ' . $redirect);
                 }
-                return $this->storeFromUrl($redirect, $alt, $userId);
+                return $this->storeFromUrl($redirect, $alt, $userId, $hops + 1);
             }
             if (!$ok || $code !== 200) {
                 throw new MediaException("Görsel indirilemedi (HTTP $code): $url");

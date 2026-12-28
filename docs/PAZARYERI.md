@@ -29,7 +29,7 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 3. **Satıcı paneli** (`/satici-paneli`): yönetim panelinden ayrı giriş, şifre yenileme. Bölümler: Özet, Ürünler, Siparişler, Finans,
    Mağaza bilgileri, Davet et, kazan, Personel. Roller: mağaza sahibi, yönetici, ürün sorumlusu, sipariş ve kargo, muhasebe.
 4. **Ürünler:** her ürün bir satıcıya aittir. Yönetimden ya da XML/Excel aktarımıyla eklenen ürünler Rafımda'nın kendi mağazasına
-   bağlanır (Bezos ürünleri burada). Satıcının eklediği ürün, ayar açıksa (varsayılan) **Pazaryeri › Ürün onayı** ekranında bekler;
+   bağlanır. Satıcının eklediği ürün, ayar açıksa (varsayılan) **Pazaryeri › Ürün onayı** ekranında bekler;
    onaylanınca yayına girer, reddedilirse sebep satıcı panelinde görünür ve satıcı düzeltip yeniden gönderir.
 5. **Mağaza sayfası** (`/magaza/{adres}`): satıcının ürünleri, şehri, puan ortalaması ve tanıtımı.
 6. **Sepet ve kargo:** müşteri tek sepetle öder. Her satıcının ürünleri ayrı paket olur; kargo ücreti ve ücretsiz kargo sınırı paket
