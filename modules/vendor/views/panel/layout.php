@@ -5,6 +5,7 @@ $current = '/' . trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/
 $icons = [
     'home' => 'M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
     'box' => 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+    'swap' => 'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
     'cart' => 'M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6M10 21h.01M18 21h.01',
     'card' => 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M7 15h3',
     'store' => 'M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6',
@@ -20,6 +21,7 @@ $icon = fn(string $n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <title><?= e($title) ?> · <?= e(setting('site.name', 'Rafımda')) ?> Satıcı Paneli</title>
 <link rel="stylesheet" href="<?= e(asset('modules/system/assets/admin.css')) ?>">
+<?= app()->events()->filter('vendor.panel.head', '') ?>
 </head>
 <body class="adm">
 <aside class="adm-side" id="adm-side">

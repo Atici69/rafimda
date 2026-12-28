@@ -7,6 +7,7 @@ use Sp\Core\Api\Webhooks;
 use Sp\Core\App;
 use Sp\Core\Queue\JobResult;
 use Sp\Modules\Importer\Reader\CsvSource;
+use Sp\Modules\Importer\Reader\FileKind;
 use Sp\Modules\Importer\Reader\JsonlSource;
 use Sp\Modules\Importer\Reader\SiteSource;
 use Sp\Modules\Importer\Reader\Source;
@@ -33,6 +34,9 @@ final class Importer
         'missing' => 'stock0', 'item_condition' => 'new', 'site_pattern' => '', 'site_delay_ms' => 400,
         'stock_binary' => 'auto',   // auto: kaynakta stok hep 0/1 ise 1 "stokta var" demektir; yes / no elle seçim
     ];
+
+    /** satıcı dosyalarının büyüklük sınırı (MB) */
+    public const VENDOR_MB = 100;
 
     private const CHUNK = 250;
     private const STEP_SECONDS = 20;
@@ -65,10 +69,10 @@ final class Importer
         return $s ? $this->decode($s) : null;
     }
 
-    /** @return list<array<string, mixed>> */
-    public function sources(): array
+    /** Yönetimin kaynakları ya da bir satıcının kendi kaynakları @return list<array<string, mixed>> */
+    public function sources(int $vendorId = 0): array
     {
-        return array_map(fn($s) => $this->decode($s), $this->db()->all('SELECT * FROM import_sources ORDER BY name'));
+        return array_map(fn($s) => $this->decode($s), $this->db()->all('SELECT * FROM import_sources WHERE vendor_id = ? ORDER BY name', [$vendorId]));
     }
 
     private function decode(array $s): array
@@ -83,13 +87,13 @@ final class Importer
     /** @param array<string, mixed> $data */
     public function saveSource(array $data, ?int $id = null): int
     {
-        $row = array_intersect_key($data, array_flip(['name', 'type', 'url', 'file_path', 'supplier', 'item_path', 'schedule_minutes', 'active']));
+        $row = array_intersect_key($data, array_flip(['name', 'type', 'url', 'file_path', 'supplier', 'item_path', 'schedule_minutes', 'active', 'vendor_id']));
         foreach (['mapping', 'category_map', 'rules', 'options', 'detected'] as $k) {
             if (array_key_exists($k, $data)) {
                 $row[$k] = json_encode($data[$k], JSON_UNESCAPED_UNICODE);
             }
         }
-        if (isset($row['type']) && !isset($this->types()[$row['type']])) {
+        if (isset($row['type']) && $row['type'] !== 'auto' && !isset($this->types()[$row['type']])) {
             $row['type'] = 'xml';
         }
         $row['updated_at'] = $this->db()->now();
@@ -98,7 +102,7 @@ final class Importer
             return $id;
         }
         $row += ['url' => '', 'file_path' => '', 'supplier' => '', 'item_path' => '', 'mapping' => '{}', 'category_map' => '{}', 'rules' => '[]',
-            'options' => json_encode(self::DEFAULT_OPTIONS, JSON_UNESCAPED_UNICODE), 'detected' => '{}', 'schedule_minutes' => 0, 'last_status' => '',
+            'options' => json_encode(self::DEFAULT_OPTIONS, JSON_UNESCAPED_UNICODE), 'detected' => '{}', 'schedule_minutes' => 0, 'last_status' => '', 'vendor_id' => 0,
             'created_at' => $row['updated_at']];
         return $this->db()->insert('import_sources', $row);
     }
@@ -129,10 +133,11 @@ final class Importer
     /** Dosyayı kopyalar (testler ve komut satırı için). */
     public function storeLocal(string $path, string $type, bool $move = false): string
     {
-        $ext = ['xml' => 'xml', 'xlsx' => 'xlsx', 'csv' => 'csv'][$type] ?? throw new \RuntimeException('Bu tür dosya yüklenemez.');
+        $ext = ['xml' => 'xml', 'xlsx' => 'xlsx', 'csv' => 'csv', 'auto' => 'dat'][$type] ?? throw new \RuntimeException('Bu tür dosya yüklenemez.');
         $size = (int) @filesize($path);
-        if ($size <= 0 || $size > 300 * 1024 * 1024) {
-            throw new \RuntimeException('Dosya boş ya da 300 MB sınırını aşıyor.');
+        $max = $type === 'auto' ? self::VENDOR_MB : 300;
+        if ($size <= 0 || $size > $max * 1024 * 1024) {
+            throw new \RuntimeException("Dosya boş ya da $max MB sınırını aşıyor.");
         }
         $this->checkContent($path, $type);
         $dir = $this->dir();
@@ -145,6 +150,10 @@ final class Importer
 
     private function checkContent(string $path, string $type): void
     {
+        if ($type === 'auto') {
+            FileKind::detect($path);     // türü bulur, okunamayan ya da güvensiz dosyada hata verir
+            return;
+        }
         $head = (string) file_get_contents($path, false, null, 0, 512);
         $ok = match ($type) {
             'xml' => (bool) preg_match('/^\xEF?\xBB?\xBF?\s*</', $head),
@@ -170,7 +179,7 @@ final class Importer
     /** Kaynağın güncel dosyasını hazırlar (adresse indirir). @return string yerel yol */
     public function fetch(array $s, string $suffix = 'analiz'): string
     {
-        if (!isset(self::TYPES[$s['type']])) {
+        if ($s['type'] !== 'auto' && !isset(self::TYPES[$s['type']])) {
             // modül kaynağı (ör. pazaryeri): dosyayı ilgili modül yazar
             $path = $this->dir() . '/src-' . (int) ($s['id'] ?? 0) . "-$suffix.jsonl";
             $file = $this->app->events()->filter('importer.fetch', null, ['source' => $s, 'path' => $path]);
@@ -197,31 +206,33 @@ final class Importer
         }
         $ext = ['xml' => 'xml', 'xlsx' => 'xlsx', 'csv' => 'csv'][$s['type']] ?? 'dat';
         $path = $this->dir() . '/src-' . (int) ($s['id'] ?? 0) . "-$suffix.$ext";
-        $this->download((string) $s['url'], $path);
+        $vendor = $s['type'] === 'auto';
+        $this->download((string) $s['url'], $path, 0, $vendor ? self::VENDOR_MB : 300, $vendor && PHP_SAPI !== 'cli' ? 60 : 600);
         $this->checkContent($path, (string) $s['type']);
         return $path;
     }
 
-    /** Akış halinde indirir (bellek dostu, SSRF korumalı, en fazla 300 MB, en çok 3 yönlendirme). */
-    public function download(string $url, string $dest, int $hops = 0): void
+    /** Akış halinde indirir (bellek dostu, SSRF korumalı, büyüklük sınırlı, en çok 3 yönlendirme). */
+    public function download(string $url, string $dest, int $hops = 0, int $maxMb = 300, int $timeout = 600): void
     {
         $downloader = $this->app->container->has('importer.downloader') ? $this->app->container->get('importer.downloader') : null;
         if (is_callable($downloader)) {
             $downloader($url, $dest);   // testler için
             return;
         }
-        if (!Webhooks::safeUrl($url)) {
+        $pin = Webhooks::pin($url);
+        if ($pin === null) {
             throw new \RuntimeException('Bu adres güvenli değil ya da iç ağa ait: ' . $url);
         }
         $fh = fopen($dest, 'wb');
         $got = 0;
         $ch = curl_init($url);
         curl_setopt_array($ch, [
-            CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 600, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_ENCODING => '',
+            CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_RESOLVE => $pin, CURLOPT_ENCODING => '',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Rafimda-Import/1.0',
-            CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use ($fh, &$got) {
+            CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use ($fh, &$got, $maxMb) {
                 $got += strlen($chunk);
-                return $got > 300 * 1024 * 1024 ? 0 : fwrite($fh, $chunk);
+                return $got > $maxMb * 1024 * 1024 ? 0 : fwrite($fh, $chunk);
             },
         ]);
         $ok = curl_exec($ch);
@@ -231,7 +242,7 @@ final class Importer
         curl_close($ch);
         fclose($fh);
         if ($redirect !== '' && $code >= 300 && $code < 400 && $hops < 3) {
-            $this->download($redirect, $dest, $hops + 1);
+            $this->download($redirect, $dest, $hops + 1, $maxMb, $timeout);
             return;
         }
         if (!$ok || $code !== 200) {
@@ -240,9 +251,22 @@ final class Importer
         }
     }
 
+    /** Satıcı kaynaklarını işleyen modül (ürün aktarma merkezi). Yönetim kaynaklarında null. */
+    private function handler(array $s): ?VendorHandler
+    {
+        if (empty($s['vendor_id'])) {
+            return null;
+        }
+        if (!$this->app->container->has('importer.vendor_handler')) {
+            throw new \RuntimeException('Satıcı aktarımı modülü kapalı.');
+        }
+        return $this->app->container->get('importer.vendor_handler');
+    }
+
     public function reader(array $s, string $file): Source
     {
         return match ($s['type']) {
+            'auto' => FileKind::open($file, (string) $s['item_path']),
             'csv' => new CsvSource($file),
             'xlsx' => new XlsxSource($file),
             'site' => new SiteSource($this->app, $file, (int) ($s['options']['site_delay_ms'] ?? 400)),
@@ -380,6 +404,7 @@ final class Importer
             if ($run['status'] === 'queued' || $run['local_file'] === '') {
                 $file = $this->fetch($s, 'run' . $runId);
                 $total = $this->reader($s, $file)->count();
+                $this->handler($s)?->checkTotal($total);
                 $this->db()->update('import_runs', ['status' => 'running', 'local_file' => $file, 'total' => $total, 'started_at' => $this->db()->now(),
                     'updated_at' => $this->db()->now()], ['id' => $runId]);
                 $this->db()->update('import_sources', ['last_status' => 'Çalışıyor'], ['id' => $s['id']]);
@@ -432,7 +457,7 @@ final class Importer
         $cursor = (int) $run['processed'];
         $stats = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => 0, 'errors' => 0];
         $limit = $s['type'] === 'site' ? 15 : self::CHUNK;
-        if ($cursor === 0 && ($s['options']['stock_binary'] ?? 'auto') === 'auto' && $s['type'] !== 'site') {
+        if ($cursor === 0 && ($s['options']['stock_binary'] ?? 'auto') === 'auto' && !in_array($s['type'], ['site', 'auto'], true)) {
             $s = $this->detectBinaryStock($s, $reader);
         }
         $seen = 0;
@@ -471,6 +496,10 @@ final class Importer
         $deactivated = 0;
         $note = '';
         $mode = (string) $s['options']['missing'];
+        if ($h = $this->handler($s)) {
+            [$deactivated, $note] = $h->missing($s, $run);
+            $mode = 'none';
+        }
         $linked = (int) $this->db()->value('SELECT COUNT(*) FROM import_links WHERE source_id = ?', [$s['id']]);
         $seenNow = (int) $this->db()->value('SELECT COUNT(*) FROM import_links WHERE source_id = ? AND last_run_id = ?', [$s['id'], $runId]);
         $missing = $linked - $seenNow;
@@ -488,13 +517,15 @@ final class Importer
                         $deactivated += $this->db()->query("UPDATE products SET stock = 0, updated_at = ? WHERE id IN ($in) AND stock > 0 AND track_stock = 1", [$this->db()->now()])->rowCount();
                         $this->db()->query("UPDATE product_variants SET stock = 0 WHERE product_id IN ($in)");
                     }
+                    // ürün kaynağa aynı bilgilerle geri dönerse "değişmedi" sayılıp stoksuz kalmasın
+                    $this->db()->query("UPDATE import_links SET hash = '' WHERE source_id = ? AND product_id IN ($in)", [$s['id']]);
                 }
             }
         }
         $this->db()->update('import_runs', ['deactivated' => $deactivated], ['id' => $runId]);
         $run = $this->db()->first('SELECT * FROM import_runs WHERE id = ?', [$runId]);
         $msg = sprintf('%d yeni, %d güncellendi, %d değişmedi, %d atlandı, %d hatalı%s.', $run['created'], $run['updated'], $run['unchanged'], $run['skipped'], $run['errors'],
-            $deactivated ? ", $deactivated ürün " . ($mode === 'passive' ? 'pasife alındı' : 'stoksuz yapıldı') : '');
+            $deactivated ? ", $deactivated ürün " . ($s['options']['missing'] === 'passive' ? 'pasife alındı' : 'stoksuz yapıldı') : '');
         $this->finish($runId, 'done', trim($msg . ' ' . $note));
         $this->app->container->get('catalog')->flush();
         $this->app->events()->dispatch('importer.finished', ['source_id' => (int) $s['id'], 'run_id' => $runId]);
@@ -518,6 +549,9 @@ final class Importer
             $this->db()->delete('import_items', ['run_id' => $o['id']]);
             $this->db()->delete('import_runs', ['id' => $o['id']]);
         }
+        if ($status === 'failed') {
+            $this->app->events()->dispatch('importer.failed', ['source_id' => (int) $run['source_id'], 'run_id' => $runId, 'message' => $message]);
+        }
     }
 
     // ---------------------------------------------------------------- tek ürün
@@ -528,6 +562,9 @@ final class Importer
      */
     public function importItem(array $s, array $item, int $runId, array $rates): array
     {
+        if ($h = $this->handler($s)) {
+            return $h->importItem($s, $item, $runId, $rates);
+        }
         $o = $s['options'];
         if (!$item) {
             return ['error', 0, 'Ürün okunamadı' . (isset($item['_http']) ? ' (HTTP ' . $item['_http'] . ')' : ''), '', ''];
@@ -737,14 +774,21 @@ final class Importer
     {
         if ($r['barcode'] !== '' && strlen($r['barcode']) >= 8) {
             $id = (int) $this->db()->value('SELECT id FROM products WHERE barcode = ? ORDER BY id LIMIT 1', [$r['barcode']]);
-            if ($id) {
+            if ($id && $this->mine($id)) {
                 return $id;
             }
         }
         if ($r['sku'] !== '') {
-            return (int) $this->db()->value('SELECT id FROM products WHERE sku = ? ORDER BY id LIMIT 1', [mb_substr($r['sku'], 0, 80)]);
+            $id = (int) $this->db()->value('SELECT id FROM products WHERE sku = ? ORDER BY id LIMIT 1', [mb_substr($r['sku'], 0, 80)]);
+            return $id && $this->mine($id) ? $id : 0;
         }
         return 0;
+    }
+
+    /** Yönetimin aktarımı bir satıcının ürününü değiştirmemeli (pazaryeri modülü karar verir). */
+    private function mine(int $productId): bool
+    {
+        return (bool) $this->app->events()->filter('importer.owns_product', true, ['product_id' => $productId]);
     }
 
     private function freeSku(string $sku): string
@@ -1068,7 +1112,7 @@ final class Importer
         }, $name);
     }
 
-    private function resolveBrand(string $name, bool $create): int
+    public function resolveBrand(string $name, bool $create): int
     {
         $name = self::cleanName($name);
         $key = slugify($name, '');   // "Hikıng" ile panelde düzeltilen "Hiking" aynı marka sayılır

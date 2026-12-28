@@ -6,6 +6,9 @@ namespace Sp\Core\Http;
 /** HTTP yanıtı. Denetleyiciler Response döndürür; App gönderir. */
 final class Response
 {
+    /** Gövde yerine gönderilecek dosya (büyük dosyalar belleğe alınmadan akıtılır) */
+    public string $file = '';
+
     /** @param array<string, string> $headers */
     public function __construct(
         public string $body = '',
@@ -35,6 +38,17 @@ final class Response
         return new self($text, $status, ['Content-Type' => $type . '; charset=utf-8']);
     }
 
+    /** Dosyayı akıtarak gönderir. $download boş değilse indirme adı olur. */
+    public static function file(string $path, string $type, string $download = ''): self
+    {
+        $r = new self('', 200, ['Content-Type' => $type, 'Content-Length' => (string) (int) @filesize($path)]);
+        if ($download !== '') {
+            $r->headers['Content-Disposition'] = 'attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '-', $download) . '"';
+        }
+        $r->file = $path;
+        return $r;
+    }
+
     public function withHeader(string $name, string $value): self
     {
         $this->headers[$name] = $value;
@@ -48,6 +62,13 @@ final class Response
             foreach ($this->headers as $k => $v) {
                 header($k . ': ' . str_replace(["\r", "\n"], '', $v));
             }
+        }
+        if ($this->file !== '') {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            readfile($this->file);
+            return;
         }
         echo $this->body;
     }

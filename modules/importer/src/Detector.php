@@ -59,6 +59,23 @@ final class Detector
         return (string) preg_replace('/[^a-z0-9]/', '', strtolower($k));
     }
 
+    /** Hücre, tanınan bir sütun adı mı (başlık satırını bulmak için) */
+    public static function knownHeader(string $cell): bool
+    {
+        if ($cell === '' || mb_strlen($cell) > 60 || preg_match('~^https?://~i', $cell)) {
+            return false;
+        }
+        $n = self::norm($cell);
+        foreach (self::SYN as $syns) {
+            foreach ($syns as $syn) {
+                if ($n === strtolower($syn) || (strlen($syn) >= 5 && str_starts_with($n, strtolower($syn)))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Türkçe/İngilizce sayı biçimlerini çöz: "1.234,56", "1234.56", "1,234.56 TL" @return float|null */
     public static function number(mixed $v): ?float
     {

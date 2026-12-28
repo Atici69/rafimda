@@ -3,12 +3,23 @@ use Sp\Modules\Catalog\Catalog;
 $tabs = ['pending' => 'Onay bekleyen', 'rejected' => 'Reddedilen', 'approved' => 'Onaylı', 'all' => 'Tümü'];
 ?>
 <div class="tabs"><?php foreach ($tabs as $k => $l): ?><a href="<?= e(url('/yonetim/satici-urunleri?durum=' . $k)) ?>" class="<?= $status === $k ? 'is-on' : '' ?>"><?= e($l) ?></a><?php endforeach; ?></div>
+<?php if ($status === 'pending' && $waiting): ?>
+<section class="card"><h2>Satıcıya göre bekleyenler</h2><div class="toolbar" style="margin:0">
+    <?php foreach ($waiting as $w): ?><a class="btn btn-sm<?= $vendorId === (int) $w['id'] ? ' btn-primary' : '' ?>" href="<?= e(url('/yonetim/satici-urunleri?durum=pending&satici=' . $w['id'])) ?>"><?= e($w['name']) ?> (<?= (int) $w['n'] ?>)</a><?php endforeach; ?>
+    <?php if ($vendorId): foreach ($waiting as $w): if ((int) $w['id'] === $vendorId): ?>
+        <form method="post" action="<?= e(url('/yonetim/satici-urunleri/toplu')) ?>"><?= csrf_field() ?><input type="hidden" name="satici" value="<?= $vendorId ?>"><input type="hidden" name="islem" value="hepsi">
+            <button class="btn btn-primary" data-confirm="<?= e($w['name']) ?> mağazasının bekleyen <?= (int) $w['n'] ?> ürününün hepsi yayına girsin mi?">Hepsini onayla (<?= (int) $w['n'] ?>)</button></form>
+    <?php endif; endforeach; endif; ?>
+</div></section>
+<form id="bulk-approve" class="bulk-bar" method="post" action="<?= e(url('/yonetim/satici-urunleri/toplu')) ?>"><?= csrf_field() ?><input type="hidden" name="islem" value="secili">
+    <label><input type="checkbox" data-check-all=".pick"> Bu sayfadakilerin hepsini seç</label> <button class="btn btn-sm btn-primary">Seçilenleri onayla</button></form>
+<?php endif; ?>
 <section class="card"><div class="table-wrap"><table class="table">
     <thead><tr><th>Ürün</th><th>Satıcı</th><th class="right">Fiyat</th><th>Karar</th></tr></thead>
     <tbody>
     <?php foreach ($rows as $p): ?>
         <tr>
-            <td><?php if ($p['image']): ?><img src="<?= e(app()->container->get('media')->url($p['image'], 'thumb')) ?>" alt="" width="48" height="48" style="float:left;margin-right:8px"><?php endif; ?>
+            <td><?php if ($status === 'pending'): ?><input type="checkbox" class="pick" name="ids[]" value="<?= (int) $p['id'] ?>" form="bulk-approve" aria-label="Seç" style="float:left;margin:4px 8px 0 0"><?php endif; ?><?php if ($p['image']): ?><img src="<?= e(app()->container->get('media')->url($p['image'], 'thumb')) ?>" alt="" width="48" height="48" style="float:left;margin-right:8px"><?php endif; ?>
                 <a href="<?= e(url('/yonetim/urunler/' . $p['id'])) ?>"><strong><?= e($p['name']) ?></strong></a>
                 <br><span class="muted small"><?= e($categories[(int) $p['category_id']]['name'] ?? '-') ?> · barkod <?= e($p['barcode'] ?: '-') ?> · stok <?= (int) $p['stock'] ?></span>
                 <?php if ($p['reject_reason'] !== ''): ?><br><span class="text-danger small"><?= e($p['reject_reason']) ?></span><?php endif; ?></td>

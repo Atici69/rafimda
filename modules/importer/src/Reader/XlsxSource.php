@@ -5,10 +5,15 @@ namespace Sp\Modules\Importer\Reader;
 
 /**
  * Excel (.xlsx) okuyucu: ilk çalışma sayfasını akış halinde okur (ek kütüphane gerekmez, PHP zip eklentisi yeterli).
- * İlk dolu satır başlıktır.
+ * Başlık satırını kendisi bulur.
  */
 final class XlsxSource implements Source
 {
+    use TableRows;
+
+    /** açılmış hâli bundan büyük dosya belleği doldurur */
+    private const MAX_XML = 200 * 1024 * 1024;
+
     /** @var list<string> */
     private array $shared = [];
     private string $sheetXml = '';
@@ -22,9 +27,14 @@ final class XlsxSource implements Source
         $sheet = 'xl/worksheets/sheet1.xml';
         $wb = $zip->getFromName('xl/workbook.xml');
         $rels = $zip->getFromName('xl/_rels/workbook.xml.rels');
-        if ($wb && $rels && preg_match('/<sheet[^>]*r:id="([^"]+)"/', $wb, $m) && preg_match('/<Relationship[^>]*Id="' . preg_quote($m[1], '/') . '"[^>]*Target="([^"]+)"/', $rels, $t)) {
+        if ($wb && $rels && preg_match('/<sheet\s[^>]*r:id="([^"]+)"/', $wb, $m) && preg_match('/<Relationship[^>]*Id="' . preg_quote($m[1], '/') . '"[^>]*Target="([^"]+)"/', $rels, $t)) {
             $target = ltrim($t[1], '/');
             $sheet = str_starts_with($target, 'xl/') ? $target : 'xl/' . $target;
+        }
+        foreach ([$sheet, 'xl/sharedStrings.xml'] as $part) {
+            if ((int) ($zip->statName($part)['size'] ?? 0) > self::MAX_XML) {
+                throw new \RuntimeException('Excel dosyası çok büyük. Ürünleri birkaç dosyaya bölün ya da CSV olarak kaydedin.');
+            }
         }
         $ss = $zip->getFromName('xl/sharedStrings.xml');
         if ($ss) {
@@ -81,6 +91,10 @@ final class XlsxSource implements Source
                     $v = $r->readString();
                     if ($type === 's') {
                         $v = $this->shared[(int) $v] ?? '';
+                    } elseif ($type === 'e') {
+                        $v = '';                                     // #YOK, #DEĞER! gibi formül hataları
+                    } elseif (($type === '' || $type === 'n') && is_numeric($v)) {
+                        $v = self::numberText((float) $v);
                     }
                     $row[$col] = ($row[$col] ?? '') . $v;
                 }
@@ -94,39 +108,6 @@ final class XlsxSource implements Source
                     yield $out;
                 }
                 $row = null;
-            }
-        }
-    }
-
-    public function count(): int
-    {
-        $n = -1;
-        foreach ($this->rows() as $_) {
-            $n++;
-        }
-        return max(0, $n);
-    }
-
-    public function items(int $offset = 0, int $limit = PHP_INT_MAX): \Generator
-    {
-        $header = null;
-        $i = 0;
-        $done = 0;
-        foreach ($this->rows() as $row) {
-            if ($header === null) {
-                $header = CsvSource::uniqueHeader($row);
-                continue;
-            }
-            if ($i++ < $offset) {
-                continue;
-            }
-            $item = [];
-            foreach ($header as $k => $h) {
-                $item[$h] = $row[$k] ?? '';
-            }
-            yield $i - 1 => $item;
-            if (++$done >= $limit) {
-                break;
             }
         }
     }

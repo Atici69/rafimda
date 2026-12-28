@@ -46,7 +46,7 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - **Satıcı katmanı** (`modules/vendor`, ayrıntı: [PAZARYERI.md](PAZARYERI.md)): başvuru ve onay, satıcı paneli ve roller,
   ürün onayı, mağaza sayfası, diğer satıcılar kutusu, sipariş bölme ve paket başına kargo, kategori bazlı komisyon,
   hakediş defteri, 15 günlük bekleme, ödeme listesi ve mutabakat, davet sistemi.
-- Testler: 194 test geçiyor (SQLite). Canlı ya da MySQL ile denenmedi.
+- Testler: 226 test SQLite'ta ve MariaDB 10.11'de geçiyor; kurulum MariaDB'de denendi. Natro'da henüz denenmedi.
 
 ### Bilinen artıklar (sıradaki işte temizlenecek)
 
@@ -79,7 +79,8 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
 4. **Satıcılar arası sıralama:** aynı ürünü satanlar arasında hangisinin önce çıkacağı (fiyat, satıcı puanı, kargo hızı, stok);
    şimdilik diğer satıcılar kutusu fiyata göre sıralı. Sıralama kuralları yazılı olarak açıklanmalı. (Orta)
 5. Kısmen ✓ **Ürün onayı ve katalog düzeni:** onay kuyruğu ve ret sebebi var; yasaklı kelime ve kopya ürün denetimi yok. (Orta)
-6. **Satıcı ürün yükleme:** her satıcı kendi panelinden XML ve Excel çalıştırır, öğrenen kategori eşleme tablosu; satıcı formunda varyant. (Büyük)
+6. ✓ **Satıcı ürün yükleme ve çekme:** XML, .xlsx, .xls, CSV; öğrenen kategori eşleme; varyant; satıcının sitesine XML bağlantısı ([URUN-AKTARMA.md](URUN-AKTARMA.md)).
+   Kalan: satıcı formunda elle sıfırdan varyant oluşturma (var olan seçeneklerin fiyat ve stoğu düzenlenebiliyor).
 7. ✓ **Sipariş bölme:** tek sepet, satıcı başına alt sipariş, paket başına kargo ücreti ve ücretsiz kargo sınırı.
 8. Kısmen ✓ **Satıcı sipariş ve kargo ekranı:** hazırlanacak, kargoya ver (Rafımda kargo kodu), takip numarası, teslim, iptal,
    2 günü geçen paket uyarısı var; kargo etiketi ve kargo API'sinden otomatik teslim bilgisi yok. (Orta)
@@ -121,8 +122,7 @@ Tam özellik listesi (Trendyol ve Hepsiburada'nın her özelliği, ~330 satır):
 - Rafi yardım asistanı ve yeni yardım videoları (Excel yükleme, XML yükleme, ürün ekleme, kategori eşleştirme, Trendyol, fiyat-stok). (Küçük-Orta)
 - Bayi altyapısı (pasif). (Orta)
 
-Bezos ürünleri Rafımda'nın kendi mağazasında (satıcı katmanında kuruldu; yönetimden ve XML'den eklenen ürünler oraya bağlanır). Bezos XML'i
-KDV dahil fiyatlarla ve kâr kuralıyla otomatik aktarılsın.
+Bezos tedarikçisi iptal (28 Aralık 2026): Rafımda kendi ürün aktarmaz, ürünleri satıcılar yükler.
 
 ## Eski Rafımda'dan taşınacak içerik (kod değil)
 
@@ -144,10 +144,9 @@ Taşınmayacaklar: eski yazılımın çekirdeği, temaları ve onlardan türeyen
 
 ## Açık sorular (Yakup'un kararı bekleniyor)
 
-1. **Bezos fiyatı:** maliyetin üstüne %40 mı (maliyet × 1,40), satış fiyatının %40'ı kâr mı?
-2. **Kategori ikonları:** 106 ikonun kaynağı ne?
-3. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
-4. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
+1. **Kategori ikonları:** 106 ikonun kaynağı ne?
+2. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
+3. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
 
 Yanıtlananlar (28 Aralık 2026): aynı ürün (her satıcıya ayrı sayfa), hakediş (15 gün), komisyon (kategoriye göre, %10, kargoya yok),
 kargo (Rafımda kodu), satıcı kabulü (şirket ve şahıs şirketi, elle onay).

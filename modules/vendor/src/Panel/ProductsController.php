@@ -34,7 +34,7 @@ final class ProductsController extends PanelController
         $tab = $r->str('durum');
         if ($tab === 'yayinda') {
             $where[] = 'p.active = 1';
-        } elseif (in_array($tab, ['pending', 'rejected'], true)) {
+        } elseif (in_array($tab, ['pending', 'rejected', 'draft'], true)) {
             $where[] = 'p.approval_status = ?';
             $vars[] = $tab;
         } elseif ($tab === 'stoksuz') {
@@ -46,9 +46,9 @@ final class ProductsController extends PanelController
         }
         $w = implode(' AND ', $where);
         $page = $this->paginate("SELECT COUNT(*) FROM products p WHERE $w",
-            "SELECT p.*, (SELECT m.path FROM product_images pi JOIN media m ON m.id = pi.media_id WHERE pi.product_id = p.id ORDER BY pi.sort, pi.id LIMIT 1) AS image
+            "SELECT p.*, (SELECT COUNT(*) FROM product_variants pv WHERE pv.product_id = p.id) AS variant_count, (SELECT m.path FROM product_images pi JOIN media m ON m.id = pi.media_id WHERE pi.product_id = p.id ORDER BY pi.sort, pi.id LIMIT 1) AS image
              FROM products p WHERE $w ORDER BY p.id DESC", $vars, $r->int('sayfa', 1), 30);
-        return $this->page('vendor::panel/products', 'Ürünler', $page + ['filters' => $r->query]);
+        return $this->page('vendor::panel/products', 'Ürünler', $page + ['filters' => $r->query, 'tools' => (array) $this->app->events()->filter('vendor.panel.product_tools', [])]);
     }
 
     public function form(Request $r): Response
@@ -130,9 +130,15 @@ final class ProductsController extends PanelController
         if ($before) {
             // yayındaki ürün kaydedilince yayında kalır; satıcı yalnızca onaylı ürünü açıp kapatabilir
             $data['active'] = $before['approval_status'] === 'approved' && !$before['vendor_paused'] && $r->input('active') ? 1 : 0;
+            // varyantlı üründe fiyat ve stok varyant satırlarından gelir
+            if ($before['variants']) {
+                unset($data['price'], $data['compare_price'], $data['stock']);
+            }
+            $resend = in_array($before['approval_status'], ['rejected', 'draft'], true);
             $this->catalog()->save($data, $id);
-            $db->update('products', ['seller_sku' => $sellerSku, 'ship_days' => $shipDays] + ($before['approval_status'] === 'rejected' ? ['approval_status' => 'pending', 'reject_reason' => ''] : []), ['id' => $id]);
-            $msg = $before['approval_status'] === 'rejected' ? 'Ürün kaydedildi ve yeniden onaya gönderildi.' : 'Ürün kaydedildi.';
+            $this->saveVariants($before, (array) ($r->post['variants'] ?? []));
+            $db->update('products', ['seller_sku' => $sellerSku, 'ship_days' => $shipDays] + ($resend ? ['approval_status' => $needsApproval ? 'pending' : 'approved', 'reject_reason' => '', 'active' => $needsApproval ? 0 : 1] : []), ['id' => $id]);
+            $msg = $resend ? ($needsApproval ? 'Ürün kaydedildi ve onaya gönderildi.' : 'Ürün kaydedildi ve yayına alındı.') : 'Ürün kaydedildi.';
         } else {
             $data['active'] = $needsApproval ? 0 : 1;
             $data['sku'] = 'S' . $this->vendorId() . '-' . strtoupper(bin2hex(random_bytes(4)));
@@ -146,12 +152,44 @@ final class ProductsController extends PanelController
         return $this->redirect("/satici-paneli/urunler/$id", $msg);
     }
 
+    /** Varyant satırlarındaki fiyat ve stok; ürünün listede görünen fiyatı en düşük varyant fiyatı, stoğu toplamdır. */
+    private function saveVariants(array $p, array $rows): void
+    {
+        if (!$p['variants'] || !$rows) {
+            return;
+        }
+        $db = $this->app->db();
+        foreach ($p['variants'] as $v) {
+            $in = (array) ($rows[$v['id']] ?? []);
+            $price = self::decimal($in['price'] ?? '');
+            $row = isset($in['stock']) ? ['stock' => max(0, (int) $in['stock'])] : [];
+            if ($price > 0) {
+                $row['price'] = $price;
+                if ((float) $v['compare_price'] <= $price) {
+                    $row['compare_price'] = 0;
+                }
+            }
+            if ($row) {
+                $db->update('product_variants', $row, ['id' => $v['id'], 'product_id' => $p['id']]);
+            }
+        }
+        $db->query('UPDATE products SET stock = (SELECT COALESCE(SUM(stock), 0) FROM product_variants WHERE product_id = ? AND active = 1) WHERE id = ?', [$p['id'], $p['id']]);
+        $min = $db->first('SELECT price, compare_price FROM product_variants WHERE product_id = ? AND active = 1 AND price > 0 ORDER BY price LIMIT 1', [$p['id']]);
+        if ($min) {
+            $db->update('products', ['price' => $min['price'], 'compare_price' => $min['compare_price']], ['id' => $p['id']]);
+        }
+        $this->app->events()->dispatch('product.updated', ['id' => (int) $p['id']]);
+    }
+
     /** Listeden hızlı stok ve fiyat güncellemesi. */
     public function quick(Request $r): Response
     {
         $p = $this->own((int) $r->param('id'));
         if (!$p) {
             return $this->redirect('/satici-paneli/urunler', 'Ürün bulunamadı.', 'error');
+        }
+        if ($p['variants']) {
+            return $this->redirect('/satici-paneli/urunler/' . $p['id'], 'Bu ürünün seçenekleri var; fiyat ve stoğu seçenek satırlarından değiştirin.', 'error');
         }
         $price = self::decimal($r->input('price'));
         $data = ['stock' => max(0, (int) $r->input('stock'))];

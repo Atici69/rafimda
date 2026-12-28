@@ -22,7 +22,7 @@ final class Module extends BaseModule
             $db = $app->db();
             foreach ($db->all('SELECT id, schedule_minutes, last_run_at FROM import_sources WHERE active = 1 AND schedule_minutes > 0') as $s) {
                 $due = !$s['last_run_at'] || strtotime((string) $s['last_run_at']) <= time() - (int) $s['schedule_minutes'] * 60;
-                if ($due) {
+                if ($due && $app->events()->filter('importer.may_run', true, ['source_id' => (int) $s['id']])) {
                     $app->container->get('importer')->start((int) $s['id'], 'schedule');
                 }
             }
@@ -31,7 +31,7 @@ final class Module extends BaseModule
         $app->scheduler()->every('importer.rates', 6 * 60, fn() => Currency::refresh($app));
 
         $app->events()->on('admin.dashboard.cards', function (array $cards) use ($app) {
-            $failed = (int) $app->db()->value("SELECT COUNT(*) FROM import_sources WHERE active = 1 AND last_status LIKE 'Hata:%'");
+            $failed = (int) $app->db()->value("SELECT COUNT(*) FROM import_sources WHERE active = 1 AND vendor_id = 0 AND last_status LIKE 'Hata:%'");
             if ($failed) {
                 $cards[] = ['label' => 'Hatalı ürün aktarımı', 'value' => (string) $failed, 'url' => '/yonetim/aktarim', 'tone' => 'warn', 'hint' => 'Kaynakları kontrol edin', 'order' => 6];
             }

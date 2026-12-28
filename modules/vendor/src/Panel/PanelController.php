@@ -53,6 +53,7 @@ abstract class PanelController extends Controller
             ['label' => 'Davet et, kazan', 'url' => '/satici-paneli/davet', 'icon' => 'users', 'approved' => true],
             ['label' => 'Personel', 'url' => '/satici-paneli/personel', 'icon' => 'users', 'perm' => 'staff', 'approved' => true],
         ];
+        $all = (array) $this->app->events()->filter('vendor.panel.menu', $all);
         foreach ($all as $i) {
             if ((!isset($i['perm']) || $this->auth()->can($i['perm'])) && (empty($i['approved']) || $approved)) {
                 $items[] = $i;

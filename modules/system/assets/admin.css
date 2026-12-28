@@ -32,7 +32,7 @@ h1,h2,h3{margin:0;font-weight:600}h2{font-size:16px;margin-bottom:12px}h3{font-s
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
 .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.card-head h2{margin:0}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar p{flex:1;margin:0}.toolbar form{margin:0}
-.tabs a{padding:6px 12px;border-radius:999px;color:var(--ink-2);background:#fff;border:1px solid var(--line)}.tabs a.is-active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs a{padding:6px 12px;border-radius:999px;color:var(--ink-2);background:#fff;border:1px solid var(--line)}.tabs a.is-active,.tabs a.is-on{background:var(--blue);color:#fff;border-color:var(--blue)}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:9px;font:inherit;font-weight:500;cursor:pointer;line-height:1.2}
 .btn:hover{border-color:#cbd5e1;text-decoration:none}
 .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-d)}
