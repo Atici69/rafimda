@@ -1,7 +1,7 @@
 /* Rafımda mağaza teması — beyaz/açık zemin, lacivert + mavi, Poppins */
 :root{
   --navy:#0b1f3a;--navy-2:#14305a;--blue:#f37021;--action:#c2540a;--action-d:#9e4408;--sky:#fff1e8;--sky-2:#ffe2cf;
-  --bg:#f5f8fc;--card:#fff;--ink:#0b1f3a;--ink-2:#30425e;--muted:#5d6e86;--line:#e3e9f1;--sale:#e0412c;--ok:#0e9f6e;--warn:#c2700a;
+  --bg:#f5f8fc;--card:#fff;--ink:#0b1f3a;--ink-2:#30425e;--muted:#5d6e86;--line:#e3e9f1;--sale:#c42d1b;--ok:#047857;--warn:#c2700a;
   --r:16px;--r-sm:10px;--shadow:0 1px 2px rgba(11,31,58,.05),0 8px 24px rgba(11,31,58,.06);--shadow-h:0 2px 6px rgba(11,31,58,.08),0 16px 40px rgba(11,31,58,.12);
   --container:1320px;--font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif
 }
@@ -23,7 +23,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy-2)}
 .btn-light{background:#fff;color:var(--navy);border-color:var(--line)}.btn-light:hover{border-color:var(--blue);color:var(--action)}
 .btn-wa{background:#1faa53;color:#fff}.btn-wa:hover{background:#168a42}
-.btn-ghost{background:transparent;color:var(--action);padding-inline:6px}
+.btn-ghost{background:transparent;color:var(--action-d);padding-inline:6px}
 .btn-lg{padding:15px 26px;font-size:16px}.btn-block{width:100%}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 
@@ -73,7 +73,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .mega-panel{padding:20px 24px;max-height:70vh;overflow:auto}.mega-head{margin:0 0 12px;font-size:13px}.mega-head a{color:var(--action);font-weight:600}
 .mega-cols{columns:4 190px;column-gap:28px}.mega-cols>div{break-inside:avoid;margin-bottom:16px}
 .mega h4{font-size:14px;margin-bottom:6px}.mega h4 a:hover{color:var(--action)}
-.mega ul{list-style:none;margin:0;padding:0}.mega li a{display:block;padding:3px 0;font-size:13.5px;color:var(--muted)}.mega li a:hover{color:var(--action)}.mega li a.more{color:var(--action)}
+.mega ul{list-style:none;margin:0;padding:0}.mega li a{display:block;padding:3px 0;font-size:13.5px;color:var(--muted)}.mega li a:hover{color:var(--action)}.mega li a.more{color:var(--action-d)}
 .nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
 .nav-links a{padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink-2)}
 .nav-links a:hover{background:var(--bg);color:var(--action)}
@@ -86,7 +86,7 @@ main{min-height:50vh}
 .section{margin-block:44px}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
 .section-head h2{font-size:26px}.section-head p{margin:4px 0 0;color:var(--muted)}
-.section-head a.more{font-weight:600;color:var(--action);white-space:nowrap}
+.section-head a.more{font-weight:600;color:var(--action-d);white-space:nowrap}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:500;cursor:pointer;font-size:14px}
 .tabs button.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -484,7 +484,7 @@ details.box summary{cursor:pointer}
 .rv-rate legend{font-size:14px;margin-bottom:4px}.rv-rate input{position:absolute;opacity:0}.rv-rate label{font-size:26px;color:#cbd5e1;cursor:pointer}
 .rv-rate input:checked~label,.rv-rate label:hover,.rv-rate label:hover~label{color:#f5a524}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.alert-box{margin:12px 0;font-size:14px}.alert-box summary{cursor:pointer;color:var(--action,#0877b8);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.alert-box{margin:12px 0;font-size:14px}.alert-box summary{cursor:pointer;color:var(--action-d,#9e4408);font-weight:600;display:inline-flex;gap:6px;align-items:center}
 .alert-form{display:flex;gap:8px;margin-top:8px}.alert-form input[type=email]{flex:1;min-width:0}
 /* saatlik fırsat */
 .deal-grid{display:grid;gap:18px;grid-template-columns:1fr}
@@ -684,3 +684,6 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .opt-color .opt-values span{padding:3px;border-radius:12px;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .opt-color .opt-values span img{width:40px;height:40px;border-radius:9px;object-fit:cover}
 .opt-color .opt-values .dot{display:block;width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+
+/* Erişilebilirlik: metin içindeki bağlantılar renkten başka bir işaretle de ayırt edilir */
+.muted a,.page-box p a,.help a{text-decoration:underline;text-underline-offset:2px}
