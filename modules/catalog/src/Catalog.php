@@ -96,6 +96,25 @@ final class Catalog
         return $path;
     }
 
+    public const COLORS = ['siyah' => '#111111', 'beyaz' => '#ffffff', 'kırmızı' => '#d32f2f', 'mavi' => '#1e63d6', 'lacivert' => '#14213d', 'yeşil' => '#2e7d32',
+        'sarı' => '#f6c400', 'turuncu' => '#f57c00', 'mor' => '#7b1fa2', 'pembe' => '#ec6fa6', 'gri' => '#8a8f98', 'antrasit' => '#3b3f45', 'kahverengi' => '#6d4c41',
+        'bej' => '#d9c7a7', 'krem' => '#f3ead8', 'ekru' => '#efe7d6', 'bordo' => '#7b1e2b', 'haki' => '#6b7d3a', 'turkuaz' => '#16b3b3', 'altın' => '#c9a227',
+        'gümüş' => '#c0c4c8', 'gold' => '#c9a227', 'silver' => '#c0c4c8', 'black' => '#111111', 'white' => '#ffffff', 'red' => '#d32f2f', 'blue' => '#1e63d6',
+        'green' => '#2e7d32'];
+
+    /** Seçenek adı renk mi (Renk, Color)? */
+    public static function isColorOption(string $name): bool
+    {
+        return (bool) preg_match('/renk|color|colour/iu', $name);
+    }
+
+    /** Renk adından renk kodu (ör. "Siyah" → #111111); bilinmeyen renk null. */
+    public static function colorHex(string $value): ?string
+    {
+        $key = mb_strtolower(strtr(trim($value), ['I' => 'ı', 'İ' => 'i']), 'UTF-8');
+        return self::COLORS[$key] ?? null;
+    }
+
     /** Panel seçim listesi için girintili kategori dizisi. @return array<int, string> */
     public function categoryOptions(): array
     {

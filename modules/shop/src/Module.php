@@ -26,6 +26,14 @@ final class Module extends BaseModule
         $c->set('shop.mail', fn() => new ShopMail($app));
         $c->set('refunds', fn() => new Refunds($app));
         $c->set('shop.order_sms', fn() => new OrderSms($app));
+        $c->set('shop.lists', fn() => new CustomerLists($app));
+        // ürün sayfası: "Listeye ekle" (sepet formunun dışında)
+        $app->events()->on('storefront.product_after_buy', function (array $blocks, array $ctx) use ($app) {
+            $cust = $app->container->get('customers');
+            $blocks[] = $app->view()->render('shop::store/list-add', ['p' => $ctx['product'], 'logged' => $cust->id() > 0,
+                'lists' => $cust->id() ? $app->container->get('shop.lists')->forCustomer($cust->id()) : []]);
+            return $blocks;
+        });
 
         // ---- sipariş bilgilendirme SMS'leri; pazaryeri siparişinde kargo ve teslim SMS'i her paket için ayrı gider (satıcı modülü)
         $sms = fn(): OrderSms => $app->container->get('shop.order_sms');
@@ -170,6 +178,14 @@ final class Module extends BaseModule
         $r->post('/hesabim/bilgiler', [AccountController::class, 'saveProfile']);
         $r->get('/favoriler', [AccountController::class, 'favorites'])->name('favorites');
         $r->post('/favoriler/{id:int}', [AccountController::class, 'toggleFavorite']);
+        $r->get('/hesabim/listelerim', [ListsController::class, 'index']);
+        $r->post('/hesabim/listelerim', [ListsController::class, 'create'])->middleware('throttle:30,600');
+        $r->get('/hesabim/listelerim/{id:int}', [ListsController::class, 'show']);
+        $r->post('/hesabim/listelerim/{id:int}', [ListsController::class, 'update']);
+        $r->post('/hesabim/listelerim/{id:int}/sil', [ListsController::class, 'delete']);
+        $r->post('/hesabim/listelerim/{id:int}/ekle', [ListsController::class, 'add'])->middleware('throttle:120,600');
+        $r->post('/hesabim/listelerim/{id:int}/cikar/{product:int}', [ListsController::class, 'remove']);
+        $r->get('/liste/{token}', [ListsController::class, 'shared']);
 
         $r->group('/yonetim/siparisler', ['auth', 'perm:shop.orders'], function (Router $r) {
             $r->get('/', [OrdersController::class, 'index'])->name('admin.orders');
