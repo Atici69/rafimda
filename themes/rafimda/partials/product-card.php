@@ -14,7 +14,7 @@ $free = (float) app()->events()->filter('storefront.product_free_limit', $store-
             <?php if (!empty($p['image2'])): ?><img class="img2" src="<?= e($store->productImg($p['image2'], 'medium')) ?>" alt="<?= e($p['name']) ?>" loading="lazy" width="400" height="400"><?php endif; ?>
             <img class="img1 <?= !empty($p['image2']) ? 'has2' : '' ?>" src="<?= e($store->productImg($p['image'], 'medium')) ?>" alt="<?= e($p['name']) ?>" loading="lazy" width="400" height="400">
         <?php else: ?>
-            <span class="noimg-p">Ürün fotoğrafı hazırlanıyor</span>
+            <span class="noimg-p">Fotoğraf eklenmedi</span>
         <?php endif; ?>
         <?php if (!$inStock): ?><span class="soldout">Tükendi</span><?php endif; ?>
     </a>

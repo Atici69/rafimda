@@ -344,7 +344,7 @@ main{min-height:50vh}
 /* duyarlı */
 @media (max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.trust{grid-template-columns:repeat(3,1fr)}.ftr-top{grid-template-columns:1fr 1fr 1fr}.ftr .about{grid-column:1/-1}}
 @media (max-width:1024px){
-  .hero{grid-template-columns:minmax(0,1fr)}.side-banners,.side-tiles{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .hero{grid-template-columns:minmax(0,1fr)}.side-banners,.side-tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
   .welcome{grid-template-columns:1fr}.welcome-product{display:none}
   .cat-grid{grid-template-columns:repeat(2,1fr)}.why{grid-template-columns:repeat(2,1fr)}.brand-strip{grid-template-columns:repeat(4,1fr)}
   .secondhand{grid-template-columns:minmax(0,1fr)}.listing{grid-template-columns:minmax(0,1fr)}.pd{grid-template-columns:minmax(0,1fr)}.gallery{position:static}
@@ -371,7 +371,7 @@ main{min-height:50vh}
   .nav.is-open .nav-links{flex-direction:column}
   .section{margin-block:32px}.section-head h2{font-size:21px}
   .slider,.slide,.welcome{min-height:340px}.slide-text,.welcome-text{padding:26px}
-  .side-banners,.side-tiles{grid-template-columns:1fr 1fr}.banner,.side-tile{min-height:150px}.side-tile{padding:18px}.side-tile h3{font-size:16px}
+  .side-banners,.side-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.banner,.side-tile{min-height:150px}.side-tile{padding:18px;min-width:0;overflow-wrap:anywhere}.side-tile .btn{white-space:normal;max-width:100%}.side-tile h3{font-size:16px}
   .trust{grid-template-columns:1fr 1fr;padding:14px}.trust div:last-child{grid-column:1/-1}
   .grid,.grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .card-body{padding:0 12px 12px}.card-media{padding:10px}.price b{font-size:16px}.card-foot .btn{font-size:13px;padding:9px}

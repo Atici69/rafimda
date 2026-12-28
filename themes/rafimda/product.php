@@ -63,7 +63,7 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <div class="g-main"><span class="noimg-p">Bu ürünün fotoğrafı hazırlanıyor.<br>Görmek istersen WhatsApp'tan isteyebilirsin.</span></div>
+                <div class="g-main"><span class="noimg-p">Satıcı bu ürüne henüz fotoğraf eklemedi.<br>Ürün hakkında satıcıya soru sorabilirsin.</span></div>
             <?php endif; ?>
         </div>
 
