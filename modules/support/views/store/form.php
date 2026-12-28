@@ -3,7 +3,7 @@ $this->extend('layout', ['title' => $title, 'canonical' => $canonical, 'descript
 $v = fn(string $k) => is_scalar($old[$k] ?? null) ? (string) $old[$k] : ''; ?>
 <div class="container shop-page narrow">
     <h1>Yardım ve destek</h1>
-    <p class="muted">Önce <a href="<?= e(url('/sss')) ?>">sık sorulan sorulara</a> bakabilirsiniz. Talebinize en geç <?= \Sp\Modules\Support\Support::slaHours() ?> saat içinde e-postayla yanıt veriyoruz.</p>
+    <p class="muted">Önce <a href="<?= e(url('/yardim')) ?>">yardım merkezine</a> bakabilirsiniz. Talebinize en geç <?= \Sp\Modules\Support\Support::slaHours() ?> saat içinde e-postayla yanıt veriyoruz.</p>
     <?php if ($error !== ''): ?><div class="alert alert-error"><?= e($error) ?></div><?php endif; ?>
     <form class="box form" method="post" action="<?= e(url('/destek')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
         <?php if ($order): ?><input type="hidden" name="order_token" value="<?= e($order['track_token']) ?>"><p>Sipariş: <strong><?= e($order['number']) ?></strong></p><?php endif; ?>

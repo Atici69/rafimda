@@ -64,7 +64,7 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
         </div>
         <nav aria-label="Yardım">
             <a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a>
-            <a href="<?= e(url('/sss')) ?>">Yardım</a>
+            <a href="<?= e(url('/yardim')) ?>">Yardım</a>
             <a href="<?= e(url('/sayfa/iletisim')) ?>">İletişim</a>
         </nav>
     </div>
@@ -143,7 +143,7 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
         <?php $fp = $store->footerPages(); ?>
         <div><h4>Kurumsal</h4><ul><?php foreach ($fp['kurumsal'] ?? [] as $pg): ?><li><a href="<?= e(url('/sayfa/' . $pg['slug'])) ?>"><?= e($pg['title']) ?></a></li><?php endforeach; ?></ul></div>
         <div><h4>Yardım</h4><ul><?php foreach ($fp['yardim'] ?? [] as $pg): ?><li><a href="<?= e(url('/sayfa/' . $pg['slug'])) ?>"><?= e($pg['title']) ?></a></li><?php endforeach; ?>
-            <li><a href="<?= e(url('/sss')) ?>">Sık sorulan sorular</a></li><li><a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a></li>
+            <li><a href="<?= e(url('/yardim')) ?>">Yardım merkezi</a></li><li><a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a></li>
             <?php if (app()->container->has('support')): ?><li><a href="<?= e(url('/destek')) ?>">Destek talebi</a></li><?php endif; ?></ul></div>
         <div class="contact"><h4>İletişim</h4>
             <?php if ($v = setting('site.phone')): ?><div><?= ic('phone', 18) ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $v)) ?>"><?= e($v) ?></a></div><?php endif; ?>

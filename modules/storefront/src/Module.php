@@ -69,7 +69,8 @@ final class Module extends BaseModule
         $r->get('/markalar', [StoreController::class, 'brands'])->name('brands');
         $r->get('/urun/{slug}', [StoreController::class, 'product'])->name('product');
         $r->get('/sayfa/{slug}', [StoreController::class, 'page'])->name('page');
-        $r->get('/sss', [StoreController::class, 'faq'])->name('faq');
+        $r->get('/yardim', [StoreController::class, 'faq'])->name('faq');
+        $r->get('/sss', fn() => new \Sp\Core\Http\Response('', 301, ['Location' => url('/yardim')]));
         $r->post('/bulten', [StoreController::class, 'newsletter'])->middleware('throttle:5,600');
         $r->get('/sitemap.xml', [SeoController::class, 'sitemap']);
         $r->get('/robots.txt', [SeoController::class, 'robots']);

@@ -58,6 +58,7 @@ abstract class PanelController extends Controller
             ['label' => 'Belgeler ve markalar', 'url' => '/satici-paneli/belgeler', 'icon' => 'file', 'perm' => 'store'],
             ['label' => 'Davet et, kazan', 'url' => '/satici-paneli/davet', 'icon' => 'users', 'approved' => true],
             ['label' => 'Personel', 'url' => '/satici-paneli/personel', 'icon' => 'users', 'perm' => 'staff', 'approved' => true],
+            ['label' => 'Yardım', 'url' => '/satici-paneli/yardim', 'icon' => 'chat'],
         ];
         $all = (array) $this->app->events()->filter('vendor.panel.menu', $all);
         foreach ($all as $i) {

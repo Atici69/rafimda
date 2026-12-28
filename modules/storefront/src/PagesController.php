@@ -52,7 +52,9 @@ final class PagesController extends AdminController
 
     public function faqs(Request $r): Response
     {
-        return $this->page('storefront::admin/faqs', 'Sık sorulan sorular', ['faqs' => $this->app->db()->all('SELECT * FROM faqs ORDER BY sort, id')]);
+        $aud = $r->str('kitle') === 'seller' ? 'seller' : 'buyer';
+        return $this->page('storefront::admin/faqs', 'Yardım merkezi soruları', ['audience' => $aud,
+            'faqs' => $this->app->db()->all('SELECT * FROM faqs WHERE audience = ? ORDER BY sort, id', [$aud])]);
     }
 
     public function saveFaqs(Request $r): Response
@@ -64,7 +66,7 @@ final class PagesController extends AdminController
                     continue;
                 }
                 $q = trim((string) ($f['question'] ?? ''));
-                $row = ['grp' => mb_substr(trim((string) ($f['grp'] ?? 'Genel')), 0, 60), 'question' => mb_substr($q, 0, 255),
+                $row = ['audience' => ($f['audience'] ?? '') === 'seller' ? 'seller' : 'buyer', 'grp' => mb_substr(trim((string) ($f['grp'] ?? 'Genel')), 0, 60), 'question' => mb_substr($q, 0, 255),
                     'answer' => clean_html((string) ($f['answer'] ?? '')), 'sort' => (int) ($f['sort'] ?? 0), 'active' => !empty($f['active']) ? 1 : 0];
                 if ($id === 'new') {
                     if ($q !== '') {
@@ -77,6 +79,6 @@ final class PagesController extends AdminController
                 }
             }
         });
-        return $this->redirect('/yonetim/sayfalar/sss', 'Sorular kaydedildi.');
+        return $this->redirect('/yonetim/sayfalar/sss?kitle=' . (($r->input('faqs')['new']['audience'] ?? '') === 'seller' ? 'seller' : 'buyer'), 'Sorular kaydedildi.');
     }
 }

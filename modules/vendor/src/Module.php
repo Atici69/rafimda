@@ -532,6 +532,7 @@ final class Module extends BaseModule
             $r->get('/{id:int}', [PanelComplaintsController::class, 'show']);
             $r->post('/{id:int}', [PanelComplaintsController::class, 'respond']);
         });
+        $r->get('/satici-paneli/yardim', [\Sp\Modules\Vendor\Panel\HelpController::class, 'index'])->middleware('vendor');
         $r->group('/satici-paneli/sorular', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [PanelQuestionsController::class, 'index']);
             $r->post('/{id:int}', [PanelQuestionsController::class, 'answer'])->middleware('throttle:60,600');

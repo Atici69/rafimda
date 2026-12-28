@@ -476,10 +476,19 @@ final class Storefront
     }
 
     /** @return array<string, list<array<string, mixed>>> */
-    public function faqs(): array
+    /** @param string $audience buyer (alıcı) | seller (satıcı) @return array<string, list<array>> gruba göre */
+    public function faqs(string $audience = 'buyer'): array
     {
+        $db = $this->app->db();
+        $hasAud = (new \Sp\Core\Database\Schema($db))->hasColumn('faqs', 'audience');
+        $rows = $hasAud ? $db->all('SELECT * FROM faqs WHERE active = 1 AND audience = ? ORDER BY sort, id', [$audience])
+            : ($audience === 'buyer' ? $db->all('SELECT * FROM faqs WHERE active = 1 ORDER BY sort, id') : []);
+        // metindeki değişkenler güncel ayarla dolar (yönetim oranı değiştirince yardım metni de değişir)
+        $rate = rtrim(rtrim(number_format((float) (parse_number(setting('vendor.commission_default', '10')) ?? 10), 2, ',', ''), '0'), ',');
+        $vars = ['{komisyon}' => $rate, '{hakedis_gun}' => (string) max(0, (int) (setting('vendor.payout_hold_days', '15') ?: 15))];
         $out = [];
-        foreach ($this->app->db()->all('SELECT * FROM faqs WHERE active = 1 ORDER BY sort, id') as $f) {
+        foreach ($rows as $f) {
+            $f['answer'] = strtr((string) $f['answer'], $vars);
             $out[$f['grp']][] = $f;
         }
         return $out;

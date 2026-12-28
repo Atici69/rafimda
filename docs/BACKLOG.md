@@ -360,7 +360,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Yardım merkezi: konu konu sık sorulan sorular | İkisi | Kısmen (SSS sayfası var) | Küçük | Açılış |
+| Yardım merkezi: konu konu sık sorulan sorular | İkisi | ✓ Var (PR #PRNO: /yardim, konu konu, arama, FAQ şeması, destek talebine geçiş) | Küçük | Açılış |
 | 7/24 sohbet asistanı (sipariş, kargo, iade sorularını kendisi çözer) | İkisi (Trendyol Asistan, Hepsiburada Çözüm Merkezi) | Yok (Rafi planda) | Orta | Sonra |
 | Canlı temsilciye aktarma, destek talebi açma ve takip | İkisi | Kısmen ✓ (PR #16: destek talebi açma ve takip; canlı sohbet yok) | Orta | Açılış |
 | Çağrı merkezi numarası | İkisi | Kısmen (ayar) | — | Açılış |
@@ -659,7 +659,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Sonuçsuz arama raporu | İkisi | Yok | Küçük | Sonra |
 | Ziyaretçi analizi, GA4 | İkisi | Var | — | — |
 | Sayfa, SSS, slider, kampanya sayfası, popup yönetimi | İkisi | Var | — | — |
-| Yardım merkezi içerik yönetimi (alıcı ve satıcı ayrı) | İkisi | Kısmen | Küçük | Açılış |
+| Yardım merkezi içerik yönetimi (alıcı ve satıcı ayrı) | İkisi | ✓ Var (PR #PRNO: yönetimde alıcı ve satıcı sekmeleri, satıcı panelinde Yardım, metinde güncel komisyon ve hakediş günü) | Küçük | Açılış |
 | Toplu duyuru (satıcılara panel bildirimi ve e-posta) | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
 | Yedekleme, sistem sağlığı, günlükler | — | Var | — | — |
 
