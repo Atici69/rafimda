@@ -19,7 +19,7 @@ final class StoreSettingsController extends PanelController
 
     public function save(Request $r): Response
     {
-        $in = array_intersect_key($r->post, array_flip(['about', 'phone', 'city', 'district', 'address']));
+        $in = array_intersect_key($r->post, array_flip(['about', 'phone', 'city', 'district', 'address', 'ship_note', 'return_name', 'return_phone', 'return_city', 'return_district', 'return_address']));
         $in['free_shipping_limit'] = self::decimal($r->input('free_shipping_limit'));
         if ($r->str('ship_days') !== '') {
             $in['ship_days'] = (int) $r->input('ship_days');

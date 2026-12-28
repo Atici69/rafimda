@@ -81,7 +81,8 @@ final class ReturnsController extends PanelController
         $carrier = setting('vendor.cargo_carrier');
         $label = (string) $this->app->events()->filter('shop.carrier_label', $carrier, ['code' => $carrier]);
         $code = Split::cargoCode($carrier);
-        return 'İade adresi: ' . $v['legal_name'] . ', ' . trim($v['address'] . ' ' . $v['district'] . '/' . $v['city'])
+        $ra = \Sp\Modules\Vendor\Vendors::returnAddress($v);
+        return 'İade adresi: ' . $ra['name'] . ', ' . trim($ra['address'] . ' ' . $ra['district'] . '/' . $ra['city']) . ($ra['phone'] !== '' ? ' (' . $ra['phone'] . ')' : '')
             . ($code !== '' ? '. Ürünü ' . ($label ?: 'kargo') . ' şubesine "' . $code . '" anlaşma koduyla ücretsiz gönderebilirsiniz.' : '.');
     }
 

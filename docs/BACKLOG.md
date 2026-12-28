@@ -119,7 +119,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Teslimat adresi seçici, geri sayım (“X saat içinde al, yarın kargoda”) ve tahmini teslim tarihi | İkisi | Kısmen ✓ (PR #3: tahmini teslim tarihi var; adres seçici ve geri sayım yok) | Orta | Açılış |
 | “Şimdi al” (sepete uğramadan ödeme) ve “Sepete ekle” | Trendyol | Kısmen (sepete ekle var) | Küçük | Sonra |
 | Öne çıkan özellikler özeti ve kategori özellik tablosu | İkisi | ✓ Var (PR #2: özellik değerleri ürün özellik tablosuna yazılıyor) | Orta | Açılış |
-| Açıklamada satıcının kargo notu, stok uyarısı, adet sınırı, barkod, iade koşulları | İkisi | Kısmen (iade metni var) | Küçük | Açılış |
+| Açıklamada satıcının kargo notu, stok uyarısı, adet sınırı, barkod, iade koşulları | İkisi | ✓ Var (PR #PRNO: satıcının kargo notu, bir siparişte en fazla adet, barkod; stok uyarısı ve iade metni vardı) | Küçük | Açılış |
 | Ürün güvenliği bilgisi (üretici, ithalatçı, uyarılar) | Trendyol | ✓ Var (PR #5) | Küçük | Açılış |
 | “Hatalı içerik bildir”, “Geri bildirim ver”, “Şikâyet et” | İkisi | ✓ Var (PR #3: “Şikâyet et” formu, hatalı içerik sebebi dahil) | Küçük | Açılış |
 | Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | Kısmen ✓ (PR #8: ad, satıcı puanı, müşteri puanı, mağaza bağlantısı; takip düğmesi mağaza sayfasında) | Orta | Açılış |
@@ -287,7 +287,7 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | Paket paket durum (hazırlanıyor, kargoda, teslim edildi) | İkisi | Var | — | — |
 | Kargo takip numarası ve kargo firması sayfasına bağlantı | İkisi | Var | — | — |
 | Kargo hareketlerinin sitede adım adım görünmesi (kargo API’sinden) | İkisi | Yok | Orta | Sonra |
-| Teslim edildi bilgisinin kargodan otomatik gelmesi | İkisi | Yok (satıcı veya yönetim işaretliyor) | Orta | Açılış |
+| Teslim edildi bilgisinin kargodan otomatik gelmesi | İkisi | ✓ Var (kargo API'si açıkken saatlik takip; PR #26 ile paket başına teslim ve teslim edilemedi) | Orta | Açılış |
 | Sipariş detayından fatura indirme | İkisi | ✓ Var (PR #9: satıcı faturası paket başına; Rafımda faturası yalnızca kendi ürünleri için) | Orta | Açılış |
 | “Tekrar satın al” | İkisi (doğrulanmadı) | Yok | Küçük | Sonra |
 | Sipariş detayından ürün ve satıcı değerlendirme | Trendyol | Kısmen ✓ (PR #8: satıcı değerlendirmesi sipariş sayfasında; ürün yorumu ürün sayfasında) | Küçük | Açılış |
@@ -396,7 +396,7 @@ Satıcı başvurusu, onay, panel ve personel rolleri Rafımda’da hazır; eksik
 | Personel ve roller (sahip, yönetici, ürün, sipariş-kargo, muhasebe) | İkisi | Var | — | — |
 | İmza yetkilisi ekleme ve kimlik belgesi | Hepsiburada | Yok | Küçük | Sonra |
 | Entegratör kullanıcısı (üçüncü parti yazılıma erişim) | İkisi | Yok | Küçük | Sonra |
-| Profil bölümleri: adres, iletişim, şirket, banka, teslimat ve iade profili | İkisi | Kısmen (banka, ünvan, vergi yönetimde değişiyor) | Küçük | Açılış |
+| Profil bölümleri: adres, iletişim, şirket, banka, teslimat ve iade profili | İkisi | ✓ Var (PR #PRNO: ayrı iade adresi ve teslim alan kişi, kargo notu; banka değişikliği onaylı, ünvan ve vergi yönetimde) | Küçük | Açılış |
 | IBAN değişikliğinde ek doğrulama ve bekleme | — (dolandırıcılığa karşı önerim) | ✓ Var (PR #3: belgeyle talep, yönetici onayı, kayıtlı adrese uyarı) | Küçük | Açılış |
 | Belge süresi ve bilgi güncelliği takibi, süresi geçince uyarı ve sınırlama | — (yönetmelik) | ✓ Var (PR #17) | Orta | Açılış |
 | Tatil modu (mağazayı geçici kapatma) | Trendyol (doğrulanmadı) | ✓ Var (PR #5: en çok 60 gün, süre bitince ürünler satışa döner) | Küçük | Açılış |
@@ -503,7 +503,7 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Kargolanacak paketler listesi ve paket detayı | İkisi | Var | — | — |
-| Ödemesi beklenen ve iptal edilen siparişler sekmeleri | İkisi | Kısmen | Küçük | Açılış |
+| Ödemesi beklenen ve iptal edilen siparişler sekmeleri | İkisi | ✓ Var (PR #PRNO: ödemesi beklenen, geciken, teslim edilemeyen sekmeleri; iptal sekmesi vardı) | Küçük | Açılış |
 | Takip numarası girip kargoya verme, teslim işaretleme | İkisi | Var | — | — |
 | Rafımda anlaşmasıyla kargo etiketi (barkod) yazdırma, ortak etiket | İkisi | ✓ Var (PR #PR #26: satıcı panelinde tek tıkla gönderi ve barkodlu etiket, gönderen satıcı; Rafımda paketi otomatik) | Orta | Açılış |
 | Toplu sipariş işleme ve toplu etiket | Trendyol | Yok | Küçük | Sonra |

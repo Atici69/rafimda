@@ -449,7 +449,7 @@ final class Catalog
         $db = $this->db();
         $cols = ['sku', 'barcode', 'name', 'slug', 'brand_id', 'category_id', 'model', 'short_description', 'description', 'price', 'compare_price',
             'cost', 'vat_rate', 'stock', 'track_stock', 'allow_backorder', 'item_condition', 'warranty_months', 'weight', 'desi', 'active', 'featured', 'sort',
-            'unit_amount', 'unit_type', 'seo_title', 'seo_description', 'supplier_id', 'supplier_code', 'price_locked', 'legacy_id'];
+            'unit_amount', 'unit_type', 'max_qty', 'seo_title', 'seo_description', 'supplier_id', 'supplier_code', 'price_locked', 'legacy_id'];
         $row = array_intersect_key($data, array_flip($cols));
         if (isset($data['specs'])) {
             $row['specs'] = json_encode(array_values(array_filter((array) $data['specs'], fn($s) => trim((string) ($s['k'] ?? '')) !== '')), JSON_UNESCAPED_UNICODE);

@@ -12,8 +12,20 @@
             <span class="help">Boş: Rafımda'nın genel sınırı (<?= e(money(setting_float('store.free_shipping_limit'))) ?>)</span></label>
         <label>Varsayılan kargoya veriliş süresi (iş günü)<input name="ship_days" value="<?= (int) $v['ship_days'] ?>" inputmode="numeric">
             <span class="help">Ürün sayfasında tahmini teslim tarihi bu süreyle hesaplanır; ürün bazında değiştirebilirsiniz.</span></label>
+        <label class="span-2">Ürün sayfasında görünecek kargo notunuz<input name="ship_note" value="<?= e((string) ($v['ship_note'] ?? '')) ?>" maxlength="255" placeholder="ör. Saat 14:00'e kadar verilen siparişler aynı gün kargoda">
+            <span class="help">Kısa ve doğru tutun; müşteri bu nota göre sipariş verir.</span></label>
         <label>İl<input name="city" value="<?= e($v['city']) ?>" maxlength="60"></label>
         <label>İlçe<input name="district" value="<?= e($v['district']) ?>" maxlength="80"></label>
+        <fieldset class="span-2"><legend>İade adresi (müşterinin iade ürünü göndereceği yer)</legend>
+            <p class="help">Boş bırakırsanız şirket adresiniz kullanılır.</p>
+            <div class="grid-2">
+                <label>Teslim alacak kişi ya da birim<input name="return_name" value="<?= e((string) ($v['return_name'] ?? '')) ?>" maxlength="160"></label>
+                <label>Telefon<input name="return_phone" value="<?= e((string) ($v['return_phone'] ?? '')) ?>" maxlength="30"></label>
+                <label>İl<input name="return_city" value="<?= e((string) ($v['return_city'] ?? '')) ?>" maxlength="60"></label>
+                <label>İlçe<input name="return_district" value="<?= e((string) ($v['return_district'] ?? '')) ?>" maxlength="80"></label>
+                <label class="span-2">Adres<textarea name="return_address" rows="2" maxlength="1000"><?= e((string) ($v['return_address'] ?? '')) ?></textarea></label>
+            </div>
+        </fieldset>
     </div>
     <label>Adres (iade adresi)<textarea name="address" rows="2" maxlength="1000"><?= e($v['address']) ?></textarea></label>
     <fieldset><legend>Tatil modu</legend>

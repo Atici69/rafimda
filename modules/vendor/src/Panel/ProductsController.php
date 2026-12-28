@@ -152,6 +152,7 @@ final class ProductsController extends PanelController
             'stock' => max(0, (int) $r->input('stock')), 'track_stock' => 1, 'item_condition' => isset(Catalog::CONDITIONS[$r->str('item_condition')]) ? $r->str('item_condition') : 'new',
             'warranty_months' => max(0, min(120, (int) $r->input('warranty_months', 24))), 'desi' => max(0, self::decimal($r->input('desi'))),
             'weight' => max(0, self::decimal($r->input('weight'))),
+            'max_qty' => max(0, min(999, (int) $r->input('max_qty'))),
             'unit_amount' => max(0, min(100000, self::decimal($r->input('unit_amount')))), 'unit_type' => isset(Catalog::UNIT_TYPES[$r->str('unit_type')]) ? $r->str('unit_type') : '',
             'options' => $options, 'variants' => $variants,
         ];

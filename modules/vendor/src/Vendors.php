@@ -387,6 +387,16 @@ final class Vendors
     }
 
     /** Mağaza bilgileri (satıcı panelinden). IBAN ve vergi bilgisi buradan değişmez. @param array<string, mixed> $in */
+    /** İade (teslim alma) adresi: satıcı ayrı adres girdiyse o, yoksa şirket adresi. @return array{name: string, phone: string, address: string, district: string, city: string} */
+    public static function returnAddress(array $v): array
+    {
+        if (trim((string) ($v['return_address'] ?? '')) !== '') {
+            return ['name' => (string) (($v['return_name'] ?? '') ?: $v['legal_name']), 'phone' => (string) (($v['return_phone'] ?? '') ?: $v['phone']),
+                'address' => (string) $v['return_address'], 'district' => (string) ($v['return_district'] ?? ''), 'city' => (string) ($v['return_city'] ?? '')];
+        }
+        return ['name' => (string) $v['legal_name'], 'phone' => (string) $v['phone'], 'address' => (string) $v['address'], 'district' => (string) $v['district'], 'city' => (string) $v['city']];
+    }
+
     public function updateStore(int $id, array $in): void
     {
         $db = $this->app->db();
@@ -394,7 +404,8 @@ final class Vendors
         if (isset($in['about'])) {
             $row['about'] = mb_substr(trim(strip_tags((string) $in['about'])), 0, 2000);
         }
-        foreach (['phone' => 30, 'city' => 60, 'district' => 80, 'address' => 1000] as $k => $max) {
+        foreach (['phone' => 30, 'city' => 60, 'district' => 80, 'address' => 1000, 'ship_note' => 255, 'return_name' => 160, 'return_phone' => 30,
+            'return_city' => 60, 'return_district' => 80, 'return_address' => 1000] as $k => $max) {
             if (isset($in[$k])) {
                 $row[$k] = mb_substr(trim((string) $in[$k]), 0, $max);
             }

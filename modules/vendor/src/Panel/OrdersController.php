@@ -12,11 +12,17 @@ final class OrdersController extends PanelController
 {
     public function index(Request $r): Response
     {
-        $where = ['vo.vendor_id = ?', "vo.status != 'pending'"];
+        $s = $r->str('durum');
+        $where = ['vo.vendor_id = ?', $s === 'pending' ? "vo.status = 'pending'" : "vo.status != 'pending'"];
         $vars = [$this->vendorId()];
-        if (($s = $r->str('durum')) !== '' && isset(Split::STATUSES[$s]) && $s !== 'pending') {
+        if ($s !== '' && isset(Split::STATUSES[$s]) && $s !== 'pending') {
             $where[] = 'vo.status = ?';
             $vars[] = $s;
+        } elseif ($s === 'geciken') {
+            $where[] = "vo.status = 'processing' AND vo.ship_by IS NOT NULL AND vo.ship_by < ?";
+            $vars[] = date('Y-m-d H:i:s');
+        } elseif ($s === 'teslim-edilemedi') {
+            $where[] = "vo.status = 'shipped' AND vo.undelivered_at IS NOT NULL";
         }
         if ($r->str('fatura') === 'eksik') {
             $where[] = "vo.status IN ('shipped','delivered') AND vo.invoice_path = '' AND vo.invoice_url = ''";
@@ -34,7 +40,13 @@ final class OrdersController extends PanelController
             $counts[$row['status']] = (int) $row['n'];
         }
         $missing = count($this->app->container->get('vendor.finance')->missingInvoices($this->vendorId()));
-        return $this->page('vendor::panel/orders', 'Siparişler', $page + ['counts' => $counts, 'filters' => $r->query, 'missingInvoices' => $missing]);
+        $db = $this->app->db();
+        $extra = [
+            'pending' => (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'pending'", [$this->vendorId()]),
+            'late' => (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'processing' AND ship_by IS NOT NULL AND ship_by < ?", [$this->vendorId(), date('Y-m-d H:i:s')]),
+            'undelivered' => (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'shipped' AND undelivered_at IS NOT NULL", [$this->vendorId()]),
+        ];
+        return $this->page('vendor::panel/orders', 'Siparişler', $page + ['counts' => $counts, 'filters' => $r->query, 'missingInvoices' => $missing, 'extra' => $extra]);
     }
 
     /** @return array<string, mixed>|null */
