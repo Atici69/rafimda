@@ -56,7 +56,52 @@ final class OrdersController extends PanelController
             'vo' => $vo, 'o' => $o, 'ship' => json_decode((string) $o['shipping_address'], true) ?: [], 'bill' => json_decode((string) $o['billing_address'], true) ?: [],
             'carrier' => $carrier, 'carrierLabel' => (string) $this->app->events()->filter('shop.carrier_label', $carrier, ['code' => $carrier]),
             'cargoCode' => Split::cargoCode($carrier),
+            'autoShip' => $this->app->container->get('vendor.package_shipping')->available(),
+            'shipment' => $this->app->container->get('vendor.package_shipping')->shipment((int) $vo['id']),
         ]);
+    }
+
+    /** Rafımda'nın kargo anlaşmasıyla gönderi ve etiket. */
+    public function createShipment(Request $r): Response
+    {
+        $vo = $this->own((int) $r->param('id'));
+        if (!$vo) {
+            return $this->redirect('/satici-paneli/siparisler', 'Sipariş bulunamadı.', 'error');
+        }
+        $err = $this->app->container->get('vendor.package_shipping')->create((int) $vo['id'], $this->vendorId());
+        return $this->redirect('/satici-paneli/siparisler/' . $vo['id'], $err ?? 'Gönderi oluşturuldu. Etiketi yazdırıp pakete yapıştırın.', $err ? 'error' : 'success');
+    }
+
+    /** Yazdırılabilir kargo etiketi (barkodlu). */
+    public function label(Request $r): Response
+    {
+        $vo = $this->own((int) $r->param('id'));
+        $ps = $this->app->container->get('vendor.package_shipping');
+        $s = $vo ? $ps->shipment((int) $vo['id']) : null;
+        if (!$vo || !$s) {
+            return $this->redirect('/satici-paneli/siparisler', 'Etiket bulunamadı.', 'error');
+        }
+        $file = $this->app->container->get('shipments')->labelFile($s);
+        if ($file && $file['format'] === 'pdf') {
+            return new Response((string) file_get_contents($file['path']), 200, ['Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="etiket-' . preg_replace('/[^A-Za-z0-9-]/', '', (string) $vo['number']) . '.pdf"']);
+        }
+        $o = $this->app->db()->first('SELECT number, customer_name, phone, shipping_address FROM orders WHERE id = ?', [$vo['order_id']]);
+        $v = $this->app->container->get('vendors')->find($this->vendorId());
+        return Response::html($this->app->view()->render('vendor::panel/label', ['vo' => $vo, 's' => $s, 'o' => $o, 'v' => $v,
+            'ship' => json_decode((string) $o['shipping_address'], true) ?: [],
+            'barcode' => \Sp\Modules\Shipping\Code128::svg((string) $s['tracking_number']),
+            'carrier' => (string) $this->app->events()->filter('shop.carrier_label', $s['carrier'], ['code' => $s['carrier']])]));
+    }
+
+    public function returnReceived(Request $r): Response
+    {
+        $vo = $this->own((int) $r->param('id'));
+        if (!$vo) {
+            return $this->redirect('/satici-paneli/siparisler', 'Sipariş bulunamadı.', 'error');
+        }
+        $err = $this->app->container->get('vendor.package_shipping')->confirmReturn((int) $vo['id'], $this->vendorId());
+        return $this->redirect('/satici-paneli/siparisler/' . $vo['id'], $err ?? 'Paket iptal edildi, stok geri eklendi ve müşteriye para iadesi başlatıldı.', $err ? 'error' : 'success');
     }
 
     public function update(Request $r): Response

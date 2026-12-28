@@ -47,6 +47,7 @@ final class Module extends BaseModule
         $c->set('vendor.split', fn() => new Split($app));
         $c->set('vendor.ledger', fn() => new Ledger($app));
         $c->set('vendor.mail', fn() => new VendorMail($app));
+        $c->set('vendor.package_shipping', fn() => new PackageShipping($app));
         $c->set('vendor.invites', fn() => new Invites($app));
         $c->set('vendor.complaints', fn() => new Complaints($app));
         $c->set('vendor.security', fn() => new Security($app));
@@ -108,6 +109,26 @@ final class Module extends BaseModule
 
         // Sipariş bölme ve durum eşitleme
         $ev->on('order.created', fn(array $p) => $app->container->get('vendor.split')->split((int) $p['id']), 5);
+        $ev->on('shipment.package_status', fn(array $p) => $app->container->get('vendor.package_shipping')->onStatus($p));
+        $ev->on('shipping.order_by_packages', fn(bool $v, array $ctx) => $v || (bool) $app->db()->value('SELECT id FROM vendor_orders WHERE order_id = ? LIMIT 1', [$ctx['order_id']]));
+        // otomatik gönderi açıksa Rafımda'nın kendi mağazasının paketi ödeme alınınca kendiliğinden gönderilir (gönderen: mağaza ayarları)
+        $ev->on('order.paid', function (array $p) use ($app) {
+            if (setting('shipping.auto_create') !== '1') {
+                return;
+            }
+            $ps = $app->container->get('vendor.package_shipping');
+            if (!$ps->available()) {
+                return;
+            }
+            $split = $app->container->get('vendor.split');
+            foreach ($app->db()->all("SELECT vo.id, vo.vendor_id, vo.status FROM vendor_orders vo JOIN vendors v ON v.id = vo.vendor_id
+                WHERE vo.order_id = ? AND v.is_platform = 1 AND vo.status IN ('pending', 'processing')", [$p['id']]) as $vo) {
+                if ($vo['status'] === 'pending') {
+                    $split->setStatus((int) $vo['id'], 'processing', ['by' => 'system']);
+                }
+                $ps->create((int) $vo['id'], (int) $vo['vendor_id']);
+            }
+        }, 50);
         $ev->on('order.paid', fn(array $p) => $app->container->get('vendor.split')->onPaid((int) $p['id']), 5);
         $ev->on('order.status_changed', fn(array $p) => $app->container->get('vendor.split')->cascade($p));
         $ev->on('shop.restock_item', fn(bool $ok, array $ctx) => $ok && (int) ($ctx['item']['vendor_restocked'] ?? 0) !== 1);
@@ -469,6 +490,9 @@ final class Module extends BaseModule
             $r->get('/{id:int}', [OrdersController::class, 'show']);
             $r->post('/{id:int}', [OrdersController::class, 'update']);
             $r->post('/{id:int}/kalem-iptal', [OrdersController::class, 'cancelItems']);
+            $r->post('/{id:int}/gonderi', [OrdersController::class, 'createShipment'])->middleware('throttle:20,600');
+            $r->get('/{id:int}/etiket', [OrdersController::class, 'label']);
+            $r->post('/{id:int}/geri-alindi', [OrdersController::class, 'returnReceived']);
             $r->post('/{id:int}/fatura', [OrdersController::class, 'invoice'])->middleware('throttle:30,600');
         });
         $r->group('/satici-paneli/iadeler', ['vendor', 'vendorperm:orders'], function (Router $r) {

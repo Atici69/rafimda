@@ -172,9 +172,14 @@ abstract class CarrierBase implements Provider
         ];
     }
 
-    /** @return array{name: string, phone: string, address: string, district: string, city: string} */
-    protected function sender(): array
+    /** Gönderen: pazaryeri paketinde satıcı (siparişte _sender), yoksa mağaza ayarları. @return array{name: string, phone: string, address: string, district: string, city: string} */
+    protected function sender(array $order = []): array
     {
+        if (!empty($order['_sender']['name'])) {
+            $s = $order['_sender'];
+            return ['name' => (string) $s['name'], 'phone' => self::phone((string) ($s['phone'] ?? '')), 'address' => (string) ($s['address'] ?? ''),
+                'district' => (string) ($s['district'] ?? ''), 'city' => (string) ($s['city'] ?? '')];
+        }
         return [
             'name' => setting('shipping.sender_name', setting('site.company', setting('site.name', 'Rafımda'))),
             'phone' => self::phone(setting('shipping.sender_phone', setting('site.phone'))),

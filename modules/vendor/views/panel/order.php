@@ -31,6 +31,13 @@ use Sp\Modules\Vendor\Split;
             <h2>Kargoya ver</h2>
             <?php if ($vo['ship_by']): $late = strtotime((string) $vo['ship_by']) < time(); ?><p class="<?= $late ? 'text-danger' : '' ?>">Son kargoya veriliş: <strong><?= e(date('d.m.Y', strtotime((string) $vo['ship_by']))) ?></strong><?= $late ? ' (gecikti)' : '' ?></p><?php endif; ?>
             <p>Gönderiyi <strong><?= e($carrierLabel ?: 'Rafımda anlaşmalı kargo') ?></strong> ile verin<?php if ($cargoCode !== ''): ?>; anlaşma kodu: <strong><?= e($cargoCode) ?></strong><?php endif; ?>. Kargo bedeli hakedişinizden düşülür.</p>
+            <?php if (!empty($autoShip)): ?>
+            <form method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'] . '/gonderi')) ?>"><?= csrf_field() ?>
+                <button class="btn btn-primary">Gönderi ve etiket oluştur</button>
+                <span class="muted small">Takip numarası kendiliğinden gelir; etiketi yazdırıp pakete yapıştırın.</span>
+            </form>
+            <p class="muted small">Ya da kargoyu şubeden verdiyseniz takip numarasını elle girin:</p>
+            <?php endif; ?>
             <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
                 <input type="hidden" name="action" value="ship">
                 <label>Takip numarası<input name="tracking_number" required maxlength="80"></label>
@@ -60,8 +67,15 @@ use Sp\Modules\Vendor\Split;
         <section class="card">
             <h2>Kargoda</h2>
             <p>Takip no: <strong><?= e($vo['tracking_number']) ?></strong> · Kargo kodu: <?= e($vo['cargo_code'] ?: '-') ?></p>
+            <?php if (!empty($shipment)): ?><p><a class="btn btn-ghost" target="_blank" rel="noopener" href="<?= e(url('/satici-paneli/siparisler/' . $vo['id'] . '/etiket')) ?>">Kargo etiketini yazdır</a><?php if ($shipment['last_event'] !== ''): ?> <span class="muted small">Son durum: <?= e($shipment['last_event']) ?></span><?php endif; ?></p><?php endif; ?>
+            <?php if (!empty($vo['undelivered_at'])): ?>
+                <div class="alert alert-warning">Paket alıcıya teslim edilemedi ve size geri dönüyor. Elinize ulaşınca aşağıdaki düğmeye basın: paket iptal edilir, stok geri eklenir, müşteriye para iadesi başlar.</div>
+                <form method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'] . '/geri-alindi')) ?>" onsubmit="return confirm('Paketi geri aldığınızı onaylıyor musunuz?')"><?= csrf_field() ?>
+                    <button class="btn btn-primary">Paketi geri aldım</button></form>
+            <?php else: ?>
             <form method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
                 <input type="hidden" name="action" value="deliver"><button class="btn">Teslim edildi olarak işaretle</button></form>
+            <?php endif; ?>
         </section>
     <?php endif; ?>
 </div>

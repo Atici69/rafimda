@@ -11,6 +11,8 @@ final class FakeCarrier implements Provider
 {
     public static string $trackStatus = 'in_transit';
     public static bool $fail = false;
+    /** @var array<string, mixed> son gönderide firmaya giden sipariş */
+    public static array $last = [];
 
     public function code(): string { return 'fake'; }
     public function label(): string { return 'Test Kargo'; }
@@ -19,6 +21,7 @@ final class FakeCarrier implements Provider
 
     public function createShipment(App $app, array $order, array $config): array
     {
+        self::$last = $order;
         if (self::$fail) {
             return ['ok' => false, 'message' => 'Adres eksik'];
         }

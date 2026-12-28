@@ -505,12 +505,12 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 | Kargolanacak paketler listesi ve paket detayı | İkisi | Var | — | — |
 | Ödemesi beklenen ve iptal edilen siparişler sekmeleri | İkisi | Kısmen | Küçük | Açılış |
 | Takip numarası girip kargoya verme, teslim işaretleme | İkisi | Var | — | — |
-| Rafımda anlaşmasıyla kargo etiketi (barkod) yazdırma, ortak etiket | İkisi | Kısmen (yönetim kargo modülünde etiket var, satıcıya açık değil) | Orta | Açılış |
+| Rafımda anlaşmasıyla kargo etiketi (barkod) yazdırma, ortak etiket | İkisi | ✓ Var (PR #PRNO: satıcı panelinde tek tıkla gönderi ve barkodlu etiket, gönderen satıcı; Rafımda paketi otomatik) | Orta | Açılış |
 | Toplu sipariş işleme ve toplu etiket | Trendyol | Yok | Küçük | Sonra |
 | Paket bölme (bir siparişi iki pakette gönderme), paket birleştirme | İkisi | Yok | Orta | Sonra |
 | Desi ve koli adedi bildirme, desiye göre kargo bedeli | İkisi | ✓ Var (PR #3: desi tablosu; koli adedi yok) | Küçük-Orta | Açılış |
 | Kargo firması değiştirme, alternatif teslimat | İkisi | Yok | Küçük | Sonra |
-| Teslim edilemeyen paket ve geri dönüş süreci | Hepsiburada | Yok | Küçük | Açılış |
+| Teslim edilemeyen paket ve geri dönüş süreci | Hepsiburada | ✓ Var (PR #PRNO: kargo geri dönüş bildirince satıcı ve müşteriye e-posta, satıcı "geri aldım" deyince iptal, stok ve para iadesi) | Küçük | Açılış |
 | Kargoya verme süresi (ürün başına) ve gecikme uyarısı | İkisi | ✓ Var (PR #3: ürün ve mağaza bazlı süre, son kargo tarihi, gecikme uyarısı) | Küçük | Açılış |
 | Kendi kargosuyla gönderen satıcı ve dijital ürün için “yolda” işaretleme | Hepsiburada | Yok (herkes Rafımda kodu kullanıyor, karar) | — | — |
 | Test siparişi oluşturma (entegrasyon denemesi) | Trendyol | Yok | Küçük | Sonra |
