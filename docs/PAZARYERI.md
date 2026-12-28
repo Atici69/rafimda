@@ -86,8 +86,8 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   geçen paketler panelde gecikmiş görünür.
 - **Desi tablosu:** Pazaryeri › Kargo desi tablosu. Paket desisi = ürün desisi × adet; satıcıdan düşülen kargo bedeli tablodan bulunur.
   Tablo boşsa paket başına sabit bedel kullanılır.
-- **Satıcı girişinde doğrulama kodu:** şifreden sonra 6 haneli kod (10 dakika, 5 deneme). SMS firması `vendor.sms_send` kancasıyla bağlanınca kod
-  mağaza sahibinin başvurudaki telefonuna ya da personelin telefonuna gider; bağlanana kadar e-postayla gider.
+- **Satıcı girişinde doğrulama kodu:** şifreden sonra 6 haneli kod (10 dakika, 5 deneme). Müşteri iletişimi › SMS firmaları'nda açık bir firma
+  varsa kod mağaza sahibinin başvurudaki telefonuna ya da personelin telefonuna SMS ile gider; yoksa ya da SMS gidemezse e-postayla gider.
 - **IBAN değişikliği:** satıcı Finans sayfasından belgeyle talep eder; kayıtlı e-posta adresine uyarı, yönetime bildirim gider. Yönetici satıcı
   sayfasında belgeyi açıp onaylar ya da gerekçeyle reddeder. Onaylanana kadar ödemeler eski hesaba yapılır.
 - **Günlük mutabakat:** Pazaryeri › Günlük mutabakat. Yönetici ödeme kuruluşunun yatırdığı tutarı ve kesintisini gün gün girer; ekran son 30 günde
@@ -103,7 +103,6 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   Kargo modülünün "ödeme alınınca gönderiyi otomatik oluştur" ayarı siparişin tamamı için tek gönderi açar; pazaryerinde kapalı tutun.
 - Satıcı puanı şimdilik satıcının ürün yorumlarının ortalaması; sipariş sonrası satıcı değerlendirmesi sonraki iş.
 - Satıcıya müşteri faturası kesme, Rafımda'nın komisyon faturası ve e-fatura bağlantısı sonraki iş.
-- SMS ile kod gönderimi için SMS firmasının bağlanması gerekiyor (firma ve API bilgisi seçilince eklenecek); o zamana kadar kod e-postayla gider.
 - Tahmini teslim tarihinde resmî tatiller sayılmıyor, yalnızca hafta sonu atlanıyor.
 - Şikâyette satıcının belgeyle itirazı ve kaldırılan ürünün yeniden yayını henüz yok.
 - Bütün testler SQLite ile; MySQL'de ve canlıda denenmedi.

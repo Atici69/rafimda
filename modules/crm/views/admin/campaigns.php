@@ -49,18 +49,8 @@ $st = ['draft' => 'Taslak', 'sending' => 'Gönderiliyor', 'sent' => 'Gönderildi
     <?php endif; ?>
 </section>
 <section class="card">
-    <h2>SMS firması</h2>
-    <form class="form" method="post" action="<?= e(url('/yonetim/toplu-ileti/sms-ayarlari')) ?>">
-        <?= csrf_field() ?>
-        <label>Firma<select name="provider"><option value="">Seçin</option><?php foreach (Campaigns::SMS_PROVIDERS as $k => $l): ?><option value="<?= $k ?>" <?= setting('sms.provider') === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
-        <?php foreach (Campaigns::SMS_FIELDS as $k => $l): ?>
-            <label><?= e($l) ?><input name="<?= $k ?>" <?= $k === 'password' ? 'type="password" autocomplete="new-password" placeholder="' . (app()->settings()->secret('sms.password') !== '' ? 'Kayıtlı' : '') . '"' : 'value="' . e(setting('sms.' . $k)) . '"' ?>></label>
-        <?php endforeach; ?>
-        <label>Ret metni (her SMS'in sonuna)<input name="optout_text" value="<?= e(setting('sms.optout_text', 'Ret icin RET yazip gonderin')) ?>" maxlength="60"></label>
-        <label class="check"><input type="checkbox" name="active" value="1" <?= setting('sms.active') === '1' ? 'checked' : '' ?>> Açık</label>
-        <button class="btn btn-light">Kaydet</button>
-    </form>
-    <p class="muted small"><?= $smsReady ? 'SMS bağlantısı hazır.' : 'Bilgileri girin. Firmanın bağlantısı, firmanın teknik belgesiyle ilk deneme yapılarak tamamlanacak; o zamana kadar SMS kampanyaları taslak olarak bekler.' ?></p>
+    <h2>SMS firmaları</h2>
+    <p class="muted small"><?= $smsReady ? 'SMS gönderimi hazır.' : 'Henüz açık bir SMS firması yok; SMS kampanyaları taslak olarak bekler.' ?> Firma bilgileri, deneme SMS'i ve gönderim sırası: <a href="<?= e(url('/yonetim/sms-firmalari')) ?>">SMS firmaları</a>.</p>
 </section>
 </aside>
 </div>
