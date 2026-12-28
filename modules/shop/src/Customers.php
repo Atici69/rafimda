@@ -188,8 +188,22 @@ final class Customers
         return $id;
     }
 
+    /** @var array<int, true>|null bu istekte bir kez okunur (ürün kartlarında kalbin dolu görünmesi için) */
+    private ?array $favCache = null;
+
+    /** Giriş yapmış müşterinin favori ürünleri. @return array<int, true> */
+    public function favoriteIds(): array
+    {
+        if ($this->favCache === null) {
+            $id = $this->id();
+            $this->favCache = $id ? array_fill_keys(array_map('intval', array_column($this->app->db()->all('SELECT product_id FROM favorites WHERE customer_id = ?', [$id]), 'product_id')), true) : [];
+        }
+        return $this->favCache;
+    }
+
     public function toggleFavorite(int $customerId, int $productId): bool
     {
+        $this->favCache = null;
         $db = $this->app->db();
         if ($db->value('SELECT id FROM favorites WHERE customer_id = ? AND product_id = ?', [$customerId, $productId])) {
             $db->delete('favorites', ['customer_id' => $customerId, 'product_id' => $productId]);

@@ -87,7 +87,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Kartta üyelik fiyatı (“Plus ile …”) | Trendyol | Yok | Küçük | İleride |
 | Kartta “yarın kargoda”, “bugün kargoda”, kargo bedava etiketi | İkisi | ✓ Var (PR #13: “Hızlı kargo” ve “Ücretsiz kargo” rozetleri) | Küçük | Açılış |
 | Kartta renk seçeneği sayısı | Trendyol | Yok | Küçük | Sonra |
-| Kartta favori kalbi ve “listene ekle” | İkisi | Kısmen (favori var) | Küçük | Açılış |
+| Kartta favori kalbi ve “listene ekle” | İkisi | ✓ Var (PR #PRNO: kartta favori kalbi dolu görünür; Listelerim: adlandırılmış listeler, ürün sayfasından ekleme, bağlantıyla paylaşım) | Küçük | Açılış |
 | Kartta sosyal kanıt: “16,1B kişi favoriledi”, “3 günde 712 kişi ekledi” | Trendyol | Yok | Küçük | Sonra |
 | Kartta resmi satıcı, başarılı satıcı, influencer seçimi, videolu ürün rozetleri | Trendyol | Yok | Küçük | Sonra |
 | Kartta “son 30 günün en düşük fiyatı” etiketi | Trendyol | Yok | Küçük | Sonra |
@@ -139,7 +139,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 |---|---|---|---|---|
 | Renk ve beden gibi seçeneklerle varyant | İkisi | Var (yönetimde) | — | — |
 | Satıcı panelinde varyantlı ürün ekleme | İkisi | ✓ Var (PR #5) | Orta | Açılış |
-| Renk seçicide renk görseli, tükenen bedenin gri görünmesi | İkisi | Kısmen | Küçük | Açılış |
+| Renk seçicide renk görseli, tükenen bedenin gri görünmesi | İkisi | ✓ Var (PR #PRNO: varyant görseli ya da renk dairesi, seçili değer başlıkta, tükenen değer gri ve üstü çizili, ilk seçim stoktaki varyant) | Küçük | Açılış |
 | Varyantı kategori özelliğinden oluşturma (“varyant oluşturan özellik”) | İkisi | ✓ Var (PR #5: varyant özelliğinin değerleri seçenek olur, filtreye yazılır) | Orta | Açılış |
 | Beden tablosu, “bedenim ne?” yardımcısı | Trendyol (moda) | Yok | Orta | Sonra |
 

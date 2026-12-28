@@ -125,6 +125,16 @@
     const update = () => {
       const chosen = {};
       $$('.opt').forEach((o) => { const c = $('input:checked', o); if (c) chosen[o.dataset.name] = c.value; });
+      // seçili değeri başlığa yaz; diğer seçimlerle birlikte stoğu olmayan değerleri gri göster
+      $$('.opt').forEach((o) => {
+        const name = o.dataset.name; const lab = $('[data-opt-chosen]', o); if (lab) lab.textContent = chosen[name] || '';
+        $$('input', o).forEach((inp) => {
+          const want = Object.assign({}, chosen, { [name]: inp.value });
+          const ok = variants.some((x) => x.in_stock && Object.entries(want).every(([k, val]) => x.options[k] === val));
+          inp.parentElement.classList.toggle('is-out', !ok);
+          inp.parentElement.title = inp.value + (ok ? '' : ' (tükendi)');
+        });
+      });
       const v = variants.find((x) => Object.entries(chosen).every(([k, val]) => x.options[k] === val));
       $('[name=variant_id]').value = v ? v.id : '';
       if (v) {
@@ -168,7 +178,8 @@
       const body = new URLSearchParams({ _csrf: csrf });
       const r = await fetch((document.querySelector('base')?.href || '') + 'favoriler/' + b.dataset.fav, { method: 'POST', body, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
       if (r.status === 401) { location.href = (await r.json()).login; return; }
-      const j = await r.json(); b.classList.toggle('is-on', !!j.favorite);
+      const j = await r.json(); b.classList.toggle('is-on', !!j.favorite); b.setAttribute('aria-pressed', j.favorite ? 'true' : 'false');
+      if (!$('span', b)) b.setAttribute('aria-label', j.favorite ? 'Favorilerden çıkar' : 'Favorilere ekle');
       const s = $('span', b); if (s) s.textContent = j.favorite ? 'Favorilerde' : 'Favorilere ekle';
     } catch (err) { /* sessiz */ }
   }));

@@ -674,3 +674,13 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .catstrip-row .cs-img img{width:100%;height:100%;object-fit:cover}.catstrip-row a:hover .cs-img{border-color:var(--action)}.catstrip-row .cs-name{font-size:12.5px;line-height:1.25;display:block}
 
 .help-search{display:block;margin:8px 0 12px}.help-search input{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px}
+
+.list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px}.list-card{display:flex;flex-direction:column;gap:4px}
+.form-inline{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.list-add{margin:8px 0}.list-add summary{list-style:none;cursor:pointer;display:inline-flex}.list-add summary::-webkit-details-marker{display:none}.list-add .box{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+
+.opt h4 .opt-chosen{font-weight:500;color:var(--muted)}
+.opt-values label.is-out span{opacity:.45;text-decoration:line-through}
+.opt-color .opt-values span{padding:3px;border-radius:12px;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.opt-color .opt-values span img{width:40px;height:40px;border-radius:9px;object-fit:cover}
+.opt-color .opt-values .dot{display:block;width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}

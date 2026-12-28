@@ -104,12 +104,31 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
                 <?= csrf_field() ?>
                 <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
                 <input type="hidden" name="variant_id" value="">
-                <?php foreach ($p['options'] as $o): if (!$o['values']) continue; ?>
-                    <div class="opt" data-name="<?= e($o['name']) ?>">
-                        <h4><?= e($o['name']) ?></h4>
+                <?php
+                // renk seçeneği: varyantın görseli varsa küçük resim, yoksa renk adından renk dairesi; stoğu olmayan değer gri ve üstü çizili
+                $imgByRef = [];
+                foreach ($p['images'] as $im) { $imgByRef[(int) $im['media_id']] = $im['path']; $imgByRef['pi' . (int) $im['id']] = $im['path']; }
+                $initial = [];
+                foreach ($variants as $v) { if (Catalog::inStock($p, $v)) { $initial = $v['options']; break; } }
+                foreach ($p['options'] as $o): if (!$o['values']) continue;
+                    $isColor = Catalog::isColorOption((string) $o['name']); ?>
+                    <div class="opt<?= $isColor ? ' opt-color' : '' ?>" data-name="<?= e($o['name']) ?>">
+                        <h4><?= e($o['name']) ?>: <span class="opt-chosen" data-opt-chosen></span></h4>
                         <div class="opt-values">
-                            <?php foreach ($o['values'] as $i => $val): ?>
-                                <label><input type="radio" name="opt[<?= e($o['name']) ?>]" value="<?= e($val) ?>" <?= $i === 0 ? 'checked' : '' ?>><span><?= e($val) ?></span></label>
+                            <?php foreach ($o['values'] as $i => $val):
+                                $withVal = array_filter($variants, fn($v) => ($v['options'][$o['name']] ?? null) === $val);
+                                $anyStock = !$variants || (bool) array_filter($withVal, fn($v) => Catalog::inStock($p, $v));
+                                $checked = $initial ? (($initial[$o['name']] ?? null) === $val) : $i === 0;
+                                $sw = '';
+                                if ($isColor) {
+                                    foreach ($withVal as $v) {
+                                        $ref = (int) ($v['image_id'] ?? 0);
+                                        $path = $ref ? ($imgByRef[$ref] ?? $imgByRef['pi' . $ref] ?? null) : null;
+                                        if ($path) { $sw = '<img src="' . e($store->productImg($path, 'thumb')) . '" alt="" width="40" height="40" loading="lazy">'; break; }
+                                    }
+                                    if ($sw === '' && ($hex = Catalog::colorHex((string) $val)) !== null) { $sw = '<i class="dot" style="background:' . $hex . '"></i>'; }
+                                } ?>
+                                <label class="<?= $anyStock ? '' : 'is-out' ?>" title="<?= e($val) . ($anyStock ? '' : ' (tükendi)') ?>"><input type="radio" name="opt[<?= e($o['name']) ?>]" value="<?= e($val) ?>" <?= $checked ? 'checked' : '' ?>><span><?= $sw ?><?= $sw !== '' ? '<b class="sr-only">' . e($val) . '</b>' : e($val) ?></span></label>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -124,7 +143,8 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
                 <div class="buy-2">
                     <button class="btn btn-navy" type="submit" name="buy_now" value="1" <?= $inStock ? '' : 'disabled' ?>>Hemen al</button>
                     <?php if ($wa): ?><a class="btn btn-wa" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= ic('wa', 18) ?> WhatsApp'tan sor</a><?php endif; ?>
-                    <button class="btn btn-light" type="button" data-fav="<?= (int) $p['id'] ?>"><?= ic('heart', 18) ?> <span>Favorilere ekle</span></button>
+                    <?php $isFav = app()->container->has('customers') && isset(app()->container->get('customers')->favoriteIds()[(int) $p['id']]); ?>
+                    <button class="btn btn-light<?= $isFav ? ' is-on' : '' ?>" type="button" aria-pressed="<?= $isFav ? 'true' : 'false' ?>" data-fav="<?= (int) $p['id'] ?>"><?= ic('heart', 18) ?> <span><?= $isFav ? 'Favorilerde' : 'Favorilere ekle' ?></span></button>
                 </div>
             </form>
             <?php foreach ((array) app()->events()->filter('storefront.product_after_buy', [], ['product' => $p, 'in_stock' => $inStock]) as $block): ?><?= $block ?><?php endforeach; ?>

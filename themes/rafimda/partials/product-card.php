@@ -24,7 +24,8 @@ $free = (float) app()->events()->filter('storefront.product_free_limit', $store-
         <?php if ($free > 0 && (float) $p['price'] >= $free): ?><span class="badge b-ship">Ücretsiz kargo</span><?php endif; ?>
         <?php if ($inStock): foreach ((array) app()->events()->filter('storefront.card_badges', [], ['product' => $p]) as $bd): ?><span class="badge <?= e((string) ($bd['class'] ?? '')) ?>"><?= e((string) $bd['label']) ?></span><?php endforeach; endif; ?>
     </div>
-    <button class="fav" type="button" aria-label="Favorilere ekle" data-fav="<?= (int) $p['id'] ?>"><?= ic('heart', 18) ?></button>
+    <?php $isFav = app()->container->has('customers') && isset(app()->container->get('customers')->favoriteIds()[(int) $p['id']]); ?>
+    <button class="fav<?= $isFav ? ' is-on' : '' ?>" type="button" aria-label="<?= $isFav ? 'Favorilerden çıkar' : 'Favorilere ekle' ?>" aria-pressed="<?= $isFav ? 'true' : 'false' ?>" data-fav="<?= (int) $p['id'] ?>"><?= ic('heart', 18) ?></button>
     <div class="card-body">
         <?php if (!empty($p['brand_name'])): ?><span class="card-brand"><?= e($p['brand_name']) ?></span><?php endif; ?>
         <a class="card-title" href="<?= e($url) ?>"><?= e($p['name']) ?></a>
