@@ -249,7 +249,7 @@ final class AccountController extends StoreController
         $c = $this->customers()->current();
         $db = $this->app->db();
         $price = $r->input('notify_price_drop') ? 1 : 0;
-        $db->update('customers', ['notify_price_drop' => $price, 'marketing_consent' => ($r->input('consent_email') || $r->input('consent_sms')) ? 1 : 0, 'updated_at' => $db->now()], ['id' => $c['id']]);
+        $db->update('customers', ['notify_price_drop' => $price, 'notify_order_sms' => $r->input('notify_order_sms') ? 1 : 0, 'marketing_consent' => ($r->input('consent_email') || $r->input('consent_sms')) ? 1 : 0, 'updated_at' => $db->now()], ['id' => $c['id']]);
         $this->app->events()->dispatch('consent.set', ['email' => (string) $c['email'], 'phone' => (string) $c['phone'], 'email_on' => (bool) $r->input('consent_email'),
             'sms_on' => (bool) $r->input('consent_sms') && $c['phone'] !== '', 'source' => 'hesap', 'ip' => $r->ip()]);
         $this->app->events()->dispatch('customer.notify_prefs', ['customer_id' => (int) $c['id'], 'email' => (string) $c['email'], 'price_drop' => (bool) $price]);

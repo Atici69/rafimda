@@ -111,6 +111,15 @@ final class Module extends BaseModule
         // Sipariş bölme ve durum eşitleme
         $ev->on('order.created', fn(array $p) => $app->container->get('vendor.split')->split((int) $p['id']), 5);
         $ev->on('shipment.package_status', fn(array $p) => $app->container->get('vendor.package_shipping')->onStatus($p));
+        // müşteriye paket başına SMS: kargoya verildi (takip no), teslim edildi, iptal
+        $ev->on('vendor.order_status', function (array $p) use ($app) {
+            if (!$app->container->has('shop.order_sms') || !in_array($p['to'], ['shipped', 'delivered', 'cancelled'], true)) {
+                return;
+            }
+            $vo = $app->db()->first('SELECT number, tracking_number, carrier FROM vendor_orders WHERE id = ?', [$p['id']]);
+            $app->container->get('shop.order_sms')->send((int) $p['order_id'], $p['to'], ['package' => (string) $vo['number'], 'tracking' => (string) $vo['tracking_number'],
+                'carrier' => (string) $app->events()->filter('shop.carrier_label', (string) $vo['carrier'], ['code' => (string) $vo['carrier']])]);
+        });
         $ev->on('shipping.order_by_packages', fn(bool $v, array $ctx) => $v || (bool) $app->db()->value('SELECT id FROM vendor_orders WHERE order_id = ? LIMIT 1', [$ctx['order_id']]));
         // otomatik gönderi açıksa Rafımda'nın kendi mağazasının paketi ödeme alınınca kendiliğinden gönderilir (gönderen: mağaza ayarları)
         $ev->on('order.paid', function (array $p) use ($app) {

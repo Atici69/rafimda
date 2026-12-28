@@ -25,6 +25,20 @@ final class Module extends BaseModule
         $c->set('payments', fn() => new Payments($app));
         $c->set('shop.mail', fn() => new ShopMail($app));
         $c->set('refunds', fn() => new Refunds($app));
+        $c->set('shop.order_sms', fn() => new OrderSms($app));
+
+        // ---- sipariş bilgilendirme SMS'leri; pazaryeri siparişinde kargo ve teslim SMS'i her paket için ayrı gider (satıcı modülü)
+        $sms = fn(): OrderSms => $app->container->get('shop.order_sms');
+        $app->events()->on('order.paid', fn(array $p) => $sms()->send((int) $p['id'], 'paid'), 90);
+        $app->events()->on('order.status_changed', function (array $p) use ($app, $sms) {
+            if (!in_array($p['to'], ['shipped', 'delivered', 'cancelled'], true) || $app->events()->filter('shipping.order_by_packages', false, ['order_id' => (int) $p['id']])) {
+                return;
+            }
+            $o = $app->db()->first('SELECT tracking_number, carrier FROM orders WHERE id = ?', [$p['id']]);
+            $sms()->send((int) $p['id'], $p['to'], ['tracking' => (string) ($o['tracking_number'] ?? ''),
+                'carrier' => (string) $app->events()->filter('shop.carrier_label', (string) ($o['carrier'] ?? ''), ['code' => (string) ($o['carrier'] ?? '')])]);
+        });
+        $app->events()->on('refund.done', fn(array $p) => $sms()->send((int) $p['order_id'], 'refund', ['amount' => money((float) $p['amount'])]));
 
         // ---- ürün sayfasında taksit tablosu: yöneticinin girdiği banka banka taksit oranlarıyla (oran girilmemişse sekme yok)
         $app->events()->on('storefront.product_tabs', function (array $tabs, array $ctx) use ($app) {
@@ -82,6 +96,12 @@ final class Module extends BaseModule
                 ['key' => 'shop.guest_checkout', 'label' => 'Üye olmadan alışverişe izin ver', 'type' => 'bool'],
                 ['key' => 'pay.order', 'label' => 'Ödeme yöntemlerinin sırası', 'type' => 'text', 'help' => 'Varsayılan: iyzico,paytr'],
             ]];
+            $smsFields = [];
+            foreach (OrderSms::EVENTS as $k => $l) {
+                $smsFields[] = ['key' => 'shop.sms_' . $k, 'label' => 'SMS: ' . $l, 'type' => 'bool', 'default' => '1',
+                    'help' => $k === 'paid' ? 'Bilgilendirme SMS\'leri açık bir SMS firması varsa gider (Müşteri iletişimi › SMS firmaları). Ticari ileti değildir.' : ''];
+            }
+            $sections[] = ['title' => 'Sipariş SMS\'leri', 'fields' => $smsFields];
             return $sections;
         });
 
