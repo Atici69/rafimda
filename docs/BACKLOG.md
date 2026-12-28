@@ -524,7 +524,7 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 |---|---|---|---|---|
 | İade talepleri listesi (duruma göre) | İkisi | ✓ Var (PR #7) | Orta | Açılış |
 | İadeyi onaylama, reddetme, ürünü incelemeye isteme | İkisi | ✓ Var (PR #7: onay, ret, ürün ulaştı, iadeyi tamamla) | (üstteki işe dahil) | Açılış |
-| Ret sebepleri ve kanıt fotoğrafı | Trendyol | ✓ Var (PR #7 ret sebepleri; PR #PRNO kanıt fotoğrafı: ulaşan ürünün reddinde zorunlu, müşteri ve yönetim görür) | Küçük | Açılış |
+| Ret sebepleri ve kanıt fotoğrafı | Trendyol | ✓ Var (PR #7 ret sebepleri; PR #PR #28 kanıt fotoğrafı: ulaşan ürünün reddinde zorunlu, müşteri ve yönetim görür) | Küçük | Açılış |
 | 48 saatte yanıt verilmezse otomatik onay | Trendyol | ✓ Var (PR #7: süre ayarlanabilir) | Küçük | Açılış |
 | Haklı iade reddedilirse tutarın satıcıdan alınması | Trendyol | Yok | Küçük | Sonra |
 | İade adresi bilgisi | Trendyol | ✓ Var (PR #7: onayda müşteriye satıcının adresi ve Rafımda kargo kodu gider) | Küçük | Açılış |
@@ -612,12 +612,12 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 |---|---|---|---|---|
 | Satıcı başvuru kuyruğu, onay, ret, askıya alma | İkisi | Var | — | — |
 | Ürün onay kuyruğu ve ret sebebi | İkisi | Var | — | — |
-| Yasaklı kelime, yasaklı ürün ve kategori listesi | İkisi | ✓ Var (PR #17 yasaklı kelime; PR #PRNO satıcılara kapalı kategori: alt kategorileriyle, ürün eklenemez, var olanlar vitrinden çekilir) | Küçük | Açılış |
+| Yasaklı kelime, yasaklı ürün ve kategori listesi | İkisi | ✓ Var (PR #17 yasaklı kelime; PR #PR #28 satıcılara kapalı kategori: alt kategorileriyle, ürün eklenemez, var olanlar vitrinden çekilir) | Küçük | Açılış |
 | Kopya ilan ve sahte marka tespiti | İkisi | Yok | Orta | Sonra |
 | Görsel kalite kontrolü (beyaz zemin, çözünürlük, filigran) | İkisi | Kısmen (filigran modülü var) | Küçük | Sonra |
 | Kategori ve özellik yönetimi (özellik, değer, zorunlu, varyant, filtre) | İkisi | Kısmen ✓ (PR #2: özellik, değer, zorunlu, filtre; varyant bağlantısı yok) | Büyük | Açılış |
 | Marka yönetimi, marka sahibi ve yetkili satıcı kaydı | İkisi | ✓ Var (PR #17) | Küçük | Açılış |
-| Yorum ve soru moderasyonu, bildirilen içerik | İkisi | ✓ Var (PR #15 bildirilen yorumlar; PR #PRNO soru-cevap bildirme: müşteri, 3 bildirimde yayından kalkar; satıcı bildirimi hemen; yönetim geri alır) | Küçük | Açılış |
+| Yorum ve soru moderasyonu, bildirilen içerik | İkisi | ✓ Var (PR #15 bildirilen yorumlar; PR #PR #28 soru-cevap bildirme: müşteri, 3 bildirimde yayından kalkar; satıcı bildirimi hemen; yönetim geri alır) | Küçük | Açılış |
 | Fiyat denetimi: aşırı fiyat, sahte indirim (önce yükseltip indirim gösterme) | İkisi | Kısmen (fiyat denetimi kodu Süpürgeci’ye özel) | Orta | Sonra |
 
 ### Şikâyet ve uyuşmazlık
