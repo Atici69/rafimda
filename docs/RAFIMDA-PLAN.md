@@ -46,7 +46,7 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - **Satıcı katmanı** (`modules/vendor`, ayrıntı: [PAZARYERI.md](PAZARYERI.md)): başvuru ve onay, satıcı paneli ve roller,
   ürün onayı, mağaza sayfası, diğer satıcılar kutusu, sipariş bölme ve paket başına kargo, kategori bazlı komisyon,
   hakediş defteri, 15 günlük bekleme, ödeme listesi ve mutabakat, davet sistemi.
-- Testler: 189 test geçiyor (SQLite). Canlı ya da MySQL ile denenmedi.
+- Testler: 194 test geçiyor (SQLite). Canlı ya da MySQL ile denenmedi.
 
 ### Bilinen artıklar (sıradaki işte temizlenecek)
 
@@ -92,8 +92,10 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
 
 ### Açılış öncesi eksikler (karşılaştırma raporundan, 28 Aralık 2026)
 
-14. **Kategori özellikleri ve özellik filtreleri** (beden, renk, hafıza gibi; kategoriye göre zorunlu alanlar). (Büyük)
-15. **4 seviyeli kategori ağacı**, ürün yalnızca en alt kategoriye eklenebilir. (Orta)
+14. ✓ **Kategori özellikleri ve özellik filtreleri:** Katalog › Kategori özellikleri; özellik alt kategorilere geçer; zorunlu, varyant oluşturan,
+    filtrede görünen işaretleri; satıcı ve yönetim ürün formunda alanlar; ürün sayfasında teknik özellik; kategori sayfasında filtre (`?oz[renk][]=siyah`).
+    Kalan: "varyant oluşturan" işaretinden satıcı formunda otomatik varyant (satıcı varyantları işiyle birlikte).
+15. Kısmen ✓ **Ürün yalnızca en alt kategoriye** eklenir (satıcı ve yönetim formu; ayar `catalog.leaf_only`). 4 seviyeli Trendyol ağacının verisi ayrıca hazırlanıyor.
 16. ✓ **Ürün sayfasında satıcı adı.**
 17. **Ürünü/satıcıyı şikâyet et** düğmesi ve yönetim ekranı. (Küçük)
 18. **Sıralama kuralları** yazılı olarak (vitrin ve arama nasıl sıralanıyor). (Küçük)

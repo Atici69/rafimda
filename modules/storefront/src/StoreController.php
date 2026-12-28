@@ -246,6 +246,15 @@ class StoreController extends Controller
         if ($r->str('kondisyon') !== '' && empty($base['condition'])) {
             $f['condition'] = $r->str('kondisyon');
         }
+        // kategori sayfasında kategorinin özellik filtreleri (?oz[renk][]=kirmizi)
+        $attrFacets = [];
+        if (!empty($base['category']) && $this->app->container->has('catalog.attributes')) {
+            $attrs = $this->app->container->get('catalog.attributes');
+            if ($af = $attrs->filterFromQuery((int) $base['category'], (array) ($r->query['oz'] ?? []))) {
+                $f['attrs'] = $af;
+            }
+            $attrFacets = $attrs->facets((int) $base['category']);
+        }
         $sort = $r->str('sirala', 'onerilen');
         $f['sort'] = isset(Catalog::SORTS[$sort]) ? $sort : 'onerilen';
         if (!isset($f['demote_categories'])) {
@@ -269,6 +278,7 @@ class StoreController extends Controller
             'canonical' => $canonical,
             'noindex' => !empty($extra['noindex']) || $filtered,
             'brandFacet' => $brandFacet,
+            'attrFacets' => $attrFacets,
             'selectedBrands' => $brands,
             'sort' => $f['sort'],
             'query' => $r->query,

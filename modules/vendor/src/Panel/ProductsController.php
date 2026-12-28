@@ -61,11 +61,16 @@ final class ProductsController extends PanelController
             }
         }
         $old = (array) $this->app->session()->get('_old', []);
+        $attrs = $this->app->container->get('catalog.attributes');
+        $catId = (int) ($old['category_id'] ?? ($p['category_id'] ?? 0));
+        $values = isset($old['attr']) ? array_map(fn($v) => array_values((array) $v), (array) $old['attr']) : ($p ? $attrs->valuesFor((int) $p['id']) : []);
         $this->app->session()->clearOld();
         return $this->page('vendor::panel/product-form', $p ? $p['name'] : 'Yeni ürün', [
             'p' => $p, 'categories' => $this->catalog()->categoryOptions(),
             'brand' => $p && $p['brand_id'] ? (string) $this->app->db()->value('SELECT name FROM brands WHERE id = ?', [$p['brand_id']]) : '',
             'old' => $old,
+            'leaf' => array_map(fn($c) => !$c['children'], $this->catalog()->categories()),
+            'attrFields' => $this->app->view()->render('catalog::attributes/fields', ['attrs' => $attrs->forCategory($catId), 'values' => $values]),
         ]);
     }
 
@@ -86,6 +91,16 @@ final class ProductsController extends PanelController
         $catId = (int) $r->input('category_id');
         if (!$errors && !isset($this->catalog()->categories()[$catId])) {
             $errors['category_id'] = 'Kategori seçin.';
+        }
+        if (!$errors && !$this->app->container->get('catalog.attributes')->isLeaf($catId)) {
+            $errors['category_id'] = 'Ürünü en alt kategoriye ekleyin (alt kategorisi olmayan bir kategori seçin).';
+        }
+        $attrVals = [];
+        if (!$errors) {
+            [$attrVals, $attrErrors] = $this->app->container->get('catalog.attributes')->validate($catId, (array) ($r->post['attr'] ?? []));
+            if ($attrErrors) {
+                $errors['attr'] = implode(' ', $attrErrors);
+            }
         }
         $barcode = preg_replace('/\s+/', '', $r->str('barcode')) ?? '';
         if ($barcode !== '' && !preg_match('/^[0-9A-Za-z\-]{6,40}$/', $barcode)) {
@@ -124,6 +139,7 @@ final class ProductsController extends PanelController
             $db->update('products', ['vendor_id' => $this->vendorId(), 'seller_sku' => $sellerSku, 'approval_status' => $needsApproval ? 'pending' : 'approved', 'reject_reason' => ''], ['id' => $id]);
             $msg = $needsApproval ? 'Ürün kaydedildi, onaydan sonra yayına girecek.' : 'Ürün yayına alındı.';
         }
+        $this->app->container->get('catalog.attributes')->saveValues($id, $catId, $attrVals);
         $this->storeImages($r, $id, $data['name']);
         $this->app->session()->clearOld();
         return $this->redirect("/satici-paneli/urunler/$id", $msg);
@@ -143,6 +159,17 @@ final class ProductsController extends PanelController
         }
         $this->catalog()->save($data, (int) $p['id']);
         return $this->back($r, '/satici-paneli/urunler');
+    }
+
+    /** Kategori değişince özellik alanları (HTML parçası). */
+    public function attributeFields(Request $r): Response
+    {
+        $pid = $r->int('urun');
+        $own = $pid ? $this->own($pid) : null;
+        return Response::html($this->app->view()->render('catalog::attributes/fields', [
+            'attrs' => $this->app->container->get('catalog.attributes')->forCategory((int) $r->param('id')),
+            'values' => $own ? $this->app->container->get('catalog.attributes')->valuesFor((int) $own['id']) : [],
+        ]));
     }
 
     public function deleteImage(Request $r): Response

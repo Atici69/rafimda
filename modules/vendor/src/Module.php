@@ -191,6 +191,7 @@ final class Module extends BaseModule
             $r->post('/{id:int}', [ProductsController::class, 'save']);
             $r->post('/{id:int}/gorsel-sil/{image:int}', [ProductsController::class, 'deleteImage']);
             $r->post('/{id:int}/stok-fiyat', [ProductsController::class, 'quick']);
+            $r->get('/ozellikler/{id:int}', [ProductsController::class, 'attributeFields']);
         });
         $r->group('/satici-paneli/siparisler', ['vendor', 'vendorperm:orders'], function (Router $r) {
             $r->get('', [OrdersController::class, 'index']);

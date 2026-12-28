@@ -31,6 +31,11 @@ $pageUrl = function (int $n) use ($query) {
                     <?php foreach ($brandFacet as $b): ?><label><input type="checkbox" name="marka[]" value="<?= (int) $b['id'] ?>" <?= in_array((int) $b['id'], $selectedBrands, true) ? 'checked' : '' ?>> <?= e($b['name']) ?></label><?php endforeach; ?>
                 </section>
             <?php endif; ?>
+            <?php foreach ($attrFacets ?? [] as $fc): $a = $fc['attribute']; $sel = (array) ($query['oz'][$a['slug']] ?? []); ?>
+                <section class="facet-attr"><h3><?= e($a['name']) ?><?= $a['unit'] !== '' ? ' (' . e($a['unit']) . ')' : '' ?></h3>
+                    <?php foreach (array_slice($fc['values'], 0, 40) as $fv): ?><label><input type="checkbox" name="oz[<?= e($a['slug']) ?>][]" value="<?= e($fv['slug']) ?>" <?= in_array($fv['slug'], $sel, true) ? 'checked' : '' ?>> <?= e($fv['value']) ?> <span class="muted">(<?= (int) $fv['count'] ?>)</span></label><?php endforeach; ?>
+                </section>
+            <?php endforeach; ?>
             <section><h3>Fiyat (TL)</h3>
                 <div class="range"><input name="min" value="<?= e($q('min')) ?>" placeholder="En az" inputmode="numeric" aria-label="En az fiyat"><input name="max" value="<?= e($q('max')) ?>" placeholder="En çok" inputmode="numeric" aria-label="En çok fiyat"></div>
             </section>
@@ -53,9 +58,11 @@ $pageUrl = function (int $n) use ($query) {
                 <div style="display:flex;gap:8px">
                     <button class="btn btn-light filter-toggle" type="button" data-open="#filters"><?= ic('filter', 18) ?> Filtrele</button>
                     <form method="get" id="sort-form">
-                        <?php foreach ($query as $k => $v): if ($k === 'sirala' || $k === 'sayfa') continue; foreach ((array) $v as $vv): ?>
-                            <input type="hidden" name="<?= e(is_array($v) ? $k . '[]' : $k) ?>" value="<?= e((string) $vv) ?>">
-                        <?php endforeach; endforeach; ?>
+                        <?php /* iç içe filtreler (oz[renk][]) dahil bütün parametreler gizli alan olarak taşınır */
+                        $keepSort = array_diff_key($query, ['sirala' => 1, 'sayfa' => 1]);
+                        foreach (array_filter(explode('&', http_build_query($keepSort))) as $pair): [$hk, $hv] = array_pad(explode('=', $pair, 2), 2, ''); ?>
+                            <input type="hidden" name="<?= e(urldecode($hk)) ?>" value="<?= e(urldecode($hv)) ?>">
+                        <?php endforeach; ?>
                         <label class="sr-only" for="sirala">Sırala</label>
                         <select id="sirala" name="sirala" onchange="this.form.submit()">
                             <?php foreach ($sorts as $k => $l): ?><option value="<?= e($k) ?>" <?= $sort === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>

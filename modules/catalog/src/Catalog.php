@@ -246,6 +246,23 @@ final class Catalog
             $where[] = 'p.updated_at >= :since';
             $p['since'] = date('Y-m-d H:i:s', (int) strtotime((string) $f['updated_since']));
         }
+        if (!empty($f['attrs'])) {   // kategori özellikleri: her özellikte seçilen değerlerden biri (özellikler arası VE)
+            $n = 0;
+            foreach ((array) $f['attrs'] as $aid => $vals) {
+                $vals = array_values(array_filter(array_map('strval', (array) $vals), 'strlen'));
+                if (!$vals) {
+                    continue;
+                }
+                $ph = [];
+                foreach ($vals as $i => $v) {
+                    $ph[] = ":av{$n}_$i";
+                    $p["av{$n}_$i"] = $v;
+                }
+                $p["aa$n"] = (int) $aid;
+                $where[] = "EXISTS (SELECT 1 FROM product_attribute_values pav$n WHERE pav$n.product_id = p.id AND pav$n.attribute_id = :aa$n AND pav$n.value_slug IN (" . implode(',', $ph) . '))';
+                $n++;
+            }
+        }
         if (!empty($f['vendor'])) {   // pazaryeri: bir satıcının ürünleri (mağaza sayfası, satıcı paneli)
             $where[] = 'p.vendor_id = :vendor';
             $p['vendor'] = (int) $f['vendor'];

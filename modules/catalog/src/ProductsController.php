@@ -270,6 +270,10 @@ final class ProductsController extends AdminController
         if ($sku !== '' && $this->app->db()->value('SELECT id FROM products WHERE sku = ? AND id != ?', [$sku, $id ?? 0])) {
             $errors['sku'] = 'Bu stok kodu başka bir üründe kullanılıyor.';
         }
+        $catId = (int) $r->input('category_id');
+        if ($catId > 0 && setting('catalog.leaf_only', '1') === '1' && !$this->app->container->get('catalog.attributes')->isLeaf($catId)) {
+            $errors['category_id'] = 'Ana kategori olarak en alt kategoriyi seçin (alt kategorisi olmayan). Pazaryerinde ürünler yalnızca en alt kategoride durur.';
+        }
         $price = self::decimal($r->input('price'));
         $compare = self::decimal($r->input('compare_price'));
         if ($compare > 0 && $compare <= $price) {

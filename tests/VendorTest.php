@@ -143,7 +143,7 @@ final class VendorTest extends TestCase
         $app = $this->marketApp();
         $vid = $this->vendor($app, 'Teknoloji Dükkanı', '1111111111');
         $platform = $app->container->get('vendors')->platformId();
-        $cat = (int) $app->db()->value('SELECT id FROM categories ORDER BY id LIMIT 1');
+        $cat = (int) $app->db()->value('SELECT c.id FROM categories c WHERE NOT EXISTS (SELECT 1 FROM categories x WHERE x.parent_id = c.id) ORDER BY c.id LIMIT 1');
         // Rafımda'nın kendi ürünü (yönetimden eklenen ürün kendiliğinden Rafımda mağazasına bağlanır)
         $own = $app->container->get('catalog')->save(['name' => 'Kulaklık X1', 'price' => 900, 'stock' => 5, 'barcode' => '8690000000011', 'category_id' => $cat, 'active' => 1]);
         $this->assertSame($platform, (int) $app->db()->value('SELECT vendor_id FROM products WHERE id = ?', [$own]));

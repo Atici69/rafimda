@@ -12,6 +12,7 @@ final class Module extends BaseModule
     public function register(App $app): void
     {
         $app->container->set('catalog', fn() => new Catalog($app));
+        $app->container->set('catalog.attributes', fn() => new Attributes($app));
 
         $ev = $app->events();
         // Medya silinmeden önce kullanım kontrolü
@@ -38,6 +39,28 @@ final class Module extends BaseModule
             $app->db()->delete('redirects', ['source' => '/urun/' . $p['new']]);
             if (!$app->db()->value('SELECT id FROM redirects WHERE source = ?', ['/urun/' . $p['old']])) {
                 $app->db()->insert('redirects', ['source' => '/urun/' . $p['old'], 'target' => '/urun/' . $p['new'], 'status' => 301, 'hits' => 0, 'created_at' => $app->db()->now()]);
+            }
+        });
+
+        // Ürün formunda kategori özellikleri (yönetim)
+        $ev->on('catalog.product_form.panels', function (array $panels, array $ctx) use ($app) {
+            $p = $ctx['product'];
+            $panels[] = $app->view()->render('catalog::admin/attribute-panel', ['p' => $p,
+                'fields' => $app->view()->render('catalog::attributes/fields', ['attrs' => $p ? $app->container->get('catalog.attributes')->forCategory((int) $p['category_id']) : [],
+                    'values' => $p ? $app->container->get('catalog.attributes')->valuesFor((int) $p['id']) : []])]);
+            return $panels;
+        }, 5);
+        $ev->on('catalog.product_form.saved', function (array $p) use ($app) {
+            $r = $p['request'];
+            if (!array_key_exists('attr', $r->post) && !array_key_exists('attr_present', $r->post)) {
+                return;
+            }
+            $cat = (int) $app->db()->value('SELECT category_id FROM products WHERE id = ?', [$p['id']]);
+            $attrs = $app->container->get('catalog.attributes');
+            [$vals, $errors] = $attrs->validate($cat, (array) ($r->post['attr'] ?? []));
+            $attrs->saveValues((int) $p['id'], $cat, $vals);
+            if ($errors) {
+                $app->session()->flash('Kategori özellikleri: ' . implode(' ', $errors), 'error');
             }
         });
 
@@ -69,6 +92,12 @@ final class Module extends BaseModule
                 $r->post('/{id:int}/sil', [ProductsController::class, 'destroy'])->middleware('perm:catalog.delete');
                 $r->post('/{id:int}/kopyala', [ProductsController::class, 'duplicate'])->middleware('perm:catalog.manage');
                 $r->post('/toplu', [ProductsController::class, 'bulk'])->middleware('perm:catalog.manage');
+            });
+            $r->group('/kategori-ozellikleri', ['perm:catalog.manage'], function (Router $r) {
+                $r->get('', [AttributesController::class, 'index'])->name('admin.attributes');
+                $r->post('', [AttributesController::class, 'save']);
+                $r->post('/{id:int}/sil', [AttributesController::class, 'delete']);
+                $r->get('/alanlar/{id:int}', [AttributesController::class, 'fields']);
             });
             $r->group('/kategoriler', ['perm:catalog.manage'], function (Router $r) {
                 $r->get('/', [CategoriesController::class, 'index'])->name('admin.categories');
@@ -115,6 +144,7 @@ final class Module extends BaseModule
         return [
             ['label' => 'Ürünler', 'url' => '/yonetim/urunler', 'icon' => 'box', 'permission' => 'catalog.view', 'order' => 100, 'group' => 'Katalog'],
             ['label' => 'Kategoriler', 'url' => '/yonetim/kategoriler', 'icon' => 'folder', 'permission' => 'catalog.manage', 'order' => 110, 'group' => 'Katalog'],
+            ['label' => 'Kategori özellikleri', 'url' => '/yonetim/kategori-ozellikleri', 'icon' => 'tag', 'permission' => 'catalog.manage', 'order' => 112, 'group' => 'Katalog'],
             ['label' => 'Ürün kontrolü', 'url' => '/yonetim/urun-kontrol', 'icon' => 'check', 'permission' => 'catalog.manage', 'order' => 115, 'group' => 'Katalog'],
             ['label' => 'Markalar', 'url' => '/yonetim/markalar', 'icon' => 'tag', 'permission' => 'catalog.manage', 'order' => 120, 'group' => 'Katalog'],
         ];
