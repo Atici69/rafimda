@@ -13,7 +13,7 @@ final class Alerts
     }
 
     /** @return string|null hata */
-    public function subscribe(int $productId, string $email, string $type): ?string
+    public function subscribe(int $productId, string $email, string $type, string $source = ''): ?string
     {
         $email = mb_strtolower(trim($email));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -30,9 +30,38 @@ final class Alerts
         $existing = $db->value('SELECT id FROM product_alerts WHERE product_id = ? AND email = ? AND type = ? AND notified_at IS NULL', [$productId, $email, $type]);
         if (!$existing) {
             $db->insert('product_alerts', ['product_id' => $productId, 'email' => $email, 'type' => $type, 'price_at' => (float) $p['price'],
-                'token' => bin2hex(random_bytes(20)), 'created_at' => $db->now()]);
+                'token' => bin2hex(random_bytes(20)), 'source' => $source, 'created_at' => $db->now()]);
         }
         return null;
+    }
+
+    /** Favorideki ürünlerin fiyat alarmı: bildirim tercihi açık müşterilerin, bekleyen alarmı olmayan favorilerine (son 7 günde bildirim gitmediyse) kurar. */
+    public function syncFavorites(int $customerId = 0): int
+    {
+        $db = $this->app->db();
+        if (!$db->tableExists('favorites')) {
+            return 0;
+        }
+        $week = date('Y-m-d H:i:s', time() - 7 * 86400);
+        $vars = [$week];
+        $only = '';
+        if ($customerId) {
+            $only = ' AND c.id = ?';
+            $vars[] = $customerId;
+        }
+        $n = 0;
+        foreach ($db->all("SELECT f.product_id, c.email FROM favorites f JOIN customers c ON c.id = f.customer_id JOIN products p ON p.id = f.product_id
+            WHERE c.active = 1 AND c.notify_price_drop = 1 AND p.active = 1 AND NOT EXISTS (SELECT 1 FROM product_alerts a WHERE a.product_id = f.product_id AND a.email = c.email
+            AND a.type = 'price' AND (a.notified_at IS NULL OR a.notified_at > ?))$only LIMIT 5000", $vars) as $f) {
+            $n += $this->subscribe((int) $f['product_id'], (string) $f['email'], 'price', 'favorite') === null ? 1 : 0;
+        }
+        return $n;
+    }
+
+    public function dropFavorite(string $email, int $productId = 0): void
+    {
+        $sql = "DELETE FROM product_alerts WHERE email = ? AND type = 'price' AND source = 'favorite' AND notified_at IS NULL";
+        $this->app->db()->query($sql . ($productId ? ' AND product_id = ?' : ''), $productId ? [mb_strtolower($email), $productId] : [mb_strtolower($email)]);
     }
 
     public function unsubscribe(string $token): bool

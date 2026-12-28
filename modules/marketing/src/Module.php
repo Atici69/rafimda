@@ -121,7 +121,55 @@ final class Module extends BaseModule
             return \Sp\Core\Queue\JobResult::done("$n alarm gönderildi");
         });
 
+        // favorideki ürünün fiyatı düşünce bildirim (müşterinin bildirim tercihine bağlı)
+        $ev->on('favorite.toggled', function (array $p) use ($app) {
+            $c = $app->db()->first('SELECT email, notify_price_drop FROM customers WHERE id = ?', [(int) $p['customer_id']]);
+            if (!$c) {
+                return;
+            }
+            if (!$p['on']) {
+                $app->container->get('alerts')->dropFavorite((string) $c['email'], (int) $p['product_id']);
+            } elseif ((int) ($c['notify_price_drop'] ?? 0)) {
+                $app->container->get('alerts')->subscribe((int) $p['product_id'], (string) $c['email'], 'price', 'favorite');
+            }
+        });
+        $ev->on('customer.notify_prefs', function (array $p) use ($app) {
+            $p['price_drop'] ? $app->container->get('alerts')->syncFavorites((int) $p['customer_id']) : $app->container->get('alerts')->dropFavorite((string) $p['email']);
+        });
+        $app->scheduler()->every('marketing.favorite_alerts', 1440, fn() => $app->container->get('alerts')->syncFavorites());
+        $ev->on('customer.deleting', function (array $p) use ($app) {
+            $app->db()->query('DELETE FROM product_alerts WHERE email = ?', [mb_strtolower((string) $p['customer']['email'])]);
+        });
+        $ev->on('privacy.export', function (array $data, array $ctx) use ($app) {
+            $db = $app->db();
+            $id = (int) ($ctx['customer']['id'] ?? 0);
+            $email = mb_strtolower((string) ($ctx['customer']['email'] ?? ''));
+            $data['yorumlar'] = $db->all('SELECT r.rating, r.title, r.body, r.status, r.created_at, p.name AS urun FROM product_reviews r LEFT JOIN products p ON p.id = r.product_id WHERE r.customer_id = ?', [$id]);
+            $data['alarmlar'] = $db->all('SELECT a.type, a.created_at, p.name AS urun FROM product_alerts a LEFT JOIN products p ON p.id = a.product_id WHERE a.email = ?', [$email]);
+            $data['ileti_izinleri'] = $db->all('SELECT channel, recipient, status, source, given_at FROM consents WHERE recipient IN (?, ?) ORDER BY id', [$email, (string) ($ctx['customer']['phone'] ?? '-')]);
+            return $data;
+        });
+        // ilk siparişe hoş geldin kuponu: üyelikte e-postayla gönderilir (yönetici kupon kodunu seçerse)
+        $ev->on('customer.registered', function (array $p) use ($app) {
+            $code = trim(setting('marketing.welcome_coupon'));
+            $cp = $code !== '' ? $app->container->get('coupons')->find($code) : null;
+            if (!$cp || !$cp['active'] || ($cp['ends_at'] && $cp['ends_at'] < date('Y-m-d H:i:s'))) {
+                return;
+            }
+            try {
+                $view = $app->view();
+                $subject = 'Hoş geldiniz: ilk siparişinize özel kupon';
+                $html = $view->render('shop::mail/layout', ['subject' => $subject, 'body' => $view->render('marketing::mail/welcome', ['c' => $cp])]);
+                $app->mailer()->send((string) $p['email'], $subject . ' | ' . setting('site.name', 'Rafımda'), $html, setting('site.email'));
+            } catch (\Throwable $e) {
+                $app->logger()->log('error', 'Hoş geldin kuponu gönderilemedi: ' . $e->getMessage(), [], 'mail');
+            }
+        });
+
         $ev->on('admin.settings.sections', function (array $sections) {
+            $sections[] = ['title' => 'Hoş geldin kuponu', 'fields' => [
+                ['key' => 'marketing.welcome_coupon', 'label' => 'Yeni üyeye e-postayla gönderilecek kupon kodu', 'type' => 'text', 'help' => 'Pazarlama › Kuponlar\'dan "yalnızca ilk sipariş" ve "kişi başı 1" seçili bir kupon oluşturup kodunu buraya yazın. Boş: gönderilmez.'],
+            ]];
             $sections[] = ['title' => 'Ürün feed\'leri', 'fields' => [
                 ['key' => 'feed.enabled', 'label' => 'Google, TikTok, Akakçe ve Cimri feed\'leri açık (1: evet, 0: kapalı)', 'type' => 'text'],
             ]];

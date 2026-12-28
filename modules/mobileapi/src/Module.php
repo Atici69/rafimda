@@ -68,6 +68,8 @@ final class Module extends BaseModule
             $r->post('/auth/logout', [ApiController::class, 'logout']);
             $r->get('/me', [ApiController::class, 'profile']);
             $r->get('/me/orders', [ApiController::class, 'orders']);
+            $r->post('/me/delete', [ApiController::class, 'deleteAccount'])->middleware('throttle:5,600');
+            $r->get('/me/data', [ApiController::class, 'exportData'])->middleware('throttle:5,600');
             $r->get('/me/orders/{number}', [ApiController::class, 'order']);
             $r->get('/me/favorites', [ApiController::class, 'favorites']);
             $r->post('/me/favorites/{id:int}', [ApiController::class, 'toggleFavorite']);

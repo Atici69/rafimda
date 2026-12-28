@@ -183,7 +183,7 @@ Rafımda’da kupon kodu (yüzde, tutar, ücretsiz kargo), saatlik fırsat, set 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Favoriler | İkisi | Var | — | — |
-| Favorideki ürünün fiyatı düşünce bildirim | İkisi | Kısmen (fiyat alarmı ayrı kuruluyor) | Küçük | Açılış |
+| Favorideki ürünün fiyatı düşünce bildirim | İkisi | ✓ Var (PR #HESAP) | Küçük | Açılış |
 | Alıcının kendi listeleri / koleksiyonları, paylaşılabilir | İkisi (Trendyol koleksiyon, Hepsiburada “listene ekle”) | Kısmen (koleksiyonları yönetim ve ortaklar kuruyor) | Orta | Sonra |
 | Başkalarının koleksiyonlarını keşfetme ve takip etme | Trendyol | Yok | Orta | İleride |
 | Mağaza takibi ve takipçi sayısı | İkisi | ✓ Var (PR #8) | Küçük | Açılış |
@@ -199,7 +199,7 @@ Rafımda’da kupon kodu (yüzde, tutar, ücretsiz kargo), saatlik fırsat, set 
 | Ürün sayfasında ve sepette toplanabilir kupon (“Kazan” düğmesi) | Trendyol | Yok | Orta | Sonra |
 | “İndirim kuponlarım” sayfası: hesaptaki kuponlar, süresi dolanlar | Trendyol | Yok | Küçük | Sonra |
 | Satıcı kuponu (satıcı kendi ürünlerine kupon açar, maliyeti satıcıya) | Trendyol | Yok | Orta | Sonra |
-| İlk siparişe hoş geldin kuponu | Trendyol | Kısmen (kupon var, otomatik verme yok) | Küçük | Açılış |
+| İlk siparişe hoş geldin kuponu | Trendyol | ✓ Var (PR #HESAP: üyelikte e-postayla, kupon yönetimden seçilir) | Küçük | Açılış |
 | Doğum günü kuponu | — | Var | — | — |
 | Üyelik kuponu (üyeliğe özel) | Trendyol | Yok | Küçük | İleride |
 
@@ -324,7 +324,7 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | SMS bildirimleri | İkisi | Kısmen ✓ (PR #4: beş SMS firması bağlı, sırayla deneme; sipariş SMS'leri henüz yok) | Küçük | Açılış |
 | Uygulama anında bildirimi (push) | İkisi | Var (mobil uygulamada) | — | — |
 | Site içi bildirim merkezi | İkisi | Yok | Küçük | Sonra |
-| Bildirim tercihleri: hangi kanal, hangi konu (İYS ile uyumlu) | İkisi | Kısmen (İYS izinleri var) | Küçük | Açılış |
+| Bildirim tercihleri: hangi kanal, hangi konu (İYS ile uyumlu) | İkisi | ✓ Var (PR #HESAP: kampanya e-posta/SMS, favori fiyat düşüşü) | Küçük | Açılış |
 | Fiyat düştü, stok geldi, flaş başlıyor, sepette ürün kaldı bildirimleri | İkisi | Kısmen (fiyat ve stok var) | Küçük | Sonra |
 
 ## Alıcı: hesap, üyelik ve sadakat, destek, mobil uygulama
@@ -342,7 +342,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Profil, adresler, favoriler, siparişler | İkisi | Var | — | — |
 | Kayıtlı kartlar ekranı | İkisi | Yok | Küçük | Sonra |
 | İletişim izinleri (e-posta, SMS, arama) yönetimi | İkisi | Var (İYS izinleri) | — | — |
-| Hesabı silme ve kişisel veri talebi (KVKK) | İkisi | Doğrulanmalı | Küçük | Açılış |
+| Hesabı silme ve kişisel veri talebi (KVKK) | İkisi | ✓ Var (PR #HESAP: verilerimi indir, hesabımı sil) | Küçük | Açılış |
 | Son gezilen ürünler | İkisi | Yok | Küçük | Sonra |
 | Yorumlarım ve sorularım sayfası | İkisi | Yok | Küçük | Sonra |
 | Takip ettiğim mağazalar | Trendyol | ✓ Var (PR #8: hesabım sayfasında) | Küçük | Sonra |
@@ -375,7 +375,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Uygulamada filtreler, kategori ağacı, kupon ve kampanyalar | İkisi | Kısmen | Orta | Sonra |
 | İade ve iptal uygulamadan | İkisi | Yok | Küçük | Sonra |
 | Erişilebilirlik (ekran okuyucu, büyük yazı) | Hepsiburada | Doğrulanmalı | Küçük | Sonra |
-| Hesap silme uygulamadan (App Store ve Google Play kuralı) | İkisi | Doğrulanmalı | Küçük | Açılış |
+| Hesap silme uygulamadan (App Store ve Google Play kuralı) | İkisi | ✓ Var (PR #HESAP: mobil API /me/delete) | Küçük | Açılış |
 | Ayrı hizmetler: market, yemek, yurt dışından alışveriş | İkisi (Trendyol Go, HepsiGlobal) | Yok | Büyük | İleride |
 
 ## Satıcı: başvuru, hesap, personel, güvenlik
