@@ -168,12 +168,14 @@ final class Module extends BaseModule
     public function routes(Router $r, App $app): void
     {
         $r->post('/urun/{id:int}/soru', [StoreController::class, 'ask'])->middleware('throttle:5,600');
+        $r->post('/soru/{id:int}/bildir', [StoreController::class, 'reportQuestion'])->middleware('throttle:10,600');
         $r->post('/takim/{id:int}/sepete', [StoreController::class, 'addBundle'])->middleware('throttle:30,60');
         $r->get('/koleksiyon/{slug}', [StoreController::class, 'collection']);
         $r->get('/ortak/{token}', [StoreController::class, 'affiliateReport']);
         $r->group('/yonetim', ['auth', 'perm:growth.manage'], function (Router $r) {
             $r->get('/sorular', [AdminController::class, 'questions'])->name('growth.questions');
             $r->post('/sorular/{id:int}', [AdminController::class, 'answer']);
+            $r->post('/sorular/{id:int}/geri-al', [AdminController::class, 'restoreQuestion']);
             $r->get('/takimlar', [AdminController::class, 'bundles'])->name('growth.bundles');
             $r->post('/takimlar', [AdminController::class, 'saveBundle']);
             $r->get('/koleksiyonlar', [AdminController::class, 'collections'])->name('growth.collections');

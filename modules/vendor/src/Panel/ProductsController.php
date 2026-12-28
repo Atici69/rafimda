@@ -135,7 +135,7 @@ final class ProductsController extends PanelController
         if (!$errors) {
             $brandName = trim($r->str('brand'));
             $existingBrand = $brandName !== '' ? (int) $this->app->db()->value('SELECT id FROM brands WHERE slug = ?', [slugify($brandName)]) : 0;
-            if ($why = $this->app->container->get('vendor.compliance')->checkProduct($this->vendorId(), $r->str('name'), (string) $r->input('description', '') . ' ' . $r->str('short_description'), $existingBrand)) {
+            if ($why = $this->app->container->get('vendor.compliance')->checkProduct($this->vendorId(), $r->str('name'), (string) $r->input('description', '') . ' ' . $r->str('short_description'), $existingBrand, (int) $r->input('category_id'))) {
                 $errors['compliance'] = $why;
             }
         }

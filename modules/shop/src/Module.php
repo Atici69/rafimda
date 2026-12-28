@@ -122,6 +122,7 @@ final class Module extends BaseModule
         $r->get('/siparis/{token}', [CheckoutController::class, 'show'])->name('order');
         $r->get('/siparis/{token}/ode', [CheckoutController::class, 'pay']);
         $r->get('/siparis/{token}/belge/{kind}', [CheckoutController::class, 'orderDocument']);
+        $r->get('/siparis/{token}/iade/{id:int}/kanit/{n:int}', [CheckoutController::class, 'returnEvidence']);
         $r->get('/odeme/sozlesme/{kind}', [CheckoutController::class, 'cartDocument']);
         $r->post('/siparis/{token}/iade', [CheckoutController::class, 'requestReturn'])->middleware('throttle:10,600');
         $r->get('/siparis-takip', [CheckoutController::class, 'trackForm'])->name('track');

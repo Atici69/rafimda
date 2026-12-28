@@ -41,7 +41,7 @@ final class SellerQuestions
     public function forVendor(int $vendorId, string $filter = 'new'): array
     {
         $db = $this->app->db();
-        $where = $filter === 'answered' ? "q.status = 'answered'" : ($filter === 'all' ? "q.status <> 'hidden'" : "q.status = 'new'");
+        $where = $filter === 'answered' ? "q.status = 'answered'" : ($filter === 'all' ? "q.status NOT IN ('hidden', 'reported')" : "q.status = 'new'");
         $rows = $db->all("SELECT q.id, q.question, q.answer, q.status, q.created_at, q.answered_at, p.name AS product_name, p.slug
             FROM product_questions q JOIN products p ON p.id = q.product_id WHERE q.vendor_id = ? AND $where ORDER BY q.created_at DESC LIMIT 200", [$vendorId]);
         return ['rows' => $rows, 'waiting' => (int) $db->value("SELECT COUNT(*) FROM product_questions WHERE vendor_id = ? AND status = 'new'", [$vendorId])];

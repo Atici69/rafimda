@@ -47,6 +47,19 @@ final class ReturnsController extends PanelController
         $action = $r->str('action');
         $uid = (int) $this->auth()->user()['id'];
         $note = mb_substr(trim($r->str('note')), 0, 1000);
+        if ($action === 'reject' && in_array($rr['status'], ['requested', 'received'], true) && trim($r->str('reason')) !== '') {
+            // ret kanıtı: ulaşan ürünü reddederken fotoğraf zorunlu (kullanılmış, hasarlı, eksik parça), talep aşamasında isteğe bağlı
+            $ev = Returns::storePhotos($this->app, $r->files['evidence'] ?? []);
+            if (is_string($ev)) {
+                return $this->redirect('/satici-paneli/iadeler?durum=' . $rr['status'], $ev, 'error');
+            }
+            if ($rr['status'] === 'received' && !$ev) {
+                return $this->redirect('/satici-paneli/iadeler?durum=received', 'Ulaşan ürünü reddetmek için ürünün durumunu gösteren en az bir fotoğraf ekleyin.', 'error');
+            }
+            if ($ev) {
+                $this->app->db()->update('return_requests', ['seller_photos' => json_encode($ev)], ['id' => $rr['id']]);
+            }
+        }
         $err = match ($action) {
             'approve' => $rr['status'] === 'requested' ? Returns::setStatus($this->app, (int) $rr['id'], 'approved', $this->returnInfo() . ($note !== '' ? "\n" . $note : ''), true, 'seller', '', $uid) : 'Talep zaten yanıtlandı.',
             'reject' => trim($r->str('reason')) === '' ? 'Ret sebebini seçin.' : ($rr['status'] === 'requested' || $rr['status'] === 'received'
@@ -75,7 +88,7 @@ final class ReturnsController extends PanelController
     public function photo(Request $r): Response
     {
         $rr = $this->own((int) $r->param('id'));
-        $list = $rr ? (json_decode((string) $rr['photos'], true) ?: []) : [];
+        $list = $rr ? (json_decode((string) ($r->query['kanit'] ?? '') === '1' ? (string) ($rr['seller_photos'] ?? '') : (string) $rr['photos'], true) ?: []) : [];
         $path = Returns::photoPath($this->app, (string) ($list[(int) $r->param('n')] ?? ''));
         if (!$path) {
             throw new HttpException(404);

@@ -25,6 +25,7 @@ final class CommissionController extends AdminController
         return $this->page('vendor::admin/commission', 'Komisyon oranları', [
             'rows' => $rows, 'categories' => $labels, 'default' => Commission::defaultRate(), 'onShipping' => Commission::onShipping(),
             'overrides' => (int) $this->app->db()->value('SELECT COUNT(*) FROM products WHERE commission_rate >= 0'),
+            'banned' => array_map(fn($id) => ['id' => $id, 'path' => implode(' › ', array_column($catalog->categoryPath($id), 'name')) ?: '#' . $id], \Sp\Modules\Vendor\Compliance::bannedCategories()),
         ]);
     }
 
@@ -54,5 +55,29 @@ final class CommissionController extends AdminController
     {
         $this->app->container->get('vendor.commission')->setRule((int) $r->param('category'), null);
         return $this->redirect('/yonetim/komisyon', 'Kategori oranı kaldırıldı; varsayılan ya da üst kategorinin oranı geçerli.');
+    }
+
+    /** Kategoriyi satıcı satışına kapatır; alt kategorileri de kapanır, satıcı ürünleri vitrinden çekilir. */
+    public function banCategory(Request $r): Response
+    {
+        $cid = $r->int('category_id');
+        if ($cid <= 0 || !isset($this->app->container->get('catalog')->categories()[$cid])) {
+            return $this->redirect('/yonetim/komisyon', 'Kategori seçin.', 'error');
+        }
+        $list = \Sp\Modules\Vendor\Compliance::bannedCategories();
+        $list[] = $cid;
+        $this->app->settings()->set('vendor.banned_categories', json_encode(array_values(array_unique($list))));
+        $this->app->container->get('catalog')->flush();
+        \Sp\Core\Support\Activity::log('vendor.category_banned', 'category', $cid);
+        return $this->redirect('/yonetim/komisyon', 'Kategori satıcılara kapatıldı; satıcı ürünleri vitrinden çekildi.');
+    }
+
+    public function unbanCategory(Request $r): Response
+    {
+        $cid = (int) $r->param('category');
+        $this->app->settings()->set('vendor.banned_categories', json_encode(array_values(array_diff(\Sp\Modules\Vendor\Compliance::bannedCategories(), [$cid]))));
+        $this->app->container->get('catalog')->flush();
+        \Sp\Core\Support\Activity::log('vendor.category_unbanned', 'category', $cid);
+        return $this->redirect('/yonetim/komisyon', 'Kategori satıcılara yeniden açıldı.');
     }
 }

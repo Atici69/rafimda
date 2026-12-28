@@ -60,7 +60,7 @@ final class Scores
             $parts['cancel'] = ['value' => '%' . round(100 * $rate, 1), 'points' => max(0.0, 1 - $rate * 10)];
         }
         // soru başına 24 saat: en az bir gün önce sorulmuş sorular sayılır
-        $qs = !$db->tableExists('product_questions') ? [] : $db->all("SELECT created_at, answered_at FROM product_questions WHERE vendor_id = ? AND created_at >= ? AND created_at <= ? AND status <> 'hidden'",
+        $qs = !$db->tableExists('product_questions') ? [] : $db->all("SELECT created_at, answered_at FROM product_questions WHERE vendor_id = ? AND created_at >= ? AND created_at <= ? AND status NOT IN ('hidden', 'reported')",
             [$vendorId, $since, date('Y-m-d H:i:s', $now - 86400)]);
         if (count($qs) >= 3) {
             $fast = 0;

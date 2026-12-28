@@ -55,7 +55,7 @@ $reasons = ['Açıklamaya uymuyor', 'Yanlış ürün geldi', 'Hasarlı / kusurlu
 
     <?php if ($returns): ?>
         <section class="box"><h2>İade ve değişim talepleriniz</h2>
-            <ul><?php foreach ($returns as $rr): ?><li><?= $rr['type'] === 'exchange' ? 'Değişim' : 'İade' ?> · <?= e($rr['reason']) ?> · <strong><?= e(\Sp\Modules\Shop\Admin\ReturnsController::STATUSES[$rr['status']] ?? $rr['status']) ?></strong><?= ($rr['reject_reason'] ?? '') !== '' ? ' · ' . e($rr['reject_reason']) : '' ?><?= $rr['admin_note'] !== '' ? ' · ' . e($rr['admin_note']) : '' ?></li><?php endforeach; ?></ul>
+            <ul><?php foreach ($returns as $rr): ?><li><?= $rr['type'] === 'exchange' ? 'Değişim' : 'İade' ?> · <?= e($rr['reason']) ?> · <strong><?= e(\Sp\Modules\Shop\Admin\ReturnsController::STATUSES[$rr['status']] ?? $rr['status']) ?></strong><?= ($rr['reject_reason'] ?? '') !== '' ? ' · ' . e($rr['reject_reason']) : '' ?><?php foreach ((json_decode((string) ($rr['seller_photos'] ?? ''), true) ?: []) as $n => $_): ?> · <a href="<?= e(url('/siparis/' . ($o['track_token'] ?? '') . '/iade/' . $rr['id'] . '/kanit/' . $n)) ?>" target="_blank" rel="noopener">Satıcının fotoğrafı <?= $n + 1 ?></a><?php endforeach; ?><?= $rr['admin_note'] !== '' ? ' · ' . e($rr['admin_note']) : '' ?></li><?php endforeach; ?></ul>
         </section>
     <?php endif; ?>
     <?php if ($returnable): ?>

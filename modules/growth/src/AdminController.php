@@ -19,9 +19,21 @@ final class AdminController extends BaseAdmin
 
     public function questions(Request $r): Response
     {
-        $status = in_array($r->str('durum'), ['new', 'answered', 'hidden'], true) ? $r->str('durum') : 'new';
-        return $this->page('growth::admin/questions', 'Ürün soruları', ['status' => $status,
-            'rows' => $this->app->db()->all('SELECT q.*, p.name AS product_name, p.slug FROM product_questions q JOIN products p ON p.id = q.product_id WHERE q.status = ? ORDER BY q.id DESC LIMIT 200', [$status])]);
+        $status = in_array($r->str('durum'), ['new', 'answered', 'reported', 'hidden'], true) ? $r->str('durum') : 'new';
+        $rows = $this->app->db()->all('SELECT q.*, p.name AS product_name, p.slug FROM product_questions q JOIN products p ON p.id = q.product_id WHERE q.status = ? ORDER BY q.id DESC LIMIT 200', [$status]);
+        foreach ($rows as &$row) {
+            $row['report_reasons'] = $status === 'reported' ? array_column($this->app->db()->all('SELECT reason, reporter FROM question_reports WHERE question_id = ?', [$row['id']]), 'reason', 'reporter') : [];
+        }
+        unset($row);
+        return $this->page('growth::admin/questions', 'Ürün soruları', ['status' => $status, 'rows' => $rows,
+            'reportedCount' => (int) $this->app->db()->value("SELECT COUNT(*) FROM product_questions WHERE status = 'reported'")]);
+    }
+
+    public function restoreQuestion(Request $r): Response
+    {
+        $this->g()->restoreQuestion((int) $r->param('id'));
+        Activity::log('question.restored', 'product_questions', (int) $r->param('id'));
+        return $this->redirect('/yonetim/sorular?durum=reported', 'Soru yayına geri alındı.');
     }
 
     public function answer(Request $r): Response

@@ -33,8 +33,8 @@ final class ReturnsController extends AdminController
 
     public function photo(Request $r): Response
     {
-        $rr = $this->app->db()->first('SELECT photos FROM return_requests WHERE id = ?', [(int) $r->param('id')]);
-        $list = $rr ? (json_decode((string) $rr['photos'], true) ?: []) : [];
+        $rr = $this->app->db()->first('SELECT * FROM return_requests WHERE id = ?', [(int) $r->param('id')]);
+        $list = $rr ? (json_decode((string) (($r->query['kanit'] ?? '') === '1' ? ($rr['seller_photos'] ?? '') : $rr['photos']), true) ?: []) : [];
         $path = \Sp\Modules\Shop\Returns::photoPath($this->app, (string) ($list[(int) $r->param('n')] ?? ''));
         if (!$path) {
             throw new \Sp\Core\Http\HttpException(404);

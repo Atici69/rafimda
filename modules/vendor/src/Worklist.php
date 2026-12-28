@@ -30,7 +30,7 @@ final class Worklist
         }
         if ($db->tableExists('product_questions')) {
             foreach ($db->all("SELECT q.id, q.created_at, p.name FROM product_questions q LEFT JOIN products p ON p.id = q.product_id WHERE q.vendor_id = ? AND q.answered_at IS NULL
-                AND q.status <> 'hidden' ORDER BY q.id LIMIT 50", [$vendorId]) as $q) {
+                AND q.status NOT IN ('hidden', 'reported') ORDER BY q.id LIMIT 50", [$vendorId]) as $q) {
                 $add('question', 'Soruyu cevaplayın', (string) $q['name'], '/satici-paneli/sorular', date('Y-m-d H:i:s', strtotime((string) $q['created_at']) + 86400));
             }
         }

@@ -186,9 +186,50 @@ final class Compliance
             AND (expires_at IS NULL OR expires_at >= ?)", [$vendorId, $brandId, date('Y-m-d')]);
     }
 
-    /** Ürün kaydında denetim: korumalı markada yetki ve yasaklı kelime. Döndürür: hata ya da null. */
-    public function checkProduct(int $vendorId, string $name, string $description, int $brandId): ?string
+    /** @return list<int> satıcılara kapalı kategoriler (alt kategorileriyle birlikte geçerli) */
+    public static function bannedCategories(): array
     {
+        $list = json_decode(setting('vendor.banned_categories', '[]'), true);
+        return is_array($list) ? array_values(array_unique(array_filter(array_map('intval', $list)))) : [];
+    }
+
+    /** Kategori ya da üst kategorilerinden biri satıcılara kapalı mı? */
+    public function categoryBanned(int $categoryId): bool
+    {
+        $banned = self::bannedCategories();
+        if (!$banned || $categoryId <= 0) {
+            return false;
+        }
+        foreach ($this->app->container->get('catalog')->categoryPath($categoryId) as $c) {
+            if (in_array((int) $c['id'], $banned, true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return list<int> kapalı kategoriler ve bütün alt kategorileri */
+    public function bannedCategoryTree(): array
+    {
+        $banned = self::bannedCategories();
+        if (!$banned) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->app->container->get('catalog')->categories() as $id => $c) {
+            if ($this->categoryBanned((int) $id)) {
+                $out[] = (int) $id;
+            }
+        }
+        return $out;
+    }
+
+    /** Ürün kaydında denetim: kapalı kategori, korumalı markada yetki ve yasaklı kelime. Döndürür: hata ya da null. */
+    public function checkProduct(int $vendorId, string $name, string $description, int $brandId, int $categoryId = 0): ?string
+    {
+        if ($categoryId && $vendorId !== (int) $this->app->container->get('vendors')->platformId() && $this->categoryBanned($categoryId)) {
+            return 'Bu kategori Rafımda\'da satıcı satışına kapalı; ürünü bu kategoride listeleyemezsiniz.';
+        }
         if ($hit = self::bannedHit($name . ' ' . $description)) {
             return '"' . $hit . '" ifadesi Rafımda\'da satışa uygun değil; ürün adından ve açıklamasından çıkarın.';
         }

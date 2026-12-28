@@ -10,6 +10,18 @@ use Sp\Modules\Storefront\StoreController as BaseStore;
 
 final class StoreController extends BaseStore
 {
+    public function reportQuestion(Request $r): Response
+    {
+        $q = $this->app->db()->first('SELECT q.id, p.id AS pid, p.slug FROM product_questions q JOIN products p ON p.id = q.product_id WHERE q.id = ?', [(int) $r->param('id')]);
+        if (!$q) {
+            return $this->redirect('/', 'Soru bulunamadı.', 'error');
+        }
+        $c = $this->app->container->get('customers')->current();
+        $reporter = $c ? 'c' . $c['id'] : 'ip' . substr(hash('sha256', (string) ($r->server['REMOTE_ADDR'] ?? '') . '|' . (string) $this->app->config->get('app.key', '')), 0, 40);
+        $err = $this->app->container->get('growth')->reportQuestion((int) $q['id'], $reporter, $r->str('reason'));
+        return $this->toProduct(['id' => $q['pid'], 'slug' => $q['slug']], $err ?? 'Teşekkürler, bildiriminizi inceleyeceğiz.', $err ? 'error' : 'success');
+    }
+
     public function ask(Request $r): Response
     {
         $id = (int) $r->param('id');

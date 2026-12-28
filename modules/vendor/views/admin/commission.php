@@ -28,3 +28,15 @@ $fmt = fn(float $r) => rtrim(rtrim(number_format($r, 2, ',', ''), '0'), ',');
         </tbody>
     </table></div>
 </section>
+<section class="card">
+    <h2>Satıcılara kapalı kategoriler</h2>
+    <p class="help">Kapalı kategoride (alt kategorileri dahil) satıcılar ürün ekleyemez; var olan satıcı ürünleri vitrinden çekilir. Rafımda'nın kendi mağazası etkilenmez. Örnek: ilaç, silah, canlı hayvan.</p>
+    <form class="inline-form" method="post" action="<?= e(url('/yonetim/komisyon/kapali')) ?>"><?= csrf_field() ?>
+        <select name="category_id" required><option value="">Kategori seçin</option><?php foreach ($categories as $id => $l): ?><option value="<?= (int) $id ?>"><?= e($l) ?></option><?php endforeach; ?></select>
+        <button class="btn btn-danger">Satıcılara kapat</button>
+    </form>
+    <div class="table-wrap"><table class="table"><tbody>
+        <?php foreach ($banned ?? [] as $b): ?><tr><td><?= e($b['path']) ?></td><td class="right"><form method="post" action="<?= e(url('/yonetim/komisyon/kapali/sil/' . $b['id'])) ?>"><?= csrf_field() ?><button class="btn btn-sm btn-ghost">Yeniden aç</button></form></td></tr><?php endforeach; ?>
+        <?php if (empty($banned)): ?><tr><td class="muted">Kapalı kategori yok.</td></tr><?php endif; ?>
+    </tbody></table></div>
+</section>
