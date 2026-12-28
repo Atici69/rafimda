@@ -106,7 +106,7 @@ final class StorefrontTest extends TestCase
         $this->assertContains('/urun/rafimda-test-robot-s1', $sm->body);
         $this->assertContains('/kategori/robot-supurge', $sm->body);
         $this->assertContains('Disallow: /yonetim', $this->request('GET', '/robots.txt')->body);
-        $this->assertContains('içeriği hazırlanıyor', $this->request('GET', '/sayfa/hakkimizda')->body);
+        $this->assertContains('TASLAK', $this->request('GET', '/sayfa/hakkimizda')->body);   // kurulumda taslak metinle gelir
         $this->assertContains('aldığım ürünü kim gönderir', $this->request('GET', '/yardim')->body);
         foreach (['/urunler', '/kampanyalar', '/ikinci-el', '/markalar'] as $p) {
             $this->assertSame(200, $this->request('GET', $p)->status, $p);

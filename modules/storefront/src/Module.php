@@ -100,6 +100,35 @@ final class Module extends BaseModule
         $view->share('store', $app->container->get('storefront'));
     }
 
+    public function install(App $app): void
+    {
+        self::fillPages($app);
+    }
+
+    public function upgrade(App $app, string $fromVersion): void
+    {
+        self::fillPages($app);
+    }
+
+    /**
+     * Boş kalmış kurumsal ve yasal sayfalara taslak metin yazar (data/pages/<slug>.html).
+     * Yöneticinin yazdığı metne dokunulmaz: yalnızca gövdesi boş olan sayfa doldurulur.
+     */
+    public static function fillPages(App $app): void
+    {
+        $db = $app->db();
+        if (!$db->tableExists('pages')) {
+            return;
+        }
+        foreach (glob(dirname(__DIR__) . '/data/pages/*.html') ?: [] as $file) {
+            $slug = basename($file, '.html');
+            $page = $db->first('SELECT id, body FROM pages WHERE slug = ?', [$slug]);
+            if ($page && trim(strip_tags((string) $page['body'])) === '') {
+                $db->update('pages', ['body' => (string) file_get_contents($file), 'updated_at' => $db->now()], ['id' => $page['id']]);
+            }
+        }
+    }
+
     public function adminMenu(): array
     {
         return [
