@@ -29,10 +29,9 @@ final class StoreQuery
     }
 
     /** Satıcının ürün yorumlarından ortalama puan. @return array{avg: float, count: int} */
+    /** Mağaza puanı: müşterilerin satıcı değerlendirmeleri (yayındakiler). */
     public function rating(int $vendorId): array
     {
-        $r = $this->app->db()->first('SELECT COALESCE(SUM(rating * review_count), 0) AS s, COALESCE(SUM(review_count), 0) AS n FROM products WHERE vendor_id = ? AND review_count > 0', [$vendorId]);
-        $n = (int) $r['n'];
-        return ['avg' => $n ? round((float) $r['s'] / $n, 1) : 0.0, 'count' => $n];
+        return $this->app->container->get('vendor.reviews')->summary($vendorId);
     }
 }

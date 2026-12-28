@@ -1,7 +1,7 @@
 {
     "slug": "vendor",
     "name": "Satıcılar (pazaryeri)",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Çok satıcılı pazaryeri: satıcı başvurusu ve yönetici onayı, ayrı girişli satıcı paneli ve personel rolleri, her ürünün bir satıcıya ait olması, mağaza sayfası, 'bu ürün diğer satıcılarda' kutusu, sepeti satıcılara bölme (satıcı başına ayrı alt sipariş ve kargo), kategori bazlı komisyon, eklenen kayıtlarla tutulan satıcı cüzdanı, teslimden sonra bekleme süresi, Rafımda kargo kodu ve ödeme listesi.",
     "requires": { "core": ">=0.1.0", "modules": { "shop": ">=1.0.0", "catalog": ">=1.0.0", "media": ">=1.0.0" } },
     "permissions": {
