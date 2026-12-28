@@ -32,13 +32,13 @@ final class Scores
         $now ??= time();
         $since = date('Y-m-d H:i:s', $now - self::DAYS * 86400);
         $nowS = date('Y-m-d H:i:s', $now);
-        $rows = $db->all("SELECT id, status, ship_by, shipped_at, cancelled_by FROM vendor_orders WHERE vendor_id = ? AND created_at >= ? AND status <> 'pending'", [$vendorId, $since]);
+        $rows = $db->all("SELECT id, status, ship_by, shipped_at, cancelled_by, late_excused FROM vendor_orders WHERE vendor_id = ? AND created_at >= ? AND status <> 'pending'", [$vendorId, $since]);
         $packages = count($rows);
         $parts = [];
         if ($packages >= self::MIN_PACKAGES) {
             $ok = $due = 0;
             foreach ($rows as $r) {
-                if (!$r['ship_by'] || (in_array($r['status'], ['cancelled', 'refunded'], true) && $r['cancelled_by'] !== 'seller' && !$r['shipped_at'])) {
+                if (!$r['ship_by'] || !empty($r['late_excused']) || (in_array($r['status'], ['cancelled', 'refunded'], true) && $r['cancelled_by'] !== 'seller' && !$r['shipped_at'])) {
                     continue;   // müşterinin ya da Rafımda'nın iptal ettiği paket satıcıya yazılmaz
                 }
                 if ($r['shipped_at']) {

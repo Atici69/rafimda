@@ -23,6 +23,7 @@ final class DashboardController extends PanelController
                 'rejected' => (int) $db->value("SELECT COUNT(*) FROM products WHERE vendor_id = ? AND approval_status = 'rejected'", [$vid]),
                 'out' => (int) $db->value('SELECT COUNT(*) FROM products WHERE vendor_id = ? AND active = 1 AND track_stock = 1 AND stock <= 0', [$vid])],
             'balance' => $this->auth()->can('finance') ? $this->app->container->get('vendor.ledger')->balance($vid) : null,
+            'work' => $this->app->container->get('vendor.worklist')->items($vid),
             'late' => (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'processing' AND ship_by IS NOT NULL AND ship_by < ?", [$vid, $db->now()]),
         ]);
     }

@@ -60,6 +60,7 @@ final class Module extends BaseModule
         $c->set('vendor.finance', fn() => new Finance($app));
         $c->set('vendor.compliance', fn() => new Compliance($app));
         $c->set('vendor.reports', fn() => new Reports($app));
+        $c->set('vendor.worklist', fn() => new Worklist($app));
         $c->set('vendor.commission_invoices', fn() => new CommissionInvoices($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
@@ -288,6 +289,8 @@ final class Module extends BaseModule
             }
             return $badges;
         });
+        // cezadan önce uyarı: kargo süresi yaklaşan ve geçen paketler
+        $app->scheduler()->every('vendor.ship_reminders', 60, fn() => $app->container->get('vendor.worklist')->remind());
         // belge geçerlilik süreleri: hatırlatma ve kısıt
         $app->scheduler()->every('vendor.documents', 1440, fn() => $app->container->get('vendor.compliance')->scanDocuments());
         $ev->on('vendor.panel.dashboard_alerts', function (array $alerts, array $ctx) {
@@ -359,6 +362,9 @@ final class Module extends BaseModule
                 ['key' => 'vendor.return_auto_hours', 'label' => 'Satıcının iade talebine yanıt süresi (saat)', 'type' => 'number', 'help' => 'Süre dolunca talep kendiliğinden onaylanır. Varsayılan: 48'],
                 ['key' => 'vendor.payout_weekdays', 'label' => 'Satıcı ödeme günleri', 'type' => 'text', 'help' => 'Haftanın günleri, virgülle (1 Pazartesi … 7 Pazar). Satıcı panelindeki ödeme takvimi buna göre hesaplanır. Varsayılan: 1,4 (Pazartesi ve Perşembe)'],
                 ['key' => 'vendor.commission_invoice_auto', 'label' => 'Komisyon faturalarını e-fatura entegratöründen kendiliğinden kes', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) ve e-fatura entegratörü bağlıyken ayın ilk günü faturalar kesilip satıcıya gönderilir. Kapalıyken Pazaryeri › Komisyon faturaları ekranında bekler.'],
+                ['key' => 'vendor.ship_reminder_hours', 'label' => 'Kargo hatırlatması (son kargolama saatinden kaç saat önce)', 'type' => 'number', 'help' => 'Varsayılan: 6'],
+                ['key' => 'vendor.ship_reminder_sms', 'label' => 'Kargo hatırlatmasını SMS ile de gönder', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
+                ['key' => 'vendor.first_late_grace', 'label' => 'Satıcının ilk gecikmesi puana yazılmasın, yalnızca uyarı gitsin', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
                 ['key' => 'vendor.banned_words', 'label' => 'Yasaklı kelimeler (her satıra bir tane)', 'type' => 'textarea', 'help' => 'Satıcı ürün adında ya da açıklamasında geçerse ürün kaydedilmez (ör. replika, muadil, sahte). Onay listesinde de uyarı çıkar.'],
                 ['key' => 'vendor.review_moderation', 'label' => 'Yorumlu satıcı değerlendirmeleri yönetim onayından sonra yayınlansın', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) yorum Pazaryeri › Satıcı değerlendirmeleri ekranında bekler. Yorumsuz puan hemen sayılır.'],
                 ['key' => 'vendor.complaint_days', 'label' => 'Satıcının şikâyete yanıt süresi (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
@@ -545,11 +551,24 @@ final class Module extends BaseModule
                 $s->set($k, $v);
             }
         }
+        $this->defaults($app);
     }
 
     public function upgrade(App $app, string $fromVersion): void
     {
         $this->pages($app);
+        $this->defaults($app);
+    }
+
+    /** Sonradan eklenen ayarların varsayılanları (boşsa yazılır; yöneticinin değerine dokunulmaz). */
+    private function defaults(App $app): void
+    {
+        $s = $app->settings();
+        foreach (['vendor.ship_reminder_hours' => '6', 'vendor.ship_reminder_sms' => '1', 'vendor.first_late_grace' => '1'] as $k => $v) {
+            if ($s->get($k) === '') {
+                $s->set($k, $v);
+            }
+        }
     }
 
     /** Pazaryeri yükümlülüğü: sıralama ve öne çıkarma kuralları sayfası (yoksa oluşturulur, yönetimden düzenlenir). */

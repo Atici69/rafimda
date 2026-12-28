@@ -13,7 +13,7 @@ use Sp\Core\Support\Activity;
 final class Compliance
 {
     public const DECISION_LABELS = [
-        'vendor:approved' => 'Mağaza onaylandı', 'vendor:rejected' => 'Başvuru reddedildi', 'vendor:suspended' => 'Mağaza askıya alındı', 'vendor:banned' => 'Mağaza kalıcı kapatıldı',
+        'vendor:approved' => 'Mağaza onaylandı', 'vendor:rejected' => 'Başvuru reddedildi', 'vendor:suspended' => 'Mağaza askıya alındı', 'vendor:banned' => 'Mağaza kalıcı kapatıldı', 'vendor:warning' => 'Uyarı verildi',
         'product:approved' => 'Ürün onaylandı', 'product:rejected' => 'Ürün reddedildi', 'complaint:decided' => 'Şikâyet sonuçlandı',
         'payout:hold' => 'Ödemeler bekletildi', 'payout:release' => 'Ödeme bekletmesi kaldırıldı', 'document:restricted' => 'Belge süresi doldu, kısıt',
         'document:cleared' => 'Belge kısıtı kalktı', 'brand:approved' => 'Marka yetkisi onaylandı', 'brand:rejected' => 'Marka yetkisi reddedildi', 'iban:approved' => 'IBAN değişikliği onaylandı',

@@ -171,6 +171,12 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Satıcının satış raporu** (satıcı paneli › Satış raporu, Muhasebe yetkisi): günlük satış, en çok satan ürünler ve güncel stokları, kategori ve marka kırılımı, kendi performansı. Satıcı yalnızca kendi satışlarını görür.
 - Bütün raporlar Excel olarak indirilir; aralık en çok bir yıldır.
 
+## Satıcının günlük iş listesi ve cezadan önce uyarı (28 Aralık 2026)
+
+- Satıcı panelinin Özet sayfasında **Yapılacaklar** listesi: kargolanacak paketler, cevaplanacak sorular (24 saat), iade ve değişim kararları (süre dolunca otomatik onay), şikâyet yanıtları, süresi dolan belgeler, eksik faturalar ve stoğu biten ürünler; son tarihi en yakın olan en üstte, kalan süreyle.
+- **Kargo hatırlatması**: son kargolama saatine 6 saat kala (Ayarlar › Pazaryeri'den değişir) satıcıya bir kez e-posta ve SMS gider.
+- **Gecikme uyarısı**: süre geçince bir kez e-posta ve SMS gider. Satıcının ilk gecikmesi puanına ve performans raporuna yazılmaz, karar kayıtlarına "Uyarı verildi" olarak geçer (ayardan kapatılabilir).
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.
