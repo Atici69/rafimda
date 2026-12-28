@@ -1,0 +1,268 @@
+<?php
+declare(strict_types=1);
+
+namespace Sp\Modules\Vendor;
+
+use Sp\Core\App;
+use Sp\Core\Http\HttpException;
+use Sp\Core\Http\Request;
+use Sp\Core\Http\Response;
+use Sp\Core\Http\Router;
+use Sp\Core\Module\Module as BaseModule;
+use Sp\Modules\Vendor\Admin\CommissionController;
+use Sp\Modules\Vendor\Admin\PayoutsController;
+use Sp\Modules\Vendor\Admin\ProductsController as AdminProductsController;
+use Sp\Modules\Vendor\Admin\SubOrdersController;
+use Sp\Modules\Vendor\Admin\VendorsController;
+use Sp\Modules\Vendor\Panel\AuthController;
+use Sp\Modules\Vendor\Panel\DashboardController;
+use Sp\Modules\Vendor\Panel\FinanceController;
+use Sp\Modules\Vendor\Panel\OrdersController;
+use Sp\Modules\Vendor\Panel\ProductsController;
+use Sp\Modules\Vendor\Panel\StaffController;
+use Sp\Modules\Vendor\Panel\StoreSettingsController;
+
+final class Module extends BaseModule
+{
+    public function register(App $app): void
+    {
+        $c = $app->container;
+        $c->set('vendors', fn() => new Vendors($app));
+        $c->set('vendor.auth', fn() => new VendorAuth($app));
+        $c->set('vendor.commission', fn() => new Commission($app));
+        $c->set('vendor.split', fn() => new Split($app));
+        $c->set('vendor.ledger', fn() => new Ledger($app));
+        $c->set('vendor.mail', fn() => new VendorMail($app));
+        $c->set('vendor.invites', fn() => new Invites($app));
+
+        // Satıcı paneli ara katmanları: giriş ve rol izni
+        $app->middleware('vendor', function (Request $r, callable $next) use ($app) {
+            if (!$app->container->get('vendor.auth')->user()) {
+                if ($r->wantsJson()) {
+                    throw new HttpException(401);
+                }
+                return Response::redirect(url('/satici-paneli/giris?donus=' . rawurlencode($r->path)));
+            }
+            return $next($r);
+        });
+        $app->middleware('vendorperm', function (Request $r, callable $next, string $perm) use ($app) {
+            $auth = $app->container->get('vendor.auth');
+            if (!$auth->can($perm)) {
+                throw new HttpException(403, 'Bu bölüm için yetkiniz yok. Mağaza sahibinden yetki isteyin.');
+            }
+            if (($auth->user()['vendor']['status'] ?? '') !== 'approved' && in_array($perm, ['products', 'staff'], true)) {
+                throw new HttpException(403, 'Mağazanız onaylanınca bu bölüm açılır.');
+            }
+            return $next($r);
+        });
+
+        $ev = $app->events();
+
+        // Satıcısı belirtilmeden eklenen ürünler (yönetim paneli, XML/Excel aktarımı) Rafımda'nın kendi mağazasına aittir
+        $ev->on('product.created', function (array $p) use ($app) {
+            $db = $app->db();
+            if (!(int) $db->value('SELECT vendor_id FROM products WHERE id = ?', [$p['id']])) {
+                $db->update('products', ['vendor_id' => $app->container->get('vendors')->platformId()], ['id' => $p['id']]);
+            }
+        }, 1);
+
+        // Kargo: satıcı başına ayrı paket ve ayrı ücret (ücretsiz kargo sınırı paket başına). Kupon kuralı (öncelik 20) bundan sonra çalışır.
+        $ev->on('shop.cart.shipping', function (float $fee, array $ctx) use ($app) {
+            if (!$ctx['items']) {
+                return 0.0;
+            }
+            return round(array_sum(array_column($app->container->get('vendor.split')->groupCart($ctx['items']), 'shipping')), 2);
+        }, 15);
+
+        // Sipariş bölme ve durum eşitleme
+        $ev->on('order.created', fn(array $p) => $app->container->get('vendor.split')->split((int) $p['id']), 5);
+        $ev->on('order.paid', fn(array $p) => $app->container->get('vendor.split')->onPaid((int) $p['id']), 5);
+        $ev->on('order.status_changed', fn(array $p) => $app->container->get('vendor.split')->cascade($p));
+        $ev->on('shop.restock_item', fn(bool $ok, array $ctx) => $ok && (int) ($ctx['item']['vendor_restocked'] ?? 0) !== 1);
+        $ev->on('return.updated', function (array $p) use ($app) {
+            if (($p['to'] ?? '') === 'refunded' && ($p['from'] ?? '') !== 'refunded' && $p['request']['type'] !== 'exchange') {
+                $app->container->get('vendor.ledger')->refundItem((int) $p['id'], (int) $p['request']['order_item_id'], (int) $p['request']['qty'], $app->auth()->id());
+            }
+        });
+
+        // Vitrin: ürün sayfasında satıcı kutusu ve aynı ürünü satan diğer satıcılar
+        $ev->on('storefront.product_after_buy', function (array $blocks, array $ctx) use ($app) {
+            $p = $ctx['product'];
+            $v = $app->container->get('vendors')->find((int) ($p['vendor_id'] ?? 0));
+            $blocks[] = $app->view()->render('vendor::store/product-seller', [
+                'v' => $v, 'others' => (new StoreQuery($app))->otherSellers($p), 'rating' => $v ? (new StoreQuery($app))->rating((int) $v['id']) : null,
+            ]);
+            return $blocks;
+        });
+        // Sepet: birden çok satıcı varsa paket paket kargo
+        $ev->on('storefront.cart_summary', function (array $blocks) use ($app) {
+            $items = array_values(array_filter($app->container->get('cart')->items(), fn($i) => $i['problem'] === ''));
+            $groups = $items ? $app->container->get('vendor.split')->groupCart($items) : [];
+            if (count($groups) > 1) {
+                $blocks[] = $app->view()->render('vendor::store/cart-packages', ['groups' => $groups]);
+            }
+            return $blocks;
+        });
+        $ev->on('storefront.sitemap_urls', function (array $urls) use ($app) {
+            foreach ($app->db()->all("SELECT slug, updated_at FROM vendors WHERE status = 'approved'") as $v) {
+                $urls[] = [url('/magaza/' . $v['slug']), (string) $v['updated_at'], '0.6'];
+            }
+            return $urls;
+        });
+
+        // Yönetim: sipariş ekranında paketler, ürün formunda satıcı ve ürün komisyonu
+        $ev->on('shop.admin.order_panels', function (array $panels, array $ctx) use ($app) {
+            $subs = $app->container->get('vendor.split')->forOrder((int) $ctx['order']['id']);
+            if ($subs) {
+                $panels[] = $app->view()->render('vendor::admin/order-panel', ['subs' => $subs, 'carriers' => (array) $app->events()->filter('shop.carriers', [])]);
+            }
+            return $panels;
+        });
+        $ev->on('catalog.product_form.panels', function (array $panels, array $ctx) use ($app) {
+            $p = $ctx['product'];
+            if ($p && $app->auth()->can('vendor.products')) {
+                $panels[] = $app->view()->render('vendor::admin/product-panel', [
+                    'p' => $p, 'v' => $app->container->get('vendors')->find((int) ($p['vendor_id'] ?? 0)),
+                    'categoryRate' => $app->container->get('vendor.commission')->rateForCategory((int) $p['category_id']),
+                ]);
+            }
+            return $panels;
+        });
+        $ev->on('catalog.product_form.saved', function (array $p) use ($app) {
+            $r = $p['request'];
+            if (!$app->auth()->can('vendor.products') || !array_key_exists('vendor_commission_rate', $r->post)) {
+                return;
+            }
+            $raw = trim((string) $r->post['vendor_commission_rate']);
+            $rate = $raw === '' ? -1.0 : (parse_number($raw) ?? -1.0);
+            $app->db()->update('products', ['commission_rate' => $rate < 0 ? -1 : min(100.0, $rate)], ['id' => $p['id']]);
+        });
+        $ev->on('admin.dashboard.cards', function (array $cards) use ($app) {
+            $db = $app->db();
+            $apps = (int) $db->value("SELECT COUNT(*) FROM vendors WHERE status = 'pending'");
+            $prods = (int) $db->value("SELECT COUNT(*) FROM products WHERE approval_status = 'pending'");
+            $cards[] = ['label' => 'Satıcı başvurusu', 'value' => (string) $apps, 'url' => '/yonetim/saticilar?durum=pending', 'tone' => $apps ? 'warn' : 'ok', 'hint' => $apps ? 'İnceleyin' : 'Bekleyen yok', 'order' => 5];
+            $cards[] = ['label' => 'Onay bekleyen ürün', 'value' => (string) $prods, 'url' => '/yonetim/satici-urunleri?durum=pending', 'tone' => $prods ? 'warn' : 'ok', 'order' => 6];
+            return $cards;
+        });
+        $ev->on('admin.settings.sections', function (array $sections) use ($app) {
+            $sections[] = ['title' => 'Pazaryeri', 'fields' => [
+                ['key' => 'vendor.commission_default', 'label' => 'Varsayılan komisyon oranı (%)', 'type' => 'number', 'help' => 'Kategori ya da ürün için ayrı oran yoksa kullanılır. Varsayılan: 10. Kategori oranları: Pazaryeri › Komisyon oranları'],
+                ['key' => 'vendor.commission_on_shipping', 'label' => 'Kargo ücretine de komisyon uygula', 'type' => 'bool', 'help' => 'Kapalıyken (varsayılan) müşterinin ödediği kargo ücretinden komisyon alınmaz.'],
+                ['key' => 'vendor.payout_hold_days', 'label' => 'Teslimden sonra hakediş bekleme süresi (gün)', 'type' => 'number', 'help' => 'Satıcının parası teslimden bu kadar gün sonra ödenebilir olur. Varsayılan: 15'],
+                ['key' => 'vendor.product_approval', 'label' => 'Satıcı ürünleri yayına girmeden önce onaylansın', 'type' => 'bool', 'help' => 'Açıkken yeni satıcı ürünleri Pazaryeri › Ürün onayı ekranında bekler.'],
+                ['key' => 'vendor.cargo_carrier', 'label' => 'Rafımda anlaşmalı kargo firması (kod)', 'type' => 'text', 'help' => 'Satıcılar gönderiyi bu firmayla verir. Kodlar Kargo bölümündeki listede (ör. aras, yurtici, mng).'],
+                ['key' => 'vendor.cargo_code', 'label' => 'Rafımda kargo anlaşma kodu', 'type' => 'text', 'help' => 'Satıcı paneline ve yeni sipariş e-postasına yazılır. Firmaya özel kod için ayara vendor.cargo_code.{firma} eklenebilir.'],
+                ['key' => 'vendor.cargo_cost', 'label' => 'Paket başına kargo bedeli (TL, satıcı bakiyesinden düşülür)', 'type' => 'number', 'help' => 'Kargo faturası gelince paket bazında yönetimden düzeltilebilir. Boş: 0'],
+                ['key' => 'vendor.invite_discount', 'label' => 'Davetle gelen satıcıya komisyon indirimi (puan)', 'type' => 'number', 'help' => 'Komisyon oranından düşülür (ör. 2: %10 → %8). Varsayılan: 2. 0: indirim yok.'],
+                ['key' => 'vendor.invite_discount_days', 'label' => 'Komisyon indirimi süresi (gün)', 'type' => 'number', 'help' => 'Davet edilen mağazanın onayından sonra. Varsayılan: 365 (ilk 12 ay).'],
+                ['key' => 'vendor.invite_share', 'label' => 'Davet edene satış payı (%)', 'type' => 'number', 'help' => 'Davet eden satıcı, davet ettiği satıcının her teslim edilen satışından bu oranda pay alır; Rafımda\'nın komisyonundan ödenir. Varsayılan: 2. 0: pay yok.'],
+                ['key' => 'vendor.invite_share_days', 'label' => 'Davet payı süresi (gün)', 'type' => 'number', 'help' => 'Davet edilen mağazanın onayından sonra. Varsayılan: 365 (ilk bir sene).'],
+                ['key' => 'vendor.contract_version', 'label' => 'Satıcı sözleşmesi sürümü', 'type' => 'text', 'help' => 'Başvuruda onaylanan sözleşme sürümü olarak kaydedilir. Sözleşme metni: Sayfalar › satici-sozlesmesi'],
+            ]];
+            return $sections;
+        });
+    }
+
+    public function routes(Router $r, App $app): void
+    {
+        // Satıcı başvurusu ve mağaza sayfası (vitrin)
+        $r->get('/satici-ol', [ApplyController::class, 'form'])->name('vendor.apply');
+        $r->post('/satici-ol', [ApplyController::class, 'submit'])->middleware('throttle:5,600');
+        $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
+
+        // Satıcı paneli
+        $r->get('/satici-paneli/giris', [AuthController::class, 'loginForm']);
+        $r->post('/satici-paneli/giris', [AuthController::class, 'login'])->middleware('throttle:10,300');
+        $r->post('/satici-paneli/cikis', [AuthController::class, 'logout']);
+        $r->get('/satici-paneli/sifremi-unuttum', [AuthController::class, 'forgotForm']);
+        $r->post('/satici-paneli/sifremi-unuttum', [AuthController::class, 'forgot'])->middleware('throttle:5,600');
+        $r->get('/satici-paneli/sifre-yenile/{token}', [AuthController::class, 'resetForm']);
+        $r->post('/satici-paneli/sifre-yenile/{token}', [AuthController::class, 'reset'])->middleware('throttle:10,600');
+        $r->group('/satici-paneli', ['vendor'], function (Router $r) {
+            $r->get('', [DashboardController::class, 'index'])->name('vendor.panel');
+        });
+        $r->group('/satici-paneli/urunler', ['vendor', 'vendorperm:products'], function (Router $r) {
+            $r->get('', [ProductsController::class, 'index']);
+            $r->get('/yeni', [ProductsController::class, 'form']);
+            $r->post('/yeni', [ProductsController::class, 'save']);
+            $r->get('/{id:int}', [ProductsController::class, 'form']);
+            $r->post('/{id:int}', [ProductsController::class, 'save']);
+            $r->post('/{id:int}/gorsel-sil/{image:int}', [ProductsController::class, 'deleteImage']);
+            $r->post('/{id:int}/stok-fiyat', [ProductsController::class, 'quick']);
+        });
+        $r->group('/satici-paneli/siparisler', ['vendor', 'vendorperm:orders'], function (Router $r) {
+            $r->get('', [OrdersController::class, 'index']);
+            $r->get('/{id:int}', [OrdersController::class, 'show']);
+            $r->post('/{id:int}', [OrdersController::class, 'update']);
+        });
+        $r->group('/satici-paneli/finans', ['vendor', 'vendorperm:finance'], function (Router $r) {
+            $r->get('', [FinanceController::class, 'index']);
+        });
+        $r->group('/satici-paneli/magaza', ['vendor', 'vendorperm:store'], function (Router $r) {
+            $r->get('', [StoreSettingsController::class, 'form']);
+            $r->post('', [StoreSettingsController::class, 'save']);
+        });
+        $r->get('/satici-paneli/davet', [DashboardController::class, 'invite'])->middleware('vendor');
+        $r->group('/satici-paneli/personel', ['vendor', 'vendorperm:staff'], function (Router $r) {
+            $r->get('', [StaffController::class, 'index']);
+            $r->post('', [StaffController::class, 'add']);
+            $r->post('/{id:int}', [StaffController::class, 'update']);
+        });
+
+        // Yönetim paneli
+        $r->group('/yonetim/saticilar', ['auth', 'perm:vendor.manage'], function (Router $r) {
+            $r->get('', [VendorsController::class, 'index'])->name('admin.vendors');
+            $r->get('/{id:int}', [VendorsController::class, 'show']);
+            $r->post('/{id:int}/onayla', [VendorsController::class, 'approve']);
+            $r->post('/{id:int}/reddet', [VendorsController::class, 'reject']);
+            $r->post('/{id:int}/askiya-al', [VendorsController::class, 'suspend']);
+            $r->post('/{id:int}/bilgiler', [VendorsController::class, 'update']);
+            $r->get('/{id:int}/belge/{doc:int}', [VendorsController::class, 'document']);
+        });
+        $r->get('/yonetim/satici-davetleri', [VendorsController::class, 'invites'])->middleware('auth', 'perm:vendor.manage')->name('admin.vendor_invites');
+        $r->group('/yonetim/satici-urunleri', ['auth', 'perm:vendor.products'], function (Router $r) {
+            $r->get('', [AdminProductsController::class, 'index'])->name('admin.vendor_products');
+            $r->post('/{id:int}/onayla', [AdminProductsController::class, 'approve']);
+            $r->post('/{id:int}/reddet', [AdminProductsController::class, 'reject']);
+        });
+        $r->group('/yonetim/komisyon', ['auth', 'perm:vendor.commission'], function (Router $r) {
+            $r->get('', [CommissionController::class, 'index'])->name('admin.commission');
+            $r->post('', [CommissionController::class, 'save']);
+            $r->post('/sil/{category:int}', [CommissionController::class, 'delete']);
+        });
+        $r->group('/yonetim/hakedisler', ['auth', 'perm:vendor.payouts'], function (Router $r) {
+            $r->get('', [PayoutsController::class, 'index'])->name('admin.payouts');
+            $r->get('/disa-aktar', [PayoutsController::class, 'export']);
+            $r->get('/satici/{id:int}', [PayoutsController::class, 'vendor']);
+            $r->post('/satici/{id:int}/ode', [PayoutsController::class, 'pay']);
+            $r->post('/satici/{id:int}/duzeltme', [PayoutsController::class, 'adjust']);
+        });
+        $r->post('/yonetim/paketler/{id:int}', [SubOrdersController::class, 'update'])->middleware('auth', 'perm:shop.orders');
+    }
+
+    public function install(App $app): void
+    {
+        // Rafımda'nın kendi mağazası; daha önce eklenmiş ürünler ona bağlanır
+        $id = $app->container->get('vendors')->platformId();
+        $app->db()->query('UPDATE products SET vendor_id = ? WHERE vendor_id = 0', [$id]);
+        $s = $app->settings();
+        foreach (['vendor.commission_default' => '10', 'vendor.payout_hold_days' => '15', 'vendor.product_approval' => '1', 'vendor.contract_version' => '1',
+            'vendor.invite_share' => '2', 'vendor.invite_share_days' => '365', 'vendor.invite_discount' => '2', 'vendor.invite_discount_days' => '365'] as $k => $v) {
+            if ($s->get($k) === '') {
+                $s->set($k, $v);
+            }
+        }
+    }
+
+    public function adminMenu(): array
+    {
+        return [
+            ['label' => 'Satıcılar', 'url' => '/yonetim/saticilar', 'icon' => 'store', 'permission' => 'vendor.manage', 'order' => 20, 'group' => 'Pazaryeri'],
+            ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
+            ['label' => 'Ürün onayı', 'url' => '/yonetim/satici-urunleri', 'icon' => 'box', 'permission' => 'vendor.products', 'order' => 21, 'group' => 'Pazaryeri'],
+            ['label' => 'Komisyon oranları', 'url' => '/yonetim/komisyon', 'icon' => 'percent', 'permission' => 'vendor.commission', 'order' => 22, 'group' => 'Pazaryeri'],
+            ['label' => 'Hakediş ve ödemeler', 'url' => '/yonetim/hakedisler', 'icon' => 'card', 'permission' => 'vendor.payouts', 'order' => 23, 'group' => 'Pazaryeri'],
+        ];
+    }
+}

@@ -48,7 +48,7 @@ $icon = fn(string $n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="
         <?php else: ?><span class="adm-logo">S</span><span><?= e(setting('site.name', 'Rafımda')) ?><small>Yönetim</small></span><?php endif; ?>
     </a>
     <nav class="adm-nav">
-        <?php $groupIcons = ['Satış' => 'cart', 'Katalog' => 'box', 'Kampanyalar' => 'percent', 'Müşteri iletişimi' => 'chat', 'Büyüme' => 'chart', 'Entegrasyonlar' => 'plug', 'Vitrin' => 'layout', 'Sistem' => 'settings'];
+        <?php $groupIcons = ['Satış' => 'cart', 'Pazaryeri' => 'store', 'Katalog' => 'box', 'Kampanyalar' => 'percent', 'Müşteri iletişimi' => 'chat', 'Büyüme' => 'chart', 'Entegrasyonlar' => 'plug', 'Vitrin' => 'layout', 'Sistem' => 'settings'];
         $isActive = fn(array $it) => $it['url'] === '/yonetim' ? $current === '/yonetim' : str_starts_with($current, $it['url']);
         foreach ($menu as $group => $items):
             $link = fn(array $it) => '<a href="' . e(url($it['url'])) . '" class="' . ($isActive($it) ? 'is-active' : '') . '">' . $icon($it['icon'] ?? 'dot') . '<span>' . e($it['label']) . '</span></a>';

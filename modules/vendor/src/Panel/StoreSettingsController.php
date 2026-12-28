@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+namespace Sp\Modules\Vendor\Panel;
+
+use Sp\Core\Http\Request;
+use Sp\Core\Http\Response;
+use Sp\Modules\Media\MediaException;
+
+/** Mağaza bilgileri: logo, tanıtım, iletişim, ücretsiz kargo sınırı. Vergi ve IBAN bilgisi Rafımda üzerinden değişir. */
+final class StoreSettingsController extends PanelController
+{
+    public function form(Request $r): Response
+    {
+        $v = $this->vendor();
+        $logo = (int) $v['logo_id'] ? (string) $this->app->db()->value('SELECT path FROM media WHERE id = ?', [$v['logo_id']]) : '';
+        return $this->page('vendor::panel/store', 'Mağaza bilgileri', ['v' => $v, 'logo' => $logo]);
+    }
+
+    public function save(Request $r): Response
+    {
+        $in = array_intersect_key($r->post, array_flip(['about', 'phone', 'city', 'district', 'address']));
+        $in['free_shipping_limit'] = self::decimal($r->input('free_shipping_limit'));
+        $f = $r->files['logo'] ?? null;
+        if (is_array($f) && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $in['logo_id'] = (int) $this->app->container->get('media')->storeUpload($f, 0, (string) $this->vendor()['name'])['id'];
+            } catch (MediaException $e) {
+                return $this->redirect('/satici-paneli/magaza', 'Logo: ' . $e->getMessage(), 'error');
+            }
+        }
+        $this->app->container->get('vendors')->updateStore($this->vendorId(), $in);
+        return $this->redirect('/satici-paneli/magaza', 'Mağaza bilgileri kaydedildi.');
+    }
+}
