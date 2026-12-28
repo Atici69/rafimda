@@ -17,7 +17,8 @@ final class Compliance
         'product:approved' => 'Ürün onaylandı', 'product:rejected' => 'Ürün reddedildi', 'complaint:decided' => 'Şikâyet sonuçlandı',
         'payout:hold' => 'Ödemeler bekletildi', 'payout:release' => 'Ödeme bekletmesi kaldırıldı', 'document:restricted' => 'Belge süresi doldu, kısıt',
         'document:cleared' => 'Belge kısıtı kalktı', 'brand:approved' => 'Marka yetkisi onaylandı', 'brand:rejected' => 'Marka yetkisi reddedildi', 'iban:approved' => 'IBAN değişikliği onaylandı',
-        'iban:rejected' => 'IBAN değişikliği reddedildi',
+        'iban:rejected' => 'IBAN değişikliği reddedildi', 'product:locked' => 'Ürün kilitlendi (satıştan kaldırıldı)', 'product:appealed' => 'Kilit açma talebi gönderildi',
+        'product:unlocked' => 'Kilit kaldırıldı, ürün yeniden yayında', 'product:appeal_rejected' => 'Kilit açma talebi reddedildi',
     ];
 
     public function __construct(private App $app)

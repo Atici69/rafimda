@@ -5,7 +5,8 @@ $val = function (string $k, string $default = '') use ($p, $old) {
     return $p !== null && isset($p[$k]) && is_scalar($p[$k]) ? (string) $p[$k] : $default;
 };
 $num = fn(string $k) => $p && !isset($old[$k]) ? number_format((float) $p[$k], 2, ',', '') : $val($k);
-$approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' => 'Onaylanmadı', 'draft' => 'Eksik bilgi'];
+$approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' => 'Onaylanmadı', 'draft' => 'Eksik bilgi', 'locked' => 'Kilitli'];
+$appeals = $appeals ?? [];
 $options = $old['options'] ?? ($p['options'] ?? []);
 $options = array_map(fn($o) => ['name' => (string) ($o['name'] ?? ''), 'values' => is_array($o['values'] ?? null) ? implode(', ', $o['values']) : (string) ($o['values'] ?? '')], array_values($options));
 while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
@@ -18,8 +19,29 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
         <?php if ($commissionRate !== null): ?> · Komisyon oranı: %<?= e(rtrim(rtrim(number_format($commissionRate, 2, ',', ''), '0'), ',')) ?><?php endif; ?></p>
     <?php if ($p['approval_status'] === 'draft'): ?><div class="alert alert-warning"><?= e($p['reject_reason'] ?: 'Eksik bilgi var') ?>. Tamamlayıp kaydettiğinizde ürün onaya gider.</div><?php endif; ?>
     <?php if ($p['approval_status'] === 'rejected'): ?><div class="alert alert-error">Onaylanmadı: <?= e($p['reject_reason']) ?>. Düzeltip kaydettiğinizde yeniden onaya gider.</div><?php endif; ?>
+    <?php if ($p['approval_status'] === 'locked'): $pendingAppeal = array_values(array_filter($appeals, fn($a) => $a['status'] === 'pending'))[0] ?? null; ?>
+        <section class="card">
+            <div class="alert alert-error">Bu ürün Rafımda tarafından satıştan kaldırıldı ve kilitlendi: <?= e($p['reject_reason']) ?>. Kilitli ürün düzenlenemez.</div>
+            <?php if ($pendingAppeal): ?>
+                <p>Kilit açma talebiniz <?= e(date('d.m.Y H:i', strtotime((string) $pendingAppeal['created_at']))) ?> tarihinden beri inceleniyor. Sonuç e-postayla bildirilir.</p>
+            <?php else: ?>
+                <h2>Kilit açma talebi gönder</h2>
+                <p class="muted small">Ürünü düzelttiyseniz ya da kaldırmanın yerinde olmadığını düşünüyorsanız açıklayın. Fatura, marka yetki belgesi ya da test raporu gibi belgenizi ekleyebilirsiniz (PDF, JPG, PNG). İstemiyorsanız ürünü arşive alabilir ya da hiç satılmadıysa silebilirsiniz.</p>
+                <form class="form" method="post" enctype="multipart/form-data" action="<?= e(url('/satici-paneli/urunler/' . $p['id'] . '/kilit-talebi')) ?>"><?= csrf_field() ?>
+                    <label>Açıklamanız<textarea name="message" required minlength="20" maxlength="4000" rows="4"></textarea></label>
+                    <label>Belge (isteğe bağlı)<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+                    <button class="btn btn-primary">Talebi gönder</button>
+                </form>
+            <?php endif; ?>
+            <?php foreach (array_filter($appeals, fn($a) => $a['status'] !== 'pending') as $a): ?>
+                <p class="small"><?= e(date('d.m.Y', strtotime((string) $a['created_at']))) ?> talebiniz: <strong><?= $a['status'] === 'accepted' ? 'kabul edildi' : 'reddedildi' ?></strong><?= $a['admin_note'] !== '' ? ' · ' . e($a['admin_note']) : '' ?></p>
+            <?php endforeach; ?>
+        </section>
+    <?php endif; ?>
 <?php endif; ?>
+<?php $locked = $p && $p['approval_status'] === 'locked'; ?>
 <form class="card form" method="post" enctype="multipart/form-data" action="<?= e(url($p ? '/satici-paneli/urunler/' . $p['id'] : '/satici-paneli/urunler/yeni')) ?>">
+<fieldset class="plain"<?= $locked ? ' disabled' : '' ?>>
     <?= csrf_field() ?>
     <label>Ürün adı<input name="name" value="<?= e($val('name')) ?>" required maxlength="255"></label>
     <div class="grid-2">
@@ -93,6 +115,7 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
         <label class="check"><input type="checkbox" name="active" value="1" <?= $p['active'] ? 'checked' : '' ?>> Satışta</label>
     <?php endif; ?>
     <div class="form-actions"><button class="btn btn-primary">Kaydet</button><a class="btn btn-ghost" href="<?= e(url('/satici-paneli/urunler')) ?>">Vazgeç</a></div>
+</fieldset>
 </form>
 <?php if ($p): ?>
     <div class="form-actions">

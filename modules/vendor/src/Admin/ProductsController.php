@@ -16,7 +16,7 @@ final class ProductsController extends AdminController
         $status = $r->str('durum', 'pending');
         $where = ['v.is_platform = 0'];
         $vars = [];
-        if (in_array($status, ['pending', 'rejected', 'approved'], true)) {
+        if (in_array($status, ['pending', 'rejected', 'approved', 'locked'], true)) {
             $where[] = 'p.approval_status = ?';
             $vars[] = $status;
         }
@@ -30,6 +30,7 @@ final class ProductsController extends AdminController
              FROM products p JOIN vendors v ON v.id = p.vendor_id WHERE $w ORDER BY p.updated_at DESC", $vars, $r->int('sayfa', 1), 30);
         $cat = $this->app->container->get('catalog')->categories();
         return $this->page('vendor::admin/products', 'Satıcı ürünleri', $page + ['status' => $status, 'categories' => $cat, 'vendorId' => $vid,
+            'appealCount' => (int) $this->app->db()->value("SELECT COUNT(*) FROM product_appeals WHERE status = 'pending'"),
             'waiting' => $this->app->db()->all("SELECT v.id, v.name, COUNT(*) AS n FROM products p JOIN vendors v ON v.id = p.vendor_id WHERE p.approval_status = 'pending' AND v.is_platform = 0 GROUP BY v.id, v.name ORDER BY n DESC LIMIT 30")]);
     }
 
@@ -58,7 +59,7 @@ final class ProductsController extends AdminController
     {
         $db = $this->app->db();
         $p = $db->first('SELECT p.id, p.active, p.approval_status, p.approved_at, p.vendor_archived, p.vacation_hidden, v.status FROM products p JOIN vendors v ON v.id = p.vendor_id WHERE p.id = ?', [$id]);
-        if (!$p || $p['approval_status'] === 'draft' || ($onlyPending && $p['approval_status'] !== 'pending')) {
+        if (!$p || in_array($p['approval_status'], ['draft', 'locked'], true) || ($onlyPending && $p['approval_status'] !== 'pending')) {
             return null;
         }
         // askıdaki satıcının ürünü onaylanır ama mağaza açılınca yayına girer
@@ -103,5 +104,40 @@ final class ProductsController extends AdminController
         $this->app->container->get('vendor.compliance')->record((int) $db->value('SELECT vendor_id FROM products WHERE id = ?', [$id]), 'product', 'rejected', $reason, $id);
         $this->app->session()->flash('Ürün reddedildi.');
         return $this->back($r, '/yonetim/satici-urunleri');
+    }
+
+    /** Onaylı ürünü satıştan kaldırıp kilitler (kural ihlali); satıcı düzenleyemez, kilit açma talebi gönderir. */
+    public function lock(Request $r): Response
+    {
+        $err = $this->app->container->get('vendor.locks')->lock((int) $r->param('id'), $r->str('reason'), (int) $this->app->auth()->id());
+        $this->app->session()->flash($err ?? 'Ürün satıştan kaldırıldı ve kilitlendi; satıcıya e-posta gitti.', $err ? 'error' : 'success');
+        return $this->back($r, '/yonetim/satici-urunleri');
+    }
+
+    public function appeals(Request $r): Response
+    {
+        $status = in_array($r->str('durum', 'pending'), ['pending', 'accepted', 'rejected'], true) ? $r->str('durum', 'pending') : 'pending';
+        $page = $this->paginate('SELECT COUNT(*) FROM product_appeals WHERE status = ?',
+            'SELECT a.*, p.name AS product_name, v.name AS vendor_name FROM product_appeals a JOIN products p ON p.id = a.product_id JOIN vendors v ON v.id = a.vendor_id
+             WHERE a.status = ? ORDER BY a.id ' . ($status === 'pending' ? 'ASC' : 'DESC'), [$status], $r->int('sayfa', 1), 30);
+        return $this->page('vendor::admin/appeals', 'Kilit açma talepleri', $page + ['status' => $status]);
+    }
+
+    public function decideAppeal(Request $r): Response
+    {
+        $err = $this->app->container->get('vendor.locks')->decide((int) $r->param('id'), $r->str('karar') === 'kabul', $r->str('note'), (int) $this->app->auth()->id());
+        $this->app->session()->flash($err ?? ($r->str('karar') === 'kabul' ? 'Kilit kaldırıldı, ürün yeniden yayında.' : 'Talep reddedildi; satıcıya gerekçe gönderildi.'), $err ? 'error' : 'success');
+        return $this->back($r, '/yonetim/satici-urunleri/talepler');
+    }
+
+    public function appealFile(Request $r): Response
+    {
+        $a = $this->app->container->get('vendor.locks')->find((int) $r->param('id'));
+        $path = $a && $a['file_path'] !== '' ? $this->app->container->get('vendors')->privatePath('appeals', (string) $a['file_path']) : null;
+        if (!$path) {
+            throw new \Sp\Core\Http\HttpException(404);
+        }
+        return new Response((string) file_get_contents($path), 200, ['Content-Type' => (string) $a['file_mime'], 'Content-Disposition' => 'inline; filename="talep-' . (int) $a['id'] . '"',
+            'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
     }
 }

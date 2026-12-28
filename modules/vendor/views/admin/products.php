@@ -1,8 +1,9 @@
 <?php /** @var array $rows @var int $page @var int $pages @var string $status @var array $categories */
 use Sp\Modules\Catalog\Catalog;
-$tabs = ['pending' => 'Onay bekleyen', 'rejected' => 'Reddedilen', 'approved' => 'Onaylı', 'all' => 'Tümü'];
+$tabs = ['pending' => 'Onay bekleyen', 'rejected' => 'Reddedilen', 'approved' => 'Onaylı', 'locked' => 'Kilitli', 'all' => 'Tümü'];
 ?>
-<div class="tabs"><?php foreach ($tabs as $k => $l): ?><a href="<?= e(url('/yonetim/satici-urunleri?durum=' . $k)) ?>" class="<?= $status === $k ? 'is-on' : '' ?>"><?= e($l) ?></a><?php endforeach; ?></div>
+<div class="tabs"><?php foreach ($tabs as $k => $l): ?><a href="<?= e(url('/yonetim/satici-urunleri?durum=' . $k)) ?>" class="<?= $status === $k ? 'is-on' : '' ?>"><?= e($l) ?></a><?php endforeach; ?>
+    <a href="<?= e(url('/yonetim/satici-urunleri/talepler')) ?>">Kilit açma talepleri<?= !empty($appealCount) ? ' (' . (int) $appealCount . ')' : '' ?></a></div>
 <?php if ($status === 'pending' && $waiting): ?>
 <section class="card"><h2>Satıcıya göre bekleyenler</h2><div class="toolbar" style="margin:0">
     <?php foreach ($waiting as $w): ?><a class="btn btn-sm<?= $vendorId === (int) $w['id'] ? ' btn-primary' : '' ?>" href="<?= e(url('/yonetim/satici-urunleri?durum=pending&satici=' . $w['id'])) ?>"><?= e($w['name']) ?> (<?= (int) $w['n'] ?>)</a><?php endforeach; ?>
@@ -28,9 +29,14 @@ $tabs = ['pending' => 'Onay bekleyen', 'rejected' => 'Reddedilen', 'approved' =>
             <td><a href="<?= e(url('/yonetim/saticilar/' . $p['vendor_id'])) ?>"><?= e($p['vendor_name']) ?></a></td>
             <td class="right"><?= e(money((float) $p['price'])) ?></td>
             <td class="nowrap">
+                <?php if ($p['approval_status'] === 'locked'): ?><span class="badge badge-err">Kilitli</span> <span class="muted small">Kilit, satıcının talebiyle açılır.</span>
+                <?php else: ?>
                 <?php if ($p['approval_status'] !== 'approved'): ?><form class="inline-form" method="post" action="<?= e(url('/yonetim/satici-urunleri/' . $p['id'] . '/onayla')) ?>"><?= csrf_field() ?><button class="btn btn-sm btn-primary">Onayla</button></form><?php endif; ?>
-                <?php if ($p['approval_status'] !== 'rejected'): ?><form class="inline-form" method="post" action="<?= e(url('/yonetim/satici-urunleri/' . $p['id'] . '/reddet')) ?>"><?= csrf_field() ?>
+                <?php if ($p['approval_status'] === 'approved'): ?><form class="inline-form" method="post" action="<?= e(url('/yonetim/satici-urunleri/' . $p['id'] . '/kilitle')) ?>"><?= csrf_field() ?>
+                    <input name="reason" placeholder="Kaldırma sebebi" required size="18"><button class="btn btn-sm btn-danger" data-confirm="Ürün satıştan kaldırılıp kilitlensin mi? Satıcı düzenleyemez, kilit açma talebi gönderebilir.">Kaldır ve kilitle</button></form><?php endif; ?>
+                <?php if ($p['approval_status'] !== 'rejected' && $p['approval_status'] !== 'approved'): ?><form class="inline-form" method="post" action="<?= e(url('/yonetim/satici-urunleri/' . $p['id'] . '/reddet')) ?>"><?= csrf_field() ?>
                     <input name="reason" placeholder="Ret sebebi" required size="18"><button class="btn btn-sm btn-danger">Reddet</button></form><?php endif; ?>
+                <?php endif; ?>
             </td>
         </tr>
     <?php endforeach; ?>
