@@ -253,11 +253,11 @@ Sepet ve ödeme Rafımda’da güçlü başlıyor (satıcı başına paket, PayT
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Kayıtlı adresler, fatura adresi ayrı | İkisi | Var | — | — |
-| Kurumsal fatura (ünvan, vergi dairesi, numara) | İkisi | Kısmen | Küçük | Açılış |
+| Kurumsal fatura (ünvan, vergi dairesi, numara) | İkisi | ✓ Var (ödeme formunda kurumsal fatura, doğrulama, satıcı paneli ve e-fatura verisi; sözleşmede alıcı fatura bilgisi PR #21) | Küçük | Açılış |
 | Teslimat seçeneği: adrese, kargo şubesine, teslim noktasına, kargo dolabına | Trendyol | Yok | Büyük | İleride |
 | Randevulu teslimat (gün seçimi) | Hepsiburada | Yok | Büyük | İleride |
 | Hediye paketi ve hediye notu | Trendyol | Yok | Küçük | Sonra |
-| Mesafeli satış sözleşmesi ve ön bilgilendirme formunun satıcı bilgisiyle oluşması | İkisi | Kısmen (metinler var, her paket için satıcı bilgisi doğrulanmalı) | Küçük | Açılış |
+| Mesafeli satış sözleşmesi ve ön bilgilendirme formunun satıcı bilgisiyle oluşması | İkisi | ✓ Var (PR #21: sepete ve siparişe özel, paket paket satıcı, değişmez kopya; metinler taslak, hukukçu kontrolü gerekir) | Küçük | Açılış |
 | Misafir olarak satın alma | Hepsiburada (doğrulanmadı) | Var | — | — |
 
 ### Ödeme seçenekleri

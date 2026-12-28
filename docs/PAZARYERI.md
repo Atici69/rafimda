@@ -184,6 +184,13 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Bildirim tercihleri** (Hesabım › Bildirimler): kampanya e-postası ve SMS izni (İYS'ye bildirilir) ve "favorimdeki ürünün fiyatı düşünce e-posta" (varsayılan açık). Favoriye eklenen ürün için fiyat alarmı kendiliğinden kurulur; fiyat düşünce e-posta gider, aynı ürün için 7 gün içinde yeniden gönderilmez.
 - **Hoş geldin kuponu**: Ayarlar › Hoş geldin kuponu alanına bir kupon kodu yazılırsa yeni üyeye e-postayla gönderilir. Kuponu Pazarlama › Kuponlar'da "yalnızca ilk sipariş" ve "kişi başı 1" seçerek oluşturun. Tutar sizin kararınız; alan boşken kupon gönderilmez.
 
+## Ön bilgilendirme formu ve mesafeli satış sözleşmesi (28 Aralık 2026)
+
+- Ödeme sayfasındaki bağlantılar artık sepete özel metni açar (`/odeme/sozlesme/preinfo`, `/odeme/sozlesme/contract`): her paketin satıcısı yasal unvanı, vergi bilgisi, MERSİS, KEP, adres, telefon ve e-postasıyla ayrı yazılır; Rafımda "aracı hizmet sağlayıcı" olarak yer alır. Ürünler satıcı satıcı, fiyatlar KDV dahil, toplam, ödeme yöntemi, teslimat, cayma hakkı (cayma hakkı olmayan ürünler kategoriden) ve şikâyet yolları yazılır.
+- Sipariş oluşunca iki metin değişmez kopya olarak saklanır (`order_documents`, SHA-256 özetiyle). Müşteri sipariş sayfasından ve sipariş e-postasındaki bağlantıdan açar, yazdırır ya da PDF kaydeder.
+- Yönetimdeki "Mesafeli Satış Sözleşmesi" ve "Ön Bilgilendirme Formu" sayfa metinleri "Genel hükümler" olarak sona eklenir.
+- **Metinler taslaktır.** Yayına almadan önce bir hukukçunun kontrol etmesi gerekir.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.

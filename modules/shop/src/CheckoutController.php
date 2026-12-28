@@ -113,6 +113,40 @@ final class CheckoutController extends StoreController
         };
     }
 
+    /** Sipariş öncesi: sepete özel ön bilgilendirme formu / mesafeli satış sözleşmesi. */
+    public function cartDocument(Request $r): Response
+    {
+        $kind = $r->param('kind');
+        if (!isset(Contracts::KINDS[$kind])) {
+            throw new HttpException(404);
+        }
+        $html = $this->app->container->get('shop.contracts')->fromCart($kind, $r->str('odeme'));
+        return $this->documentPage($kind, $html, '');
+    }
+
+    /** Sipariş anında saklanan metin (değişmez). */
+    public function orderDocument(Request $r): Response
+    {
+        $o = $this->orders()->findByToken($r->param('token'));
+        $kind = $r->param('kind');
+        if (!$o || !isset(Contracts::KINDS[$kind])) {
+            throw new HttpException(404);
+        }
+        $c = $this->app->container->get('shop.contracts');
+        $doc = $c->stored((int) $o['id'], $kind);
+        if (!$doc) {
+            $c->snapshot((int) $o['id']);
+            $doc = $c->stored((int) $o['id'], $kind);
+        }
+        return $this->documentPage($kind, (string) ($doc['html'] ?? ''), (string) ($doc['hash'] ?? ''));
+    }
+
+    private function documentPage(string $kind, string $html, string $hash): Response
+    {
+        $body = $this->app->view()->render('shop::contracts/page', ['title' => Contracts::KINDS[$kind], 'html' => $html, 'hash' => $hash]);
+        return new Response($body, 200, ['Content-Type' => 'text/html; charset=utf-8', 'X-Robots-Tag' => 'noindex', 'Cache-Control' => 'private, no-store']);
+    }
+
     public function show(Request $r): Response
     {
         $o = $this->orders()->findByToken($r->param('token'));

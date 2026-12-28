@@ -289,6 +289,31 @@ final class Module extends BaseModule
             }
             return $badges;
         });
+        // ön bilgilendirme ve mesafeli satış sözleşmesi: her paketin satıcısı kendi yasal bilgileriyle
+        $ev->on('shop.contract_sellers', function (array $sellers, array $ctx) use ($app) {
+            $db = $app->db();
+            $groups = [];
+            foreach ($ctx['items'] as $it) {
+                $vid = (int) ($it['vendor_id'] ?? 0) ?: (int) $db->value('SELECT vendor_id FROM products WHERE id = ?', [(int) $it['product_id']]);
+                $groups[$vid][] = $it;
+            }
+            if (!$groups) {
+                return $sellers;
+            }
+            $out = [];
+            foreach ($groups as $vid => $items) {
+                $v = $vid ? $db->first('SELECT * FROM vendors WHERE id = ?', [$vid]) : null;
+                if (!$v || (int) $v['is_platform']) {
+                    $seller = ($sellers[0]['seller'] ?? []) + ['store' => setting('site.name', 'Rafımda')];
+                } else {
+                    $seller = ['legal_name' => (string) $v['legal_name'], 'store' => (string) $v['name'], 'tax' => trim($v['tax_office'] . ' / ' . $v['tax_number'], ' /'),
+                        'mersis' => (string) $v['mersis'], 'kep' => (string) $v['kep'], 'address' => trim($v['address'] . ' ' . $v['district'] . ' / ' . $v['city'], ' /'),
+                        'phone' => (string) $v['phone'], 'email' => (string) $v['email']];
+                }
+                $out[] = ['key' => $v && !(int) $v['is_platform'] ? $vid : 0, 'seller' => $seller, 'items' => $items];
+            }
+            return $out;
+        });
         // cezadan önce uyarı: kargo süresi yaklaşan ve geçen paketler
         $app->scheduler()->every('vendor.ship_reminders', 60, fn() => $app->container->get('vendor.worklist')->remind());
         // belge geçerlilik süreleri: hatırlatma ve kısıt
