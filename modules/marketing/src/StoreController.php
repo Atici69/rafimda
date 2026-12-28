@@ -38,9 +38,34 @@ final class StoreController extends Controller
         if ($r->str('website') !== '') {   // bot tuzağı
             return $this->redirectTo($back);
         }
-        $err = $this->app->container->get('reviews')->add($id, $this->app->container->get('customers')->current(), $r->post, (string) ($r->server['REMOTE_ADDR'] ?? ''));
+        $photos = $r->files['photos'] ?? [];
+        // çoklu dosya alanı (photos[]) PHP'de alan alan gelir: dosya listesine çevir
+        if (isset($photos['name']) && is_array($photos['name'])) {
+            $list = [];
+            foreach (array_keys($photos['name']) as $i) {
+                $list[] = ['name' => $photos['name'][$i], 'type' => $photos['type'][$i] ?? '', 'tmp_name' => $photos['tmp_name'][$i] ?? '', 'error' => $photos['error'][$i] ?? UPLOAD_ERR_NO_FILE, 'size' => $photos['size'][$i] ?? 0];
+            }
+            $photos = $list;
+        } elseif (isset($photos['tmp_name'])) {
+            $photos = [$photos];
+        }
+        $err = $this->app->container->get('reviews')->add($id, $this->app->container->get('customers')->current(), $r->post, (string) ($r->server['REMOTE_ADDR'] ?? ''), $photos);
         $this->app->session()->flash($err ?? 'Teşekkürler! Yorumunuz kontrol edildikten sonra yayınlanacak.', $err ? 'error' : 'success');
         return $this->redirectTo($back);
+    }
+
+    public function reportReview(Request $r): Response
+    {
+        $rv = $this->app->db()->first('SELECT product_id FROM product_reviews WHERE id = ?', [(int) $r->param('id')]);
+        $p = $rv ? $this->app->container->get('catalog')->find((int) $rv['product_id']) : null;
+        if (!$p) {
+            return $this->redirect('/', 'Yorum bulunamadı.', 'error');
+        }
+        $c = $this->app->container->get('customers')->current();
+        $reporter = $c ? 'c' . $c['id'] : 'ip' . substr(hash('sha256', (string) ($r->server['REMOTE_ADDR'] ?? '') . '|' . (string) $this->app->config->get('app.key', '')), 0, 40);
+        $err = $this->app->container->get('reviews')->report((int) $r->param('id'), $reporter, $r->str('reason'));
+        $this->app->session()->flash($err ?? 'Teşekkürler, bildiriminizi inceleyeceğiz.', $err ? 'error' : 'success');
+        return $this->redirectTo(\Sp\Modules\Catalog\Catalog::productUrl($p) . '#t-reviews');
     }
 
     public function alert(Request $r): Response

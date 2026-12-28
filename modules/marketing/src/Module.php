@@ -95,6 +95,7 @@ final class Module extends BaseModule
             $p = $ctx['product'];
             $tabs[] = ['id' => 't-reviews', 'label' => 'Değerlendirmeler' . ((int) $p['review_count'] > 0 ? ' (' . (int) $p['review_count'] . ')' : ''),
                 'html' => $app->view()->render('marketing::store/reviews', ['p' => $p, 'reviews' => $app->container->get('reviews')->approved((int) $p['id']),
+                    'distribution' => $app->container->get('reviews')->distribution((int) $p['id']),
                     'customer' => $app->container->get('customers')->current()])];
             return $tabs;
         });
@@ -125,6 +126,7 @@ final class Module extends BaseModule
                 ['key' => 'feed.enabled', 'label' => 'Google, TikTok, Akakçe ve Cimri feed\'leri açık (1: evet, 0: kapalı)', 'type' => 'text'],
             ]];
             $sections[] = ['title' => 'Yorumlar', 'fields' => [
+                ['key' => 'marketing.reviews_verified_only', 'label' => 'Yalnızca ürünü satın alan müşteri yorum yazabilsin', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) ödemesi yapılmış siparişinde ürün olmayan müşteri yorum yazamaz.'],
                 ['key' => 'marketing.reviews_auto_approve', 'label' => 'Ürünü satın almış müşterinin yorumunu onaysız yayınla (1: evet)', 'type' => 'text'],
                 ['key' => 'marketing.reviews_guest', 'label' => 'Üye olmayanlar da yorum yazabilsin (1: evet)', 'type' => 'text'],
             ]];
@@ -143,6 +145,7 @@ final class Module extends BaseModule
     {
         $r->post('/sepet/kupon', [StoreController::class, 'coupon'])->middleware('throttle:30,60');
         $r->post('/urun/{id:int}/yorum', [StoreController::class, 'review'])->middleware('throttle:5,600');
+        $r->post('/yorum/{id:int}/bildir', [StoreController::class, 'reportReview'])->middleware('throttle:10,600');
         $r->post('/urun/{id:int}/alarm', [StoreController::class, 'alert'])->middleware('throttle:10,600');
         $r->get('/alarm/iptal/{token}', [StoreController::class, 'unsubscribe']);
         $r->get('/feed/google.xml', [FeedController::class, 'google'])->middleware('nosession');

@@ -111,6 +111,15 @@ final class MarketingTest extends TestCase
         $cid = $customers->register(['name' => 'Ayşe Kaya', 'first_name' => 'Ayşe', 'last_name' => 'Kaya', 'email' => 'ayse@test.local', 'password' => 'gizli-sifre-123', 'phone' => '']);
         $this->assertTrue(is_int($cid), (string) $cid);
         $customers->login($customers->find($cid));
+        // satın almayan üye yazamaz (varsayılan); ödenmiş siparişi olunca yazar
+        $this->request('POST', '/urun/' . $pid . '/yorum', ['rating' => '4', 'title' => 'Güzel', 'body' => 'Robotuma tam uydu, teşekkürler.']);
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM product_reviews'), 'satın almayan yorum yazamaz');
+        $now = $db->now();
+        $oid = $db->insert('orders', ['number' => 'SPG900001', 'track_token' => str_repeat('d', 40), 'customer_id' => $cid, 'email' => 'ayse@test.local', 'customer_name' => 'Ayşe Kaya',
+            'status' => 'delivered', 'payment_status' => 'paid', 'subtotal' => 300, 'grand_total' => 300, 'shipping_address' => '{}', 'billing_address' => '{}',
+            'payment_data' => '', 'customer_note' => '', 'admin_note' => '', 'created_at' => $now, 'updated_at' => $now]);
+        $db->insert('order_items', ['order_id' => $oid, 'product_id' => $pid, 'variant_id' => 0, 'sku' => 'S1', 'name' => 'Ana fırça', 'variant_label' => '',
+            'unit_price' => 300, 'qty' => 1, 'vat_rate' => 20, 'line_total' => 300, 'image' => '']);
         $this->request('POST', '/urun/' . $pid . '/yorum', ['rating' => '4', 'title' => 'Güzel', 'body' => 'Robotuma tam uydu, teşekkürler.']);
         $this->assertSame(1, (int) $db->value("SELECT COUNT(*) FROM product_reviews WHERE status = 'pending'"));
         $this->request('POST', '/urun/' . $pid . '/yorum', ['rating' => '1', 'body' => 'İkinci yorum denemesi burada.']);
