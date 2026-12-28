@@ -53,7 +53,7 @@ final class ProductsController extends AdminController
         if (!$lines) {
             return $this->redirect('/yonetim/urunler/eksik-gorsel', 'Satır bulunamadı. Her satıra "ürün no;https://… adres" yazın.', 'error');
         }
-        @set_time_limit(300);
+        \Sp\Core\Support\Env::timeLimit(300);
         $res = (new ImageFetcher($this->app))->apply($lines, (int) ($this->app->auth()->id() ?? 0));
         Activity::log('catalog.fetch_images', 'product', 0, ['products' => $res['products'], 'images' => $res['images']]);
         $msg = $res['products'] . ' ürüne ' . $res['images'] . ' fotoğraf eklendi.';

@@ -107,7 +107,15 @@ final class Mailer
             throw new \RuntimeException('SMTP sunucusu ayarlanmamış.');
         }
         $remote = ($enc === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
-        $fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]));
+        $errno = 0;
+        $errstr = '';
+        if (function_exists('stream_socket_client')) {
+            $fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]));
+        } elseif (function_exists('fsockopen')) {
+            $fp = @fsockopen(($enc === 'ssl' ? 'ssl://' : '') . $host, $port, $errno, $errstr, 15);
+        } else {
+            throw new \RuntimeException('Sunucuda SMTP bağlantısı için gereken işlevler (stream_socket_client, fsockopen) kapalı; hosting firmasından açılmasını isteyin.');
+        }
         if (!$fp) {
             throw new \RuntimeException("SMTP bağlantısı kurulamadı: $errstr");
         }

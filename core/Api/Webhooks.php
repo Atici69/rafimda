@@ -87,7 +87,8 @@ final class Webhooks
         if (!$parts || !in_array($parts['scheme'] ?? '', ['https', 'http'], true) || empty($parts['host']) || isset($parts['user'])) {
             return null;
         }
-        $ips = gethostbynamel($parts['host']) ?: [];
+        // ad çözülemezse (ya da işlev sunucuda kapalıysa) güvenlik için gönderilmez
+        $ips = function_exists('gethostbynamel') ? (gethostbynamel($parts['host']) ?: []) : [];
         if (!$ips) {
             return null;
         }

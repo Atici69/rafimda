@@ -31,6 +31,14 @@ final class Env
         }
     }
 
+    /** set_time_limit sunucuda kapalıysa sessizce geçer (PHP 8'de kapalı fonksiyon çağrısı ölümcül hatadır, @ engellemez). */
+    public static function timeLimit(int $seconds): void
+    {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit($seconds);
+        }
+    }
+
     public static function diskFree(string $path): ?float
     {
         if (!function_exists('disk_free_space')) {
@@ -63,7 +71,8 @@ final class Env
     /** Sunucuda kapatılmış fonksiyonlardan yazılımın kullandıkları (Sistem durumu sayfası için) @return list<string> */
     public static function disabledUsed(): array
     {
-        $used = ['curl_init', 'curl_exec', 'mail', 'imagecreatefromstring', 'imagewebp', 'imagejpeg', 'disk_free_space', 'ini_set', 'ini_get', 'chmod', 'flock', 'random_bytes', 'openssl_encrypt'];
+        $used = ['curl_init', 'curl_exec', 'mail', 'imagecreatefromstring', 'imagewebp', 'imagejpeg', 'disk_free_space', 'ini_set', 'ini_get', 'chmod', 'flock', 'random_bytes', 'openssl_encrypt',
+            'set_time_limit', 'stream_socket_client', 'fsockopen', 'gethostbynamel'];
         return array_values(array_filter($used, fn($f) => !function_exists($f)));
     }
 }
