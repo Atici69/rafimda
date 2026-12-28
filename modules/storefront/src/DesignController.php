@@ -27,6 +27,7 @@ final class DesignController extends AdminController
         'products' => 'Ürün vitrini (sekmeli veya tek liste)',
         'banners' => 'Kampanya bannerları',
         'brands' => 'Marka şeridi',
+        'popular' => 'Popüler markalar ve kategoriler (son 30 günün satışına göre)',
         'why' => 'Neden Rafımda?',
         'faq' => 'Sık sorulan sorular',
         'newsletter' => 'E-bülten',

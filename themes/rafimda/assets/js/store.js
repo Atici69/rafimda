@@ -68,11 +68,24 @@
             const p = document.createElement('em'); p.textContent = it.price;
             a.append(img, s, p); box.append(a);
           });
+          const group = (title, list, cls) => {
+            if (!list || !list.length) return;
+            const h = document.createElement('div'); h.className = 'sg-head'; h.textContent = title; box.append(h);
+            list.forEach((it) => {
+              const a = document.createElement('a'); a.href = it.url; a.className = 'sg-row ' + cls;
+              const s = document.createElement('strong'); s.textContent = it.name;
+              const p = document.createElement('em'); p.textContent = it.path || it.note || '';
+              a.append(s, p); box.append(a);
+            });
+          };
+          group('Kategoriler', d.categories, 'sg-cat');
+          group('Markalar', d.brands, 'sg-brand');
+          group('Mağazalar', d.stores, 'sg-store');
           if (d.total > d.items.length) {
             const all = document.createElement('a'); all.className = 'all'; all.href = form.action + '?q=' + encodeURIComponent(q);
             all.textContent = `Tüm sonuçlar (${d.total})`; box.append(all);
           }
-          if (!d.items.length) { const n = document.createElement('div'); n.className = 'all'; n.textContent = 'Sonuç yok. Model adını yazmayı deneyin.'; box.append(n); }
+          if (!d.items.length && !(d.categories || []).length && !(d.brands || []).length && !(d.stores || []).length) { const n = document.createElement('div'); n.className = 'all'; n.textContent = 'Sonuç yok. Model adını yazmayı deneyin.'; box.append(n); }
           box.classList.add('is-open');
         } catch (_) { /* iptal */ }
       }, 220);
@@ -248,3 +261,15 @@ document.addEventListener('input', (e) => {
     });
 });
 
+
+// Mega menü: ana kategorinin üzerine gelince ya da odaklanınca sağda alt kategorileri göster
+document.querySelectorAll('[data-mega]').forEach((mega) => {
+    const show = (i) => {
+        mega.querySelectorAll('[data-mega-root]').forEach((a) => a.classList.toggle('is-on', a.dataset.megaRoot === i));
+        mega.querySelectorAll('[data-mega-panel]').forEach((p) => { p.hidden = p.dataset.megaPanel !== i; });
+    };
+    mega.querySelectorAll('[data-mega-root]').forEach((a) => {
+        a.addEventListener('mouseenter', () => show(a.dataset.megaRoot));
+        a.addEventListener('focus', () => show(a.dataset.megaRoot));
+    });
+});

@@ -11,6 +11,13 @@ use Sp\Modules\Storefront\StoreController;
 /** Satıcının mağaza sayfası: /magaza/{slug} */
 final class StorePageController extends StoreController
 {
+    public function index(Request $r): Response
+    {
+        $q = mb_substr(trim($r->str('q')), 0, 60);
+        return $this->maintenance() ?? $this->view('stores', ['stores' => (new StoreQuery($this->app))->stores(300, false, $q), 'q' => $q,
+            'title' => 'Mağazalar', 'canonical' => url('/magazalar')]);
+    }
+
     public function show(Request $r): Response
     {
         $v = $this->app->container->get('vendors')->findBySlug($r->param('slug'));

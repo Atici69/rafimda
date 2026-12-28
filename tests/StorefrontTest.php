@@ -229,7 +229,7 @@ final class StorefrontTest extends TestCase
         $this->assertSame([], \Sp\Modules\Media\MediaController::normalizeFiles($empty));
     }
 
-    public function testMenuOrdersDevicesFirstAndSkipsSingleBranchRoots(): void
+    public function testMenuKeepsMarketplaceRootsAndOldLayoutStillWorks(): void
     {
         $app = $this->installedApp(['system', 'media', 'catalog', 'storefront']);
         $db = $app->db();
@@ -244,6 +244,15 @@ final class StorefrontTest extends TestCase
             $catalog->save(['name' => $name, 'price' => 100, 'stock' => 1, 'category_id' => $cid]);
         }
         $catalog->flush();
+        // pazaryeri ağacı (eski tek mağaza düzeni uygulanmamış): ana kategoriler olduğu gibi, yönetimdeki sırayla; alt seviyeler mega menüde
+        $menu = $app->container->get('storefront')->menu();
+        $names = array_column($menu, 'name');
+        $this->assertTrue(in_array('Ev Aletleri & Yaşam', $names, true), json_encode($names, JSON_UNESCAPED_UNICODE));
+        $ev = $menu[array_search('Ev Aletleri & Yaşam', $names, true)];
+        $this->assertSame('Süpürgeler', $ev['kids'][0]['name']);
+        $this->assertSame('Cam Silme Robotu', $ev['kids'][0]['kids'][0]['name'], 'üçüncü seviye');
+        // eski düzen uygulanmışsa: cihazlar önce, tek kollu dalın yerine ürünlerin durduğu kategori
+        $app->settings()->set('catalog.layout_applied', '1');
         $names = array_column($app->container->get('storefront')->menu(), 'name');
         $this->assertSame('Robot Süpürgeler', $names[0], json_encode($names, JSON_UNESCAPED_UNICODE));
         $this->assertTrue(in_array('Cam Silme Robotu', $names, true));

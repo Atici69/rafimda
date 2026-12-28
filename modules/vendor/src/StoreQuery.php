@@ -16,6 +16,28 @@ final class StoreQuery
      * Aynı barkodlu ürünü satan diğer onaylı satıcılar (her satıcının kendi ürün sayfası vardır), ucuzdan pahalıya.
      * @param array<string, mixed> $p @return list<array<string, mixed>>
      */
+    /**
+     * Mağaza listesi: onaylı, yayında ürünü olan satıcılar. Öne çıkanlar (yöneticinin seçtikleri) önce, sonra puana ve ürün sayısına göre.
+     * @return list<array<string, mixed>>
+     */
+    public function stores(int $limit = 12, bool $featuredOnly = false, string $q = ''): array
+    {
+        $vars = [];
+        $where = "v.status = 'approved' AND v.is_platform = 0";
+        if ($featuredOnly) {
+            $where .= ' AND v.featured = 1';
+        }
+        if (($q = trim($q)) !== '') {
+            $where .= ' AND LOWER(v.name) LIKE ?';
+            $vars[] = '%' . str_replace(['%', '_', '\\'], '', tr_lower($q)) . '%';
+        }
+        return $this->app->db()->all("SELECT v.id, v.name, v.slug, v.score, v.follower_count, v.featured, m.path AS logo,
+            (SELECT COUNT(*) FROM products p WHERE p.vendor_id = v.id AND p.active = 1) AS product_count
+            FROM vendors v LEFT JOIN media m ON m.id = v.logo_id WHERE $where
+            AND EXISTS (SELECT 1 FROM products p WHERE p.vendor_id = v.id AND p.active = 1)
+            ORDER BY v.featured DESC, COALESCE(v.score, 0) DESC, product_count DESC, v.id LIMIT " . max(1, $limit), $vars);
+    }
+
     public function otherSellers(array $p, int $limit = 5): array
     {
         $barcode = trim((string) ($p['barcode'] ?? ''));

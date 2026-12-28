@@ -72,6 +72,14 @@ final class VendorsController extends AdminController
         return $this->redirect("/yonetim/saticilar/$id", $err ?? 'Mağaza kalıcı kapatıldı; ödemeleri bekletiliyor.', $err ? 'error' : 'success');
     }
 
+    public function feature(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $on = $r->str('featured') === '1';
+        $this->app->db()->update('vendors', ['featured' => $on ? 1 : 0], ['id' => $id]);
+        return $this->redirect("/yonetim/saticilar/$id", $on ? 'Mağaza ana sayfada öne çıkanlar arasında.' : 'Mağaza öne çıkanlardan çıkarıldı.');
+    }
+
     public function payoutHold(Request $r): Response
     {
         $id = (int) $r->param('id');

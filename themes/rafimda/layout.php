@@ -94,12 +94,22 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
     <div class="container">
         <div class="nav-all">
             <button type="button" aria-haspopup="true"><?= ic('grid', 18) ?> Tüm kategoriler</button>
-            <div class="mega">
-                <?php foreach ($menu as $c): ?>
-                    <div><h4><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($c)) ?>"><?= e($c['name']) ?></a></h4>
-                        <?php if ($c['kids']): ?><ul><?php foreach ($c['kids'] as $k): ?><li><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($k)) ?>"><?= e($k['name']) ?></a></li><?php endforeach; ?></ul><?php endif; ?></div>
+            <div class="mega" data-mega>
+                <ul class="mega-roots" role="list">
+                    <?php foreach ($menu as $i => $c): ?><li><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($c)) ?>" data-mega-root="<?= $i ?>" class="<?= $i === 0 ? 'is-on' : '' ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+                    <li><a href="<?= e(url('/markalar')) ?>">Markalar</a></li><?php if (app()->container->has('vendors')): ?><li><a href="<?= e(url('/magazalar')) ?>">Mağazalar</a></li><?php endif; ?>
+                </ul>
+                <?php foreach ($menu as $i => $c): ?>
+                    <div class="mega-panel" data-mega-panel="<?= $i ?>" <?= $i === 0 ? '' : 'hidden' ?>>
+                        <p class="mega-head"><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($c)) ?>"><?= e($c['name']) ?>: tümünü gör</a></p>
+                        <div class="mega-cols">
+                        <?php foreach ($c['kids'] as $k): ?><div><h4><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($k)) ?>"><?= e($k['name']) ?></a></h4>
+                            <?php if (!empty($k['kids'])): ?><ul><?php foreach (array_slice($k['kids'], 0, 8) as $g): ?><li><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($g)) ?>"><?= e($g['name']) ?></a></li><?php endforeach; ?>
+                                <?php if (count($k['kids']) > 8): ?><li><a class="more" href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($k)) ?>">Tümü</a></li><?php endif; ?></ul><?php endif; ?></div>
+                        <?php endforeach; ?>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
-                <div><h4><a href="<?= e(url('/markalar')) ?>">Markalar</a></h4><ul><li><a href="<?= e(url('/markalar')) ?>">Tüm markalar</a></li><li><a href="<?= e(url('/urunler')) ?>">Tüm ürünler</a></li></ul></div>
             </div>
         </div>
         <div class="nav-links">
