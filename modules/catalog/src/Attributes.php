@@ -136,15 +136,25 @@ final class Attributes
 
     /**
      * Formdan gelen değerleri denetle. @param array<int|string, mixed> $input özellik id => değer (çoklu seçimde dizi)
+     * @param list<array{name: string, values: list<string>}> $options ürünün varyant seçenekleri
      * @return array{0: array<int, list<string>>, 1: list<string>} [temiz değerler, hatalar]
      */
-    public function validate(int $categoryId, array $input): array
+    public function validate(int $categoryId, array $input, array $options = []): array
     {
         $clean = [];
         $errors = [];
+        // varyant seçenekleri (Renk: Siyah, Beyaz): aynı adlı varyant özelliğinin değerleri bunlardan gelir
+        $byName = [];
+        foreach ($options as $o) {
+            $byName[mb_strtolower(trim((string) ($o['name'] ?? '')))] = array_values((array) ($o['values'] ?? []));
+        }
         foreach ($this->forCategory($categoryId) as $a) {
             $id = (int) $a['id'];
             $raw = $input[$id] ?? $input[(string) $id] ?? null;
+            if ($a['variant'] && isset($byName[mb_strtolower($a['name'])])) {
+                $raw = $byName[mb_strtolower($a['name'])];
+                $a['type'] = $a['type'] === 'select' ? 'multiselect' : $a['type'];
+            }
             $vals = array_values(array_filter(array_map(fn($v) => mb_substr(trim((string) $v), 0, 190), is_array($raw) ? $raw : [$raw]), 'strlen'));
             if ($a['type'] !== 'multiselect') {
                 $vals = array_slice($vals, 0, 1);

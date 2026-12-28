@@ -14,6 +14,12 @@ final class Module extends BaseModule
             $list[] = new PaytrGateway();
             return $list;
         });
+        $app->events()->on('shop.refund', function ($res, array $p) use ($app) {
+            if ($res !== null || ($p['order']['payment_method'] ?? '') !== 'paytr' || !(new PaytrGateway())->enabled($app)) {
+                return $res;
+            }
+            return (new PaytrGateway())->refund($app, $p['order'], (float) $p['amount'], $p['refund']);
+        });
         $app->events()->on('admin.settings.sections', function (array $sections) {
             $sections[] = ['title' => 'Ödeme: PayTR', 'fields' => [
                 ['key' => 'pay.paytr.enabled', 'label' => 'PayTR ile ödeme açık', 'type' => 'bool'],

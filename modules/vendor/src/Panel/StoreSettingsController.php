@@ -32,7 +32,17 @@ final class StoreSettingsController extends PanelController
                 return $this->redirect('/satici-paneli/magaza', 'Logo: ' . $e->getMessage(), 'error');
             }
         }
-        $this->app->container->get('vendors')->updateStore($this->vendorId(), $in);
-        return $this->redirect('/satici-paneli/magaza', 'Mağaza bilgileri kaydedildi.');
+        $vendors = $this->app->container->get('vendors');
+        $vendors->updateStore($this->vendorId(), $in);
+        $msg = 'Mağaza bilgileri kaydedildi.';
+        $until = $r->input('vacation') ? $r->str('vacation_until') : '';
+        $was = (string) ($this->vendor()['vacation_until'] ?? '');
+        if ($until !== $was || ($until !== '' && $r->str('vacation_note') !== (string) $this->vendor()['vacation_note'])) {
+            if ($err = $vendors->setVacation($this->vendorId(), $until, $r->str('vacation_note'))) {
+                return $this->redirect('/satici-paneli/magaza', $err, 'error');
+            }
+            $msg = $until !== '' ? 'Tatil modu açıldı: ürünleriniz ' . date('d.m.Y', strtotime($until)) . ' gününün sonuna kadar satışta görünmez.' : ($was !== '' ? 'Tatil modu kapandı, ürünleriniz yeniden satışta.' : $msg);
+        }
+        return $this->redirect('/satici-paneli/magaza', $msg);
     }
 }

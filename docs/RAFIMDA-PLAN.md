@@ -46,7 +46,7 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - **Satıcı katmanı** (`modules/vendor`, ayrıntı: [PAZARYERI.md](PAZARYERI.md)): başvuru ve onay, satıcı paneli ve roller,
   ürün onayı, mağaza sayfası, diğer satıcılar kutusu, sipariş bölme ve paket başına kargo, kategori bazlı komisyon,
   hakediş defteri, 15 günlük bekleme, ödeme listesi ve mutabakat, davet sistemi.
-- Testler: 226 test SQLite'ta ve MariaDB 10.11'de geçiyor; kurulum MariaDB'de denendi. Natro'da henüz denenmedi.
+- Testler: 238 test SQLite'ta ve MariaDB 10.11'de geçiyor; kurulum MariaDB'de denendi. Natro'da henüz denenmedi.
 
 ### Bilinen artıklar (sıradaki işte temizlenecek)
 

@@ -454,4 +454,42 @@ final class FeedsTest extends TestCase
         $this->request('POST', "$page/sil");
         $this->assertSame(1, (int) $app->db()->value('SELECT COUNT(*) FROM products WHERE vendor_id = ?', [$this->a]), 'aktarım silinince ürünler kalır');
     }
+
+    public function testEditingImportedVariantsInPanelNeverLosesThem(): void
+    {
+        $app = $this->market();
+        $db = $app->db();
+        $app->settings()->set('vendor.product_approval', '0');
+        $v = fn(string $sku, string $r, string $b, string $k, int $p, int $s) => "<variant><sku>$sku</sku><price>$p</price><list_price>" . ($p + 50) . "</list_price><stock>$s</stock><options><option name=\"Renk\">$r</option><option name=\"Hacim\">$b</option><option name=\"Kapak\">$k</option></options></variant>";
+        $x = fn(string $name, int $p1) => "<products><product><id>1</id><name>$name</name><category>Ev &gt; Mutfak &gt; Termos</category><variants>" . $v('T1', 'Siyah', '1,5 L', 'Mat', $p1, 3) . $v('T2', 'Beyaz', '1 L', 'Parlak', 200, 4) . '</variants></product>'
+            . '<product><id>2</id><name>Kupa Z</name><category>Kupa</category><price>10</price><stock>1</stock></product></products>';
+        $id = $this->load($app, $this->a, $x('Termos X', 300), ['update_info' => 1], 'https://site.test/x.xml');
+        $run = $this->run2($app, $id);
+        $this->assertSame(2, (int) $run['created'], $run['message']);
+        $p = $app->container->get('catalog')->find((int) $db->value("SELECT id FROM products WHERE name = 'Termos X'"));
+        $this->assertSame([1, 200.0, 2, 3], [(int) $p['active'], (float) $p['price'], count($p['variants']), count($p['options'])]);
+        $this->assertTrue($p['approved_at'] !== null, 'onay kapalıyken ürün onaylı sayılır');
+        $this->login($app, 'a@satici.test');
+        $this->assertContains('Seçenekler aktarımdan geldi', $this->request('GET', '/satici-paneli/urunler/' . $p['id'])->body);
+        $rows = array_map(fn($v) => ['id' => $v['id'], 'price' => $v['id'] === $p['variants'][0]['id'] ? '280' : '', 'stock' => '9', 'barcode' => '', 'active' => '1'], $p['variants']);
+        $r = $this->request('POST', '/satici-paneli/urunler/' . $p['id'], ['name' => 'Termos X', 'category_id' => (string) $p['category_id'], 'price' => '200', 'stock' => '7', 'vat_rate' => '20', 'active' => '1', 'variants' => $rows]);
+        $q = $app->container->get('catalog')->find((int) $p['id']);
+        $this->assertSame([2, 18, 200.0], [count($q['variants']), (int) $q['stock'], (float) $q['price']]);
+        $this->assertSame([280.0, 200.0], array_map(fn($v) => (float) $v['price'], $q['variants']));
+        $this->assertSame([350.0, 250.0], array_map(fn($v) => (float) $v['compare_price'], $q['variants']), 'üstü çizili fiyat korunur');
+        $this->assertSame('1,5 L', $q['variants'][0]['options']['Hacim']);
+        // fiyatı boş bırakılmış varyant, kardeşinin fiyatı değişince ucuzlamaz
+        $db->update('product_variants', ['price' => 0], ['id' => $q['variants'][0]['id']]);
+        $db->update('products', ['price' => 280], ['id' => $p['id']]);
+        $this->run2($app, $this->load($app, $this->a, "Stok Kodu;Fiyat;Stok\nT2;150;2\n"));
+        $this->assertSame([280.0, 150.0], array_map('floatval', array_column($db->all('SELECT price FROM product_variants WHERE product_id = ? ORDER BY id', [$p['id']]), 'price')));
+        // adı aktarımla değişen onaylı ürün satışta kalarak yeniden onaya gider; yalnızca fiyat değişirse gitmez
+        $app->settings()->set('vendor.product_approval', '1');
+        $GLOBALS['feed_body'] = $x('Termos X', 320);
+        $this->run2($app, $id);
+        $this->assertSame('approved', $db->value('SELECT approval_status FROM products WHERE id = ?', [$p['id']]));
+        $GLOBALS['feed_body'] = $x('Termos Y', 320);
+        $this->run2($app, $id);
+        $this->assertSame(['pending', 1], array_map(fn($v) => is_numeric($v) ? (int) $v : $v, array_values($db->first('SELECT approval_status, active FROM products WHERE id = ?', [$p['id']]))));
+    }
 }

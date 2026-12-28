@@ -34,4 +34,5 @@ use Sp\Modules\Feeds\Feeds; ?>
 </section>
 <?php endif; ?>
 <section class="card"><h2>Yalnızca fiyat ve stok değiştirmek için</h2>
-    <p style="margin:0">Ürün listenizi <a href="<?= e(url('/satici-paneli/aktarim/urunlerim.xlsx')) ?>">Excel olarak indirin</a>, fiyat ve stok sütunlarını değiştirip yukarıdan geri yükleyin. Ürünler barkod ya da stok kodundan bulunur, yeni ürün açılmaz.</p></section>
+    <p style="margin:0">Ürün listenizi <a href="<?= e(url('/satici-paneli/aktarim/urunlerim.xlsx')) ?>">Excel olarak indirin</a>, fiyat ve stok sütunlarını değiştirip yukarıdan geri yükleyin. Ürünler barkod ya da stok kodundan bulunur, yeni ürün açılmaz.</p>
+    <p style="margin:10px 0 0">Renk, beden, materyal gibi bilgileri listeden seçilen kategoriler için <a href="<?= e(url('/satici-paneli/toplu-islemler')) ?>">kategoriye özel şablonu</a> kullanın.</p></section>

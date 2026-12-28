@@ -696,6 +696,8 @@ final class Feeds implements VendorHandler
             // yalnızca barkod/stok kodu + stok/fiyat içeren güncelleme dosyasında varyant satırı
             $v = $this->findVariant($id, $r);
             if ($v) {
+                $this->ownPrices($id);
+                $v['price'] = (float) $v['price'] > 0 ? $v['price'] : $p['price'];
                 $row = [];
                 if (!empty($o['update_price']) && $price && !$p['price_locked']) {
                     if ($this->tooLow($o, (float) $v['price'], $price['price'])) {
@@ -736,6 +738,12 @@ final class Feeds implements VendorHandler
                 $data['slug'] = $p['slug'];      // yayındaki ürünün adresi değişmesin
             }
             $this->app->container->get('catalog')->save($data, $id);
+            // yayındaki ürünün adı, açıklaması ya da markası değiştiyse elle düzenlemedeki gibi yeniden onaya gider; bu sırada satışta kalır
+            $changed = array_filter(array_intersect_key($data, array_flip(['name', 'description', 'short_description', 'model', 'brand_id'])),
+                fn($v, $k) => trim($k === 'description' ? clean_html((string) $v) : (string) $v) !== trim((string) $p[$k]), ARRAY_FILTER_USE_BOTH);
+            if ($changed && $p['approval_status'] === 'approved' && setting('vendor.product_approval', '1') === '1' && setting('vendor.reapprove_on_edit', '1') === '1') {
+                $db->update('products', ['approval_status' => 'pending'], ['id' => $id]);
+            }
         }
         return [$status, $msg];
     }
@@ -759,7 +767,7 @@ final class Feeds implements VendorHandler
             return;
         }
         $needs = setting('vendor.product_approval', '1') === '1';
-        $this->db()->update('products', ['approval_status' => $needs ? 'pending' : 'approved', 'active' => $needs ? 0 : 1, 'reject_reason' => ''], ['id' => $id]);
+        $this->db()->update('products', ['approval_status' => $needs ? 'pending' : 'approved', 'active' => $needs ? 0 : 1, 'reject_reason' => '', 'approved_at' => $needs ? null : $this->db()->now()], ['id' => $id]);
     }
 
     /**
@@ -844,6 +852,7 @@ final class Feeds implements VendorHandler
         $db = $this->db();
         $vendorId = (int) $s['vendor_id'];
         $locked = (int) $db->value('SELECT price_locked FROM products WHERE id = ?', [$productId]);
+        $this->ownPrices($productId);
         $seen = [];
         $id = 0;
         foreach ($variants as $v) {
@@ -896,6 +905,12 @@ final class Feeds implements VendorHandler
             }
         }
         return null;
+    }
+
+    /** Fiyatı boş varyant ürün fiyatını kullanır; ürün fiyatı değişmeden önce o fiyat varyanta yazılır. */
+    private function ownPrices(int $productId): void
+    {
+        $this->db()->query('UPDATE product_variants SET price = (SELECT price FROM products WHERE id = ?) WHERE product_id = ? AND price <= 0', [$productId, $productId]);
     }
 
     /** Seçenek listesi, toplam stok ve "en düşük fiyat" varyantlardan hesaplanır. */
