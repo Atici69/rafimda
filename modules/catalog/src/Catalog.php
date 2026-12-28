@@ -263,6 +263,16 @@ final class Catalog
                 $n++;
             }
         }
+        if (!empty($f['rating_min']) && (float) $f['rating_min'] > 0) {   // ürün puanı filtresi (4,5+, 4+, 3+)
+            $where[] = 'p.review_count > 0 AND p.rating >= :rmin';
+            $p['rmin'] = (float) $f['rating_min'];
+        }
+        if (!empty($f['free_shipping_over']) && (float) $f['free_shipping_over'] > 0) {   // kargo bedava: ücretsiz kargo eşiğinin üstündekiler
+            $where[] = 'p.price >= :fso';
+            $p['fso'] = (float) $f['free_shipping_over'];
+        }
+        // modüllerin ek filtreleri (ör. pazaryeri: satıcı, hızlı kargo)
+        [$where, $p] = $this->app->events()->filter('catalog.query_conditions', [$where, $p], $f);
         if (!empty($f['vendor'])) {   // pazaryeri: bir satıcının ürünleri (mağaza sayfası, satıcı paneli)
             $where[] = 'p.vendor_id = :vendor';
             $p['vendor'] = (int) $f['vendor'];

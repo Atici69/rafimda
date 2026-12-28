@@ -62,6 +62,13 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
         <div class="pd-info">
             <?php if ($p['brand_name']): ?><a class="card-brand" href="<?= e(url('/marka/' . $p['brand_slug'])) ?>"><?= e($p['brand_name']) ?></a><?php endif; ?>
             <h1><?= e($p['name']) ?></h1>
+            <?php $summary = (array) app()->events()->filter('storefront.product_summary', [], ['product' => $p]); ?>
+            <?php if ((int) $p['review_count'] > 0 || $summary): $avg = round((float) $p['rating'], 1); ?>
+                <div class="pd-summary">
+                    <?php if ((int) $p['review_count'] > 0): ?><span><span class="stars" aria-hidden="true"><?= str_repeat('★', (int) round($avg)) . str_repeat('☆', 5 - (int) round($avg)) ?></span> <b><?= e(str_replace('.', ',', (string) $avg)) ?></b> · <a href="#t-reviews" data-tab-link="t-reviews"><?= (int) $p['review_count'] ?> değerlendirme</a></span><?php endif; ?>
+                    <?php foreach ($summary as $sm): ?><span><?= $sm /* modülün kaçışladığı kısa bilgi */ ?></span><?php endforeach; ?>
+                </div>
+            <?php endif; ?>
             <div class="pd-meta">
                 <span>Stok kodu: <b><?= e($p['sku']) ?></b></span>
                 <?php if ($p['model']): ?><span>Model: <b><?= e($p['model']) ?></b></span><?php endif; ?>

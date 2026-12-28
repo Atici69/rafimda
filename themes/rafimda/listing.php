@@ -27,19 +27,33 @@ $pageUrl = function (int $n) use ($query) {
             <?php if ($q('bolum') !== ''): ?><input type="hidden" name="bolum" value="<?= e($q('bolum')) ?>"><?php endif; ?>
             <div style="display:flex;justify-content:space-between;align-items:center"><h3>Filtrele</h3><button class="btn btn-ghost filter-toggle" type="button" data-open="#filters" aria-label="Kapat"><?= ic('close') ?></button></div>
             <?php if ($brandFacet && empty($brand)): ?>
-                <section><h3>Marka</h3>
-                    <?php foreach ($brandFacet as $b): ?><label><input type="checkbox" name="marka[]" value="<?= (int) $b['id'] ?>" <?= in_array((int) $b['id'], $selectedBrands, true) ? 'checked' : '' ?>> <?= e($b['name']) ?></label><?php endforeach; ?>
+                <section class="facet-brand"><h3>Marka</h3>
+                    <?php if (count($brandFacet) > 8): ?><input type="search" class="facet-search" placeholder="Marka ara" aria-label="Marka ara" data-facet-search><?php endif; ?>
+                    <div class="facet-list">
+                    <?php foreach ($brandFacet as $b): ?><label data-facet-item="<?= e(tr_lower((string) $b['name'])) ?>"><input type="checkbox" name="marka[]" value="<?= (int) $b['id'] ?>" <?= in_array((int) $b['id'], $selectedBrands, true) ? 'checked' : '' ?>> <?= e($b['name']) ?></label><?php endforeach; ?>
+                    </div>
                 </section>
             <?php endif; ?>
+            <?= implode('', $extraFacets ?? []) /* modüllerin kendi kaçışladığı filtre bölümleri (ör. satıcı, hızlı kargo) */ ?>
             <?php foreach ($attrFacets ?? [] as $fc): $a = $fc['attribute']; $sel = (array) ($query['oz'][$a['slug']] ?? []); ?>
                 <section class="facet-attr"><h3><?= e($a['name']) ?><?= $a['unit'] !== '' ? ' (' . e($a['unit']) . ')' : '' ?></h3>
                     <?php foreach (array_slice($fc['values'], 0, 40) as $fv): ?><label><input type="checkbox" name="oz[<?= e($a['slug']) ?>][]" value="<?= e($fv['slug']) ?>" <?= in_array($fv['slug'], $sel, true) ? 'checked' : '' ?>> <?= e($fv['value']) ?> <span class="muted">(<?= (int) $fv['count'] ?>)</span></label><?php endforeach; ?>
                 </section>
             <?php endforeach; ?>
             <section><h3>Fiyat (TL)</h3>
+                <?php if (!empty($pricePresets)): ?>
+                    <div class="price-presets"><?php foreach ($pricePresets as $pr): $pq = array_diff_key($query, ['min' => 1, 'max' => 1, 'sayfa' => 1]) + array_filter(['min' => $pr['min'] ?: null, 'max' => $pr['max'] ?: null]); ?>
+                        <a href="?<?= e(http_build_query($pq)) ?>" class="<?= $q('min') === (string) ($pr['min'] ?: '') && $q('max') === (string) ($pr['max'] ?: '') ? 'is-on' : '' ?>"><?= $pr['max'] ? e(number_format($pr['min'], 0, ',', '.') . ' – ' . number_format($pr['max'], 0, ',', '.') . ' TL') : e(number_format($pr['min'], 0, ',', '.') . ' TL ve üzeri') ?></a>
+                    <?php endforeach; ?></div>
+                <?php endif; ?>
                 <div class="range"><input name="min" value="<?= e($q('min')) ?>" placeholder="En az" inputmode="numeric" aria-label="En az fiyat"><input name="max" value="<?= e($q('max')) ?>" placeholder="En çok" inputmode="numeric" aria-label="En çok fiyat"></div>
             </section>
+            <section><h3>Ürün puanı</h3>
+                <?php foreach (['4.5' => '4,5 yıldız ve üstü', '4' => '4 yıldız ve üstü', '3' => '3 yıldız ve üstü'] as $k => $l): ?><label><input type="radio" name="puan" value="<?= $k ?>" <?= $q('puan') === $k ? 'checked' : '' ?>> <?= e($l) ?></label><?php endforeach; ?>
+                <?php if ($q('puan') !== ''): ?><label><input type="radio" name="puan" value=""> Hepsi</label><?php endif; ?>
+            </section>
             <section><h3>Durum</h3>
+                <?php if (($freeShippingLimit ?? 0) > 0): ?><label><input type="checkbox" name="kargo" value="bedava" <?= $q('kargo') === 'bedava' ? 'checked' : '' ?>> Kargo bedava</label><?php endif; ?>
                 <label><input type="checkbox" name="stok" value="1" <?= $q('stok') === '1' ? 'checked' : '' ?>> Yalnızca stoktakiler</label>
                 <?php if (empty($intro)): /* ikinci el sayfasında kondisyon zaten sabit */ ?>
                     <?php foreach (Catalog::CONDITIONS as $k => $l): ?><label><input type="radio" name="kondisyon" value="<?= e($k) ?>" <?= $q('kondisyon') === $k ? 'checked' : '' ?>> <?= e($l) ?></label><?php endforeach; ?>
@@ -70,6 +84,9 @@ $pageUrl = function (int $n) use ($query) {
                     </form>
                 </div>
             </div>
+            <?php if (!empty($filterChips)): ?>
+                <div class="filter-chips" aria-label="Seçili filtreler"><?php foreach ($filterChips as $fc): ?><a href="<?= e($fc['url']) ?>" title="Filtreyi kaldır"><?= e($fc['label']) ?> <span aria-hidden="true">×</span><span class="sr-only"> filtresini kaldır</span></a><?php endforeach; ?></div>
+            <?php endif; ?>
             <?php if (!empty($intro)): ?><p class="muted" style="margin-top:-6px"><?= e($intro) ?></p><?php endif; ?>
             <?= $topHtml ?? '' /* modülün kendi kaçışladığı ek bilgi (ör. mağaza sayfasında satıcı bilgileri) */ ?>
             <?php if (!empty($lead)): ?><p class="muted" style="margin-top:-6px"><?= e($lead) ?></p><?php endif; ?>
