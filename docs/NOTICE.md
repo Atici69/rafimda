@@ -1,0 +1,15 @@
+# Üçüncü taraf bileşenler ve lisanslar
+
+Rafımda Platform'un PHP, JavaScript ve CSS kodu Rafımda'ya aittir; pakette Composer, npm ya da başka bir üçüncü taraf kod kütüphanesi yoktur.
+Pakette ya da çalışırken kullanılan üçüncü taraf bileşenler:
+
+| Bileşen | Nerede | Lisans | Not |
+|---|---|---|---|
+| Poppins yazı tipi (Indian Type Foundry) | `themes/rafimda/assets/fonts/` | SIL Open Font License 1.1 | Lisans metni aynı klasörde `OFL.txt` |
+| DB-IP "IP to City Lite" verisi | Pakette yok; yönetici isterse Ziyaretçi analizi ekranından indirilir | CC BY 4.0 | Veri yüklüyken analiz ekranında "IP Geolocation by DB-IP" atfı gösterilir |
+
+Pakette olmayan, yöneticinin bağladığı dış hizmetler (PayTR, iyzico, banka sanal POS, kargo firmaları, SMS firmaları, e-fatura entegratörleri)
+her biri kendi sözleşmesiyle kullanılır; bunların API bilgileri `config/config.php` dışında, şifreli ayarlarda saklanır.
+
+Geliştirme sırasında kullanılan araçlar (test çalıştırıcı, `tests/tools/` altındaki tarayıcı denetim betikleri, axe-core, Chrome for Testing)
+pakete girmez ve sunucuda gerekmez.

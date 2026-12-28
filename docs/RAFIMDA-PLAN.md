@@ -46,7 +46,11 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - **Satıcı katmanı** (`modules/vendor`, ayrıntı: [PAZARYERI.md](PAZARYERI.md)): başvuru ve onay, satıcı paneli ve roller,
   ürün onayı, mağaza sayfası, diğer satıcılar kutusu, sipariş bölme ve paket başına kargo, kategori bazlı komisyon,
   hakediş defteri, 15 günlük bekleme, ödeme listesi ve mutabakat, davet sistemi.
-- Testler: 238 test SQLite'ta ve MariaDB 10.11'de geçiyor; kurulum MariaDB'de denendi. Natro'da henüz denenmedi.
+- Testler (29 Aralık 2026): PHP 8.3 ve 8.1, SQLite ve MariaDB 10.11 ile tam takım; sonuçlar [TEST-SONUCLARI.md](TEST-SONUCLARI.md).
+  Dağıtım paketi (`php bin/build-release.php`) Natro benzeri sunucuda (Apache, PHP 8.1, kapalı işlevler, open_basedir) temiz kurulum,
+  uçtan uca sipariş → hakediş, güncelleme ve geri alma ile denendi. Natro'nun kendisinde henüz denenmedi.
+- Kurulumda KVKK, çerez, iade, ödeme ve kargo, hakkımızda ve satıcı sözleşmesi sayfaları **taslak** metinle açılır; yeni paket yüklenince
+  ilk istek yedek alıp veritabanını kendiliğinden günceller.
 
 ### Bilinen artıklar (sıradaki işte temizlenecek)
 
@@ -151,8 +155,10 @@ Taşınmayacaklar: eski yazılımın çekirdeği, temaları ve onlardan türeyen
 ## Açık sorular (Yakup'un kararı bekleniyor)
 
 1. **Kategori ikonları:** 106 ikonun kaynağı ne?
-2. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
-3. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
+2. **Bezos fiyatı:** %40 kâr maliyetin üstüne mi (maliyet × 1,40) yoksa satış fiyatının %40'ı mı? Ürün aktarımı şu an kârı maliyetin üstüne ekliyor (maliyet × 1,40).
+3. **Komisyon faturası:** komisyon tutarları KDV dahil mi hariç mi gösterilecek?
+4. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
+5. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
 
 Yanıtlananlar (28 Aralık 2026): aynı ürün (her satıcıya ayrı sayfa), hakediş (15 gün), komisyon (kategoriye göre, %10, kargoya yok),
 kargo (Rafımda kodu), satıcı kabulü (şirket ve şahıs şirketi, elle onay).
@@ -161,6 +167,8 @@ kargo (Rafımda kodu), satıcı kabulü (şirket ve şahıs şirketi, elle onay)
 
 - Vitrindeki geçici metinler ("Rafımda güvencesi", "Kolay iade" gibi) hakediş ve iade kuralları kesinleşince gözden geçirilmeli.
 - Eski marka metni "Sadece %7 komisyon" artık geçerli değil: varsayılan komisyon %10.
-- Satıcı sözleşmesi sayfası (`/sayfa/satici-sozlesmesi`) yazılmalı; Ayarlar › Pazaryeri'de kargo firması, kargo anlaşma kodu ve paket kargo bedeli girilmeli.
-- Gerçek logo, iletişim bilgileri, hukuki metinler ve ödeme/kargo hesapları girilmeli.
-- MySQL üzerinde tam deneme ve test alt alan adında kurulum.
+- Taslak yasal metinler ve satıcı sözleşmesi taslağı (`/sayfa/satici-sozlesmesi`) avukata gösterilmeli, "TASLAK" satırı silinmeli.
+- Ayarlar › Pazaryeri'de kargo firması, kargo anlaşma kodu ve paket kargo bedeli girilmeli.
+- Gerçek logo, firma bilgileri (unvan, MERSİS, adres), ödeme (PayTR/iyzico), SMS, e-posta, e-fatura ve kargo hesapları girilmeli.
+- Netgsm ve JetSMS bağlantıları resmî belgeyle doğrulanmadı: canlıda "Deneme SMS'i gönder" ile denenmeli.
+- Test alt alan adında (test.rafimda.com.tr) [INSTALL-NATRO-TR.md](INSTALL-NATRO-TR.md) adımlarıyla kurulum ve bir deneme siparişi.
