@@ -30,6 +30,8 @@ use Sp\Modules\Vendor\Admin\ReconciliationController;
 use Sp\Modules\Vendor\Admin\ReviewsController as AdminReviewsController;
 use Sp\Modules\Vendor\Admin\CommissionInvoicesController;
 use Sp\Modules\Vendor\Admin\ComplianceController as AdminComplianceController;
+use Sp\Modules\Vendor\Admin\ReportsController as AdminReportsController;
+use Sp\Modules\Vendor\Panel\ReportsController as PanelReportsController;
 use Sp\Modules\Vendor\Panel\ComplianceController as PanelComplianceController;
 use Sp\Modules\Vendor\Panel\QuestionsController as PanelQuestionsController;
 use Sp\Modules\Vendor\Panel\ReviewsController as PanelReviewsController;
@@ -57,6 +59,7 @@ final class Module extends BaseModule
         $c->set('vendor.scores', fn() => new Scores($app));
         $c->set('vendor.finance', fn() => new Finance($app));
         $c->set('vendor.compliance', fn() => new Compliance($app));
+        $c->set('vendor.reports', fn() => new Reports($app));
         $c->set('vendor.commission_invoices', fn() => new CommissionInvoices($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
@@ -465,6 +468,8 @@ final class Module extends BaseModule
             $r->post('/{id:int}/odeme-bekletme', [VendorsController::class, 'payoutHold']);
         });
         $r->get('/yonetim/kararlar', [AdminComplianceController::class, 'decisions'])->middleware('auth', 'perm:vendor.manage');
+        $r->get('/yonetim/pazaryeri-raporlari', [AdminReportsController::class, 'index'])->middleware('auth', 'perm:vendor.payouts');
+        $r->get('/satici-paneli/raporlar', [PanelReportsController::class, 'index'])->middleware('vendor', 'vendorperm:finance');
         $r->group('/yonetim/marka-yetkileri', ['auth', 'perm:vendor.products'], function (Router $r) {
             $r->get('', [AdminComplianceController::class, 'brands']);
             $r->post('/koruma', [AdminComplianceController::class, 'restrictBrand']);
@@ -565,6 +570,7 @@ final class Module extends BaseModule
             ['label' => 'Satıcılar', 'url' => '/yonetim/saticilar', 'icon' => 'store', 'permission' => 'vendor.manage', 'order' => 20, 'group' => 'Pazaryeri'],
             ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Marka yetkileri', 'url' => '/yonetim/marka-yetkileri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],
+            ['label' => 'Pazaryeri raporları', 'url' => '/yonetim/pazaryeri-raporlari', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Karar kayıtları', 'url' => '/yonetim/kararlar', 'icon' => 'file', 'permission' => 'vendor.manage', 'order' => 29, 'group' => 'Pazaryeri'],
             ['label' => 'Satıcı değerlendirmeleri', 'url' => '/yonetim/satici-degerlendirmeleri', 'icon' => 'star', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],
             ['label' => 'Şikâyetler', 'url' => '/yonetim/sikayetler', 'icon' => 'bell', 'permission' => 'vendor.products', 'order' => 25, 'group' => 'Pazaryeri'],
