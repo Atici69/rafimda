@@ -25,4 +25,14 @@ final class QuestionsController extends PanelController
         }
         return $this->redirect('/satici-paneli/sorular', 'Cevabınız yayınlandı ve müşteriye e-postayla gönderildi.');
     }
+
+    /** Uygunsuz soruyu Rafımda'ya bildirir; soru listeden çıkar, yönetim inceler. */
+    public function report(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $own = (int) $this->app->db()->value('SELECT vendor_id FROM product_questions WHERE id = ?', [$id]) === $this->vendorId();
+        $err = $own && $this->app->container->has('growth')
+            ? $this->app->container->get('growth')->reportQuestion($id, 'v' . $this->vendorId(), $r->str('reason'), true) : 'Soru bulunamadı.';
+        return $this->redirect('/satici-paneli/sorular', $err ?? 'Soru Rafımda\'ya bildirildi ve listeden kaldırıldı.', $err ? 'error' : 'success');
+    }
 }

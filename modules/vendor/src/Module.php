@@ -253,6 +253,10 @@ final class Module extends BaseModule
             // vitrin: hiç onaylanmamış (onay bekleyen, taslak, reddedilen) satıcı ürünü yayında olsa bile listelenmez ve sayılmaz
             if (!array_key_exists('active', $f) || $f['active'] === true) {
                 $where[] = "(p.approval_status = 'approved' OR p.approved_at IS NOT NULL) AND p.approval_status <> 'locked'";
+                // satıcılara kapalı kategorideki satıcı ürünleri vitrinden çekilir (Rafımda'nın kendi ürünleri kalır)
+                if (Compliance::bannedCategories() && ($tree = app()->container->get('vendor.compliance')->bannedCategoryTree())) {
+                    $where[] = '(p.category_id NOT IN (' . implode(',', $tree) . ') OR p.vendor_id = ' . (int) app()->container->get('vendors')->platformId() . ')';
+                }
             }
             if (!empty($f['max_ship_days'])) {
                 $where[] = '(CASE WHEN p.ship_days > 0 THEN p.ship_days ELSE COALESCE((SELECT sv.ship_days FROM vendors sv WHERE sv.id = p.vendor_id), 2) END) <= :msd';
@@ -522,6 +526,7 @@ final class Module extends BaseModule
         $r->group('/satici-paneli/sorular', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [PanelQuestionsController::class, 'index']);
             $r->post('/{id:int}', [PanelQuestionsController::class, 'answer'])->middleware('throttle:60,600');
+            $r->post('/{id:int}/bildir', [PanelQuestionsController::class, 'report'])->middleware('throttle:30,600');
         });
         $r->group('/satici-paneli/degerlendirmeler', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [PanelReviewsController::class, 'index']);
@@ -587,6 +592,8 @@ final class Module extends BaseModule
             $r->get('', [CommissionController::class, 'index'])->name('admin.commission');
             $r->post('', [CommissionController::class, 'save']);
             $r->post('/sil/{category:int}', [CommissionController::class, 'delete']);
+            $r->post('/kapali', [CommissionController::class, 'banCategory']);
+            $r->post('/kapali/sil/{category:int}', [CommissionController::class, 'unbanCategory']);
         });
         $r->group('/yonetim/mutabakat', ['auth', 'perm:vendor.payouts'], function (Router $r) {
             $r->get('', [ReconciliationController::class, 'index']);

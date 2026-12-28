@@ -125,6 +125,20 @@ final class CheckoutController extends StoreController
     }
 
     /** Sipariş anında saklanan metin (değişmez). */
+    /** Müşteri: satıcının iade reddi için eklediği fotoğraf (siparişin takip bağlantısıyla). */
+    public function returnEvidence(Request $r): Response
+    {
+        $o = $this->orders()->findByToken($r->param('token'));
+        $rr = $o ? $this->app->db()->first('SELECT seller_photos FROM return_requests WHERE id = ? AND order_id = ?', [(int) $r->param('id'), $o['id']]) : null;
+        $list = $rr ? (json_decode((string) ($rr['seller_photos'] ?? ''), true) ?: []) : [];
+        $path = Returns::photoPath($this->app, (string) ($list[(int) $r->param('n')] ?? ''));
+        if (!$path) {
+            throw new HttpException(404);
+        }
+        return new Response((string) file_get_contents($path), 200, ['Content-Type' => (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path),
+            'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+    }
+
     public function orderDocument(Request $r): Response
     {
         $o = $this->orders()->findByToken($r->param('token'));

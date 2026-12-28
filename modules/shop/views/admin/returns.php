@@ -9,6 +9,7 @@
         <p><strong><?= e($rr['item_name'] ?? '') ?></strong><?= $rr['variant_label'] ? ' (' . e($rr['variant_label']) . ')' : '' ?> × <?= (int) $rr['qty'] ?> · <?= e($rr['customer_name']) ?> (<?= e($rr['email']) ?>)</p>
         <p>Sebep: <strong><?= e($rr['reason']) ?></strong><?= $rr['customer_note'] !== '' ? ' · ' . e($rr['customer_note']) : '' ?></p>
         <?php $photos = json_decode((string) ($rr['photos'] ?? ''), true) ?: []; if ($photos): ?><p>Fotoğraflar: <?php foreach ($photos as $n => $_): ?><a href="<?= e(url('/yonetim/iadeler/' . $rr['id'] . '/foto/' . $n)) ?>" target="_blank" rel="noopener">Fotoğraf <?= $n + 1 ?></a> <?php endforeach; ?></p><?php endif; ?>
+        <?php $evidence = json_decode((string) ($rr['seller_photos'] ?? ''), true) ?: []; if ($evidence): ?><p>Satıcının ret kanıtı: <?php foreach ($evidence as $n => $_): ?><a href="<?= e(url('/yonetim/iadeler/' . $rr['id'] . '/foto/' . $n . '?kanit=1')) ?>" target="_blank" rel="noopener">Fotoğraf <?= $n + 1 ?></a> <?php endforeach; ?></p><?php endif; ?>
         <?php if (($rr['reject_reason'] ?? '') !== ''): ?><p class="text-danger">Ret sebebi: <?= e($rr['reject_reason']) ?><?= ($rr['decided_by'] ?? '') === 'seller' ? ' (satıcı)' : '' ?></p><?php endif; ?>
         <?php if (($rr['decided_by'] ?? '') === 'auto'): ?><p class="muted small">Satıcı süresi içinde yanıtlamadığı için kendiliğinden onaylandı.</p><?php endif; ?>
         <form class="form grid-2" method="post" action="<?= e(url('/yonetim/iadeler/' . $rr['id'])) ?>">

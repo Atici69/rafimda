@@ -19,6 +19,10 @@
             <button class="btn btn-primary">Cevapla</button>
         </form>
     <?php endif; ?>
+    <?php if (class_exists(\Sp\Modules\Growth\Growth::class)): ?><details class="small"><summary>Uygunsuz soruyu bildir</summary>
+        <form method="post" action="<?= e(url('/satici-paneli/sorular/' . $q['id'] . '/bildir')) ?>"><?= csrf_field() ?>
+            <select name="reason" required aria-label="Bildirme sebebi"><option value="">Sebep seçin</option><?php foreach (\Sp\Modules\Growth\Growth::REPORT_REASONS as $k => $l): if ($k === 'wrong') { continue; } ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select>
+            <button class="btn btn-sm">Bildir</button></form></details><?php endif; ?>
 </section>
 <?php endforeach; ?>
 <?php if (!$rows): ?><section class="card muted">Bu listede soru yok.</section><?php endif; ?>

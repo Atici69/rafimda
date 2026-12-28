@@ -68,9 +68,46 @@ final class Growth
     }
 
     /** @return list<array<string, mixed>> */
+    public const REPORT_REASONS = ['offensive' => 'Hakaret veya uygunsuz dil', 'personal' => 'Kişisel bilgi içeriyor', 'unrelated' => 'Ürünle ilgisi yok',
+        'wrong' => 'Yanlış veya yanıltıcı cevap', 'ad' => 'Reklam veya başka siteye yönlendirme'];
+    /** Bu kadar bildirimde soru-cevap yayından kalkar, yönetim inceler. Satıcının bildirimi tek başına yeter. */
+    public const REPORT_LIMIT = 3;
+
+    /** Soru-cevabı bildir. @param string $reporter müşteri no, IP özeti ya da "v{satıcı no}" @return string|null hata */
+    public function reportQuestion(int $id, string $reporter, string $reason, bool $bySeller = false): ?string
+    {
+        if (!isset(self::REPORT_REASONS[$reason])) {
+            return 'Bildirme sebebini seçin.';
+        }
+        $db = $this->db();
+        $q = $db->first("SELECT id, status FROM product_questions WHERE id = ? AND status IN ('new', 'answered')", [$id]);
+        if (!$q) {
+            return 'Soru bulunamadı.';
+        }
+        try {
+            $db->insert('question_reports', ['question_id' => $id, 'reporter' => mb_substr($reporter, 0, 64), 'reason' => $reason, 'created_at' => $db->now()]);
+        } catch (\Throwable) {
+            return null;   // aynı kişinin ikinci bildirimi sayılmaz
+        }
+        $n = (int) $db->value('SELECT COUNT(*) FROM question_reports WHERE question_id = ?', [$id]);
+        $db->update('product_questions', ['reports' => $n, 'updated_at' => $db->now()] + ($bySeller || $n >= self::REPORT_LIMIT ? ['status' => 'reported'] : []), ['id' => $id]);
+        return null;
+    }
+
+    /** Yönetim: bildirilen soruyu yayına geri alır (bildirimler sıfırlanır). */
+    public function restoreQuestion(int $id): void
+    {
+        $db = $this->db();
+        $q = $db->first("SELECT id, answer FROM product_questions WHERE id = ? AND status = 'reported'", [$id]);
+        if ($q) {
+            $db->query('DELETE FROM question_reports WHERE question_id = ?', [$id]);
+            $db->update('product_questions', ['status' => trim((string) $q['answer']) !== '' ? 'answered' : 'new', 'reports' => 0, 'updated_at' => $db->now()], ['id' => $id]);
+        }
+    }
+
     public function publicQuestions(int $productId): array
     {
-        return $this->db()->all("SELECT name, question, answer, answered_at FROM product_questions WHERE product_id = ? AND status = 'answered' AND public = 1 ORDER BY answered_at DESC LIMIT 30", [$productId]);
+        return $this->db()->all("SELECT id, name, question, answer, answered_at FROM product_questions WHERE product_id = ? AND status = 'answered' AND public = 1 ORDER BY answered_at DESC LIMIT 30", [$productId]);
     }
 
     /* ============================================================ koleksiyonlar */

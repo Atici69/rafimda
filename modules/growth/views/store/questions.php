@@ -8,6 +8,10 @@ $seller = $seller !== '' ? $seller : (string) setting('site.name', 'Rafımda'); 
         <article class="qa-item">
             <p class="qa-q"><b>Soru:</b> <?= nl2br(e($q['question'])) ?> <span class="muted small">· <?= e(mb_substr((string) $q['name'], 0, 1)) ?>***</span></p>
             <p class="qa-a"><b><?= e($seller) ?>:</b> <?= nl2br(e($q['answer'])) ?></p>
+            <?php if (!empty($q['id'])): ?><details class="rv-report small"><summary>Bildir</summary>
+                <form method="post" action="<?= e(url('/soru/' . $q['id'] . '/bildir')) ?>"><?= csrf_field() ?>
+                    <select name="reason" required aria-label="Bildirme sebebi"><option value="">Sebep seçin</option><?php foreach (\Sp\Modules\Growth\Growth::REPORT_REASONS as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select>
+                    <button class="btn btn-sm">Gönder</button></form></details><?php endif; ?>
         </article>
     <?php endforeach; ?>
     <form class="rv-form" method="post" action="<?= e(url('/urun/' . $p['id'] . '/soru')) ?>">

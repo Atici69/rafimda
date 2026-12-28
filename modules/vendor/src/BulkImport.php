@@ -212,7 +212,7 @@ final class BulkImport
         if ($data['barcode'] !== '' && !preg_match('/^[0-9A-Za-z\-]{6,40}$/', $data['barcode'])) {
             return ['created' => false, 'error' => 'Barkod 6-40 karakter, harf ve rakam olmalı.', 'warnings' => []];
         }
-        if ($why = $this->app->container->get('vendor.compliance')->checkProduct($vendorId, $nameV, ($first['Açıklama'] ?? '') . ' ' . ($first['Kısa açıklama'] ?? ''), (int) $data['brand_id'])) {
+        if ($why = $this->app->container->get('vendor.compliance')->checkProduct($vendorId, $nameV, ($first['Açıklama'] ?? '') . ' ' . ($first['Kısa açıklama'] ?? ''), (int) $data['brand_id'], $categoryId)) {
             return ['created' => false, 'error' => $why, 'warnings' => []];
         }
         if (!$existing && (bool) $db->value('SELECT docs_expired FROM vendors WHERE id = ?', [$vendorId])) {
