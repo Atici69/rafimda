@@ -124,6 +124,7 @@ final class Security
             }
         });
         Activity::log($approve ? 'vendor.iban_approved' : 'vendor.iban_rejected', 'vendor', (int) $req['vendor_id'], ['request' => $requestId]);
+        $this->app->container->get('vendor.compliance')->record((int) $req['vendor_id'], 'iban', $approve ? 'approved' : 'rejected', $note, 0, 'req:' . $requestId, $adminId);
         $v = $this->app->container->get('vendors')->find((int) $req['vendor_id']);
         $this->app->container->get('vendor.mail')->send((string) $v['email'], $approve ? 'IBAN değişikliğiniz onaylandı' : 'IBAN değişikliği talebiniz onaylanmadı', 'iban-result',
             ['v' => $v, 'approved' => $approve, 'note' => $note, 'iban' => (string) $new['iban']]);

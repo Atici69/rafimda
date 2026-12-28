@@ -390,7 +390,7 @@ Satıcı başvurusu, onay, panel ve personel rolleri Rafımda’da hazır; eksik
 | Elle inceleme, onay, sebepli ret, eksik belgede yeniden yükleme | İkisi | Var (yeniden yükleme doğrulanmalı) | — | — |
 | Satıcı tipleri: standart, kadın girişimci, yerel üretici (destek ve indirim programları) | Hepsiburada | Yok | Küçük | Sonra |
 | Resmi satıcı ve yetkili satıcı işaretleri (marka sahibi ve yetkili bayi) | Trendyol | Yok | Küçük | Sonra |
-| Marka yetki belgesi yükleme ve marka bazlı satış izni | Trendyol | Yok | Orta | Açılış |
+| Marka yetki belgesi yükleme ve marka bazlı satış izni | Trendyol | ✓ Var (PR #UYUM) | Orta | Açılış |
 | Ayrı satıcı paneli girişi ve şifre yenileme | İkisi | Var | — | — |
 | SMS ile iki adımlı giriş | Trendyol | ✓ Var (PR #3, PR #4: kod SMS ile, açık firma yoksa e-postayla) | Orta | Açılış |
 | Personel ve roller (sahip, yönetici, ürün, sipariş-kargo, muhasebe) | İkisi | Var | — | — |
@@ -398,7 +398,7 @@ Satıcı başvurusu, onay, panel ve personel rolleri Rafımda’da hazır; eksik
 | Entegratör kullanıcısı (üçüncü parti yazılıma erişim) | İkisi | Yok | Küçük | Sonra |
 | Profil bölümleri: adres, iletişim, şirket, banka, teslimat ve iade profili | İkisi | Kısmen (banka, ünvan, vergi yönetimde değişiyor) | Küçük | Açılış |
 | IBAN değişikliğinde ek doğrulama ve bekleme | — (dolandırıcılığa karşı önerim) | ✓ Var (PR #3: belgeyle talep, yönetici onayı, kayıtlı adrese uyarı) | Küçük | Açılış |
-| Belge süresi ve bilgi güncelliği takibi, süresi geçince uyarı ve sınırlama | — (yönetmelik) | Yok | Orta | Açılış |
+| Belge süresi ve bilgi güncelliği takibi, süresi geçince uyarı ve sınırlama | — (yönetmelik) | ✓ Var (PR #UYUM) | Orta | Açılış |
 | Tatil modu (mağazayı geçici kapatma) | Trendyol (doğrulanmadı) | ✓ Var (PR #5: en çok 60 gün, süre bitince ürünler satışa döner) | Küçük | Açılış |
 | Mağaza tasarımı: logo, kapak, slider, öne çıkan ürünler | Trendyol | Kısmen (logo ve tanıtım) | Orta | Sonra |
 | Mağaza sekmeleri: mağaza, avantajlı ürünler, tüm ürünler, satıcı profili | Hepsiburada | Kısmen | Küçük | Sonra |
@@ -584,7 +584,7 @@ Hakediş defteri, 15 günlük bekleme, toplu ödeme listesi ve mutabakat Rafımd
 | İhlal puanı: 12 puan 2 gün, 24 puan 5 gün, 36 puan 7 gün kapatma, 48 puan süresiz | Trendyol | Yok | Orta | Sonra |
 | Cezaya 3 iş günü içinde itiraz | Trendyol | Yok | Küçük | Sonra |
 | Tekrarda komisyon artışı, görünürlük düşüşü, riskli satıcı işareti | Hepsiburada | Yok | Küçük | Sonra |
-| Sahte belge, sahte ürün gibi durumlarda kalıcı kapatma | İkisi | Kısmen (askıya alma var) | Küçük | Açılış |
+| Sahte belge, sahte ürün gibi durumlarda kalıcı kapatma | İkisi | ✓ Var (PR #UYUM) | Küçük | Açılış |
 
 ### API ve entegrasyon
 
@@ -612,11 +612,11 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 |---|---|---|---|---|
 | Satıcı başvuru kuyruğu, onay, ret, askıya alma | İkisi | Var | — | — |
 | Ürün onay kuyruğu ve ret sebebi | İkisi | Var | — | — |
-| Yasaklı kelime, yasaklı ürün ve kategori listesi | İkisi | Yok | Küçük | Açılış |
+| Yasaklı kelime, yasaklı ürün ve kategori listesi | İkisi | ◐ Kısmen: yasaklı kelime listesi var, kategori yasağı yok (PR #UYUM) | Küçük | Açılış |
 | Kopya ilan ve sahte marka tespiti | İkisi | Yok | Orta | Sonra |
 | Görsel kalite kontrolü (beyaz zemin, çözünürlük, filigran) | İkisi | Kısmen (filigran modülü var) | Küçük | Sonra |
 | Kategori ve özellik yönetimi (özellik, değer, zorunlu, varyant, filtre) | İkisi | Kısmen ✓ (PR #2: özellik, değer, zorunlu, filtre; varyant bağlantısı yok) | Büyük | Açılış |
-| Marka yönetimi, marka sahibi ve yetkili satıcı kaydı | İkisi | Kısmen (marka var) | Küçük | Açılış |
+| Marka yönetimi, marka sahibi ve yetkili satıcı kaydı | İkisi | ✓ Var (PR #UYUM) | Küçük | Açılış |
 | Yorum ve soru moderasyonu, bildirilen içerik | İkisi | Kısmen ✓ (PR #15: bildirilen yorumlar sekmesi; soruda bildirme yok) | Küçük | Açılış |
 | Fiyat denetimi: aşırı fiyat, sahte indirim (önce yükseltip indirim gösterme) | İkisi | Kısmen (fiyat denetimi kodu Süpürgeci’ye özel) | Orta | Sonra |
 
@@ -629,7 +629,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | İade itirazında Rafımda’nın hakemliği | İkisi | Yok | Orta | Sonra |
 | Müşteri destek kuyruğu: talep, sipariş üzerinden işlem, süre hedefi, öncelikli müşteri | İkisi | ✓ Var (PR #16: siparişe bağlı talep, ilk yanıt hedefi, süresi geçenler, öncelik, atama, iç not) | Orta | Açılış |
 | Satıcı destek talepleri | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
-| Tüm kararların doğrulanabilir kaydı (kim, ne zaman, neden) | İkisi (yönetmelik) | Kısmen (genel işlem günlüğü var) | Küçük | Açılış |
+| Tüm kararların doğrulanabilir kaydı (kim, ne zaman, neden) | İkisi (yönetmelik) | ✓ Var (PR #UYUM) | Küçük | Açılış |
 
 ### Dolandırıcılık ve risk
 
@@ -639,7 +639,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Sahte yorum tespiti | İkisi | Yok | Orta | Sonra |
 | Riskli satıcı işareti ve izleme | Hepsiburada | Yok | Küçük | Sonra |
 | IBAN değişikliği, çok hızlı büyüyen yeni satıcı, ani fiyat düşüşü uyarıları | — (önerim) | Kısmen ✓ (PR #3: IBAN değişikliği onaya bağlı; diğer uyarılar yok) | Küçük | Açılış |
-| Hakedişte şüpheli satıcının ödemesini bekletme | İkisi | Kısmen (elle ödeme) | Küçük | Açılış |
+| Hakedişte şüpheli satıcının ödemesini bekletme | İkisi | ✓ Var (PR #UYUM) | Küçük | Açılış |
 
 ### Kurallar ve şeffaflık
 

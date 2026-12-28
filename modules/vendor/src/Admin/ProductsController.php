@@ -71,6 +71,7 @@ final class ProductsController extends AdminController
         $db->update('products', ['approval_status' => 'approved', 'reject_reason' => '', 'active' => $active, 'vendor_paused' => $live ? 0 : 1, 'approved_at' => $db->now(),
             'updated_at' => $db->now()], ['id' => $id]);
         $this->app->events()->dispatch('product.updated', ['id' => $id]);
+        $this->app->container->get('vendor.compliance')->record((int) $db->value('SELECT vendor_id FROM products WHERE id = ?', [$id]), 'product', 'approved', '', $id);
         return $live;
     }
 
@@ -99,6 +100,7 @@ final class ProductsController extends AdminController
         $db->update('products', ['approval_status' => 'rejected', 'reject_reason' => $reason, 'active' => 0, 'updated_at' => $db->now()], ['id' => $id]);
         $this->app->container->get('catalog')->flush();
         Activity::log('vendor.product_rejected', 'product', $id, ['reason' => $reason]);
+        $this->app->container->get('vendor.compliance')->record((int) $db->value('SELECT vendor_id FROM products WHERE id = ?', [$id]), 'product', 'rejected', $reason, $id);
         $this->app->session()->flash('Ürün reddedildi.');
         return $this->back($r, '/yonetim/satici-urunleri');
     }
