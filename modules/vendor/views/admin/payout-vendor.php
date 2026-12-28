@@ -1,6 +1,7 @@
 <?php /** @var array $v @var array $balance @var array $rows @var int $page @var int $pages */
 use Sp\Modules\Vendor\Ledger;
 ?>
+<p class="small"><a href="<?= e(url('/yonetim/hakedisler/satici/' . $v['id'] . '/ekstre')) ?>">Hesap ekstresi (Excel)</a> · <a href="<?= e(url('/yonetim/komisyon-faturalari')) ?>">Komisyon faturaları</a></p>
 <div class="layout-2">
 <div>
 <section class="card"><h2>Defter</h2><div class="table-wrap"><table class="table">
