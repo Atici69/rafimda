@@ -11,7 +11,14 @@ $disc = Catalog::discountPercent($p);
 $inStock = Catalog::inStock($p);
 $compare = Catalog::comparePrice($p);
 $free = (float) app()->events()->filter('storefront.product_free_limit', $store->freeShippingLimit(), ['product' => $p]);
-$noReturn = (int) ($p['category_id'] ?? 0) && (bool) app()->db()->value('SELECT no_return FROM categories WHERE id = ?', [(int) $p['category_id']]);
+$noReturn = false;   // cayma hakkı olmayan kategori (sütun mağaza modülüyle gelir)
+if ((int) ($p['category_id'] ?? 0)) {
+    try {
+        $noReturn = (bool) app()->db()->value('SELECT no_return FROM categories WHERE id = ?', [(int) $p['category_id']]);
+    } catch (\Throwable) {
+        $noReturn = false;
+    }
+}
 $wa = $store->whatsappLink('Merhaba, bu ürün hakkında bilgi almak istiyorum: ' . $p['name'] . ' (' . $p['sku'] . ') ' . Catalog::productUrl($p));
 $exchangeDays = setting_int('store.exchange_days', 14, 1);
 $variants = array_values(array_filter($p['variants'], fn($v) => $v['active']));
