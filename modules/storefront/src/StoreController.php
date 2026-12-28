@@ -95,7 +95,7 @@ class StoreController extends Controller
         // Cihaz köklerinin altında marka adını taşıyan kategori (ör. Robot Süpürgeler › Roborock): markanın bütün ürünleri
         // marka sayfasında, Robot / Dikey / Yedek Parça başlıklarıyla durur
         $hub = new \Sp\Modules\Catalog\BrandHub($this->app);
-        if ($brandOf = $hub->brandForCategory($c)) {
+        if ((new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied() && ($brandOf = $hub->brandForCategory($c))) {
             return Response::redirect(url('/marka/' . $brandOf['slug']), 301);
         }
         $all = $this->catalog()->categories();
@@ -129,8 +129,10 @@ class StoreController extends Controller
         }
         // Markanın bütün ürünleri: Robot Süpürge, Dikey Süpürge ve Yedek Parça başlıkları (?bolum=robot|dikey|parca)
         $hub = new \Sp\Modules\Catalog\BrandHub($this->app);
-        $scopes = $hub->scopes($b);
-        $counts = $hub->counts($b);
+        // eski tek mağaza düzeni uygulanmamışsa (pazaryeri) marka sayfası düz marka filtresidir
+        $legacy = (new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied();
+        $scopes = $legacy ? $hub->scopes($b) : [];
+        $counts = $legacy ? $hub->counts($b) : [];
         $section = $r->str('bolum');
         if (!isset($counts[$section])) {
             $section = '';

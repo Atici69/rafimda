@@ -239,6 +239,9 @@ final class Storefront
     private function mixedShowcase(array $f, int $limit): array
     {
         $layout = new \Sp\Modules\Catalog\CategoryLayout($this->app);
+        if (!$layout->applied()) {
+            return [];   // pazaryeri: eski tek mağaza (süpürge) vitrin karışımı yok
+        }
         $robot = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::ROBOT);
         $dikey = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::DIKEY);
         $rParts = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::ROBOT_PARTS);
@@ -351,6 +354,9 @@ final class Storefront
      */
     public function bigCategories(): array
     {
+        if (!(new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied()) {
+            return [];   // pazaryerinde süpürge kartları yok
+        }
         $all = $this->catalog()->categories();
         $out = [];
         foreach (self::BIG_CATEGORIES as $slug => $tagline) {
@@ -431,7 +437,8 @@ final class Storefront
             $since = date('Y-m-d H:i:s', time() - 30 * 86400);
             $sold = "SELECT p.%s AS id, SUM(oi.qty) AS n FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id
                 WHERE o.payment_status = 'paid' AND o.created_at >= ? AND p.%s > 0 GROUP BY p.%s ORDER BY n DESC LIMIT " . (int) $limit;
-            $brandIds = array_column($db->all(sprintf($sold, 'brand_id', 'brand_id', 'brand_id'), [$since]), 'id');
+            $hasOrders = $db->tableExists('order_items');
+            $brandIds = $hasOrders ? array_column($db->all(sprintf($sold, 'brand_id', 'brand_id', 'brand_id'), [$since]), 'id') : [];
             if (count($brandIds) < 4) {
                 $brandIds = array_column($db->all('SELECT brand_id AS id, COUNT(*) AS n FROM products WHERE active = 1 AND brand_id > 0 GROUP BY brand_id ORDER BY n DESC LIMIT ' . (int) $limit), 'id');
             }
@@ -443,7 +450,7 @@ final class Storefront
             }
             $all = $this->catalog()->categories();
             $filled = $this->catalog()->filledCategoryIds();
-            $catIds = array_column($db->all(sprintf($sold, 'category_id', 'category_id', 'category_id'), [$since]), 'id');
+            $catIds = $hasOrders ? array_column($db->all(sprintf($sold, 'category_id', 'category_id', 'category_id'), [$since]), 'id') : [];
             if (count($catIds) < 4) {
                 $catIds = array_column($db->all('SELECT category_id AS id, COUNT(*) AS n FROM products WHERE active = 1 AND category_id > 0 GROUP BY category_id ORDER BY n DESC LIMIT ' . (int) $limit), 'id');
             }

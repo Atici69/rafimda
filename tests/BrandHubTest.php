@@ -46,6 +46,7 @@ final class BrandHubTest extends TestCase
     public function testBrandPageShowsAllSectionsAndBrandCategoryRedirects(): void
     {
         $app = $this->installedApp(['system', 'media', 'catalog', 'shop', 'storefront']);
+        $app->settings()->set('catalog.layout_applied', '1');   // eski tek mağaza (süpürge) düzeni: marka bölümleri yalnızca o düzende
         $robot = $this->cat($app, 'Robot Süpürgeler', 0, 'robot-supurgeler');
         $dikey = $this->cat($app, 'Dikey Süpürgeler', 0, 'dikey-supurgeler');
         $parts = $this->cat($app, 'Robot Süpürge Yedek Parçaları', 0, 'robot-supurge-yedek-parcalari');
