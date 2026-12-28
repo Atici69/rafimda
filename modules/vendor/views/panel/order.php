@@ -19,7 +19,7 @@ use Sp\Modules\Vendor\Split;
             <tr><td>Ürün tutarı</td><td class="right"><?= e(money((float) $vo['items_total'])) ?></td></tr>
             <tr><td>Müşterinin ödediği kargo</td><td class="right"><?= e(money((float) $vo['shipping_total'])) ?></td></tr>
             <tr><td>Komisyon</td><td class="right">−<?= e(money((float) $vo['commission_total'])) ?></td></tr>
-            <tr><td>Rafımda kargo bedeli</td><td class="right">−<?= e(money((float) $vo['cargo_cost'])) ?></td></tr>
+            <tr><td>Rafımda kargo bedeli<?= (float) ($vo['desi'] ?? 0) > 0 ? ' (' . e(rtrim(rtrim(number_format((float) $vo['desi'], 2, ',', ''), '0'), ',')) . ' desi)' : '' ?></td><td class="right">−<?= e(money((float) $vo['cargo_cost'])) ?></td></tr>
             <tr><td><strong>Hakedişiniz</strong></td><td class="right"><strong><?= e(money((float) $vo['net_total'])) ?></strong></td></tr>
         </table>
         <?php if ($vo['payout_available_at']): ?><p class="muted small">Hakediş <?= e(date('d.m.Y', strtotime((string) $vo['payout_available_at']))) ?> tarihinde ödenebilir olur.</p><?php endif; ?>
@@ -28,6 +28,7 @@ use Sp\Modules\Vendor\Split;
     <?php if ($vo['status'] === 'processing'): ?>
         <section class="card">
             <h2>Kargoya ver</h2>
+            <?php if ($vo['ship_by']): $late = strtotime((string) $vo['ship_by']) < time(); ?><p class="<?= $late ? 'text-danger' : '' ?>">Son kargoya veriliş: <strong><?= e(date('d.m.Y', strtotime((string) $vo['ship_by']))) ?></strong><?= $late ? ' (gecikti)' : '' ?></p><?php endif; ?>
             <p>Gönderiyi <strong><?= e($carrierLabel ?: 'Rafımda anlaşmalı kargo') ?></strong> ile verin<?php if ($cargoCode !== ''): ?>; anlaşma kodu: <strong><?= e($cargoCode) ?></strong><?php endif; ?>. Kargo bedeli hakedişinizden düşülür.</p>
             <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
                 <input type="hidden" name="action" value="ship">

@@ -97,12 +97,14 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
     Kalan: "varyant oluşturan" işaretinden satıcı formunda otomatik varyant (satıcı varyantları işiyle birlikte).
 15. Kısmen ✓ **Ürün yalnızca en alt kategoriye** eklenir (satıcı ve yönetim formu; ayar `catalog.leaf_only`). 4 seviyeli Trendyol ağacının verisi ayrıca hazırlanıyor.
 16. ✓ **Ürün sayfasında satıcı adı.**
-17. **Ürünü/satıcıyı şikâyet et** düğmesi ve yönetim ekranı. (Küçük)
-18. **Sıralama kuralları** yazılı olarak (vitrin ve arama nasıl sıralanıyor). (Küçük)
-19. **Tahmini teslim tarihi** (satıcının kargoya veriş süresi + kargo süresi). (Orta)
-20. **Desi tablosu:** Rafımda kargo anlaşmasına göre desiye göre kargo bedeli (şimdilik paket başına tek tutar). (Küçük-Orta)
-21. **Satıcı girişinde SMS ile iki adımlı doğrulama.** (Orta)
-22. ✓ **Tahsilat ve hakediş mutabakatı** (hakediş ekranında); ödeme kuruluşu kesintileri ve banka hareketiyle eşleştirme sonraki iş.
+17. ✓ **Ürünü/satıcıyı şikâyet et:** ürün sayfasında form, yönetimde Şikâyetler, satıcıya iletme, yanıt süresi, gerekçeli karar. Satıcı kimliği ürün ve mağaza sayfasında.
+18. ✓ **Sıralama kuralları** sayfası (`siralama-kurallari`). "Reklam" etiketi reklam alanlarıyla birlikte gelecek.
+19. ✓ **Tahmini teslim tarihi** ve ürün/mağaza bazlı kargoya veriliş süresi, son kargo tarihi, gecikme uyarısı.
+20. ✓ **Desi tablosu:** Pazaryeri › Kargo desi tablosu; satıcıdan düşülen kargo bedeli desiye göre.
+21. ✓ **Satıcı girişinde doğrulama kodu** (SMS firması bağlanınca SMS, o zamana kadar e-posta) ve onaylı IBAN değişikliği.
+22. ✓ **Tahsilat ve hakediş mutabakatı:** hakediş ekranında özet, Pazaryeri › Günlük mutabakat'ta gün gün yatan tutar ve kesinti eşleştirmesi.
+
+Tam özellik listesi (Trendyol ve Hepsiburada'nın her özelliği, ~330 satır): [docs/BACKLOG.md](BACKLOG.md). Sıra: önce "Açılış" satırları, sonra "Sonra", sonra "İleride" ve "Onları geçmek için".
 
 ### Açılıştan kısa süre sonra
 

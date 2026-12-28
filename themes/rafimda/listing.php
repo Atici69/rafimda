@@ -71,6 +71,7 @@ $pageUrl = function (int $n) use ($query) {
                 </div>
             </div>
             <?php if (!empty($intro)): ?><p class="muted" style="margin-top:-6px"><?= e($intro) ?></p><?php endif; ?>
+            <?= $topHtml ?? '' /* modülün kendi kaçışladığı ek bilgi (ör. mağaza sayfasında satıcı bilgileri) */ ?>
             <?php if (!empty($lead)): ?><p class="muted" style="margin-top:-6px"><?= e($lead) ?></p><?php endif; ?>
             <?php if (!empty($chips)): ?>
                 <div class="subcats chips"><?php foreach ($chips as $ch): ?><a href="<?= e($ch['url']) ?>" class="<?= $ch['active'] ? 'is-on' : '' ?>" <?= $ch['active'] ? 'aria-current="page"' : '' ?>><?= e($ch['label']) ?></a><?php endforeach; ?></div>

@@ -15,6 +15,7 @@
     <p class="help">Banka hesabındaki para; satıcılara borç, teslim bekleyen paketler ve Rafımda'nın kendi satışı ile net komisyonun toplamını karşılamalıdır. Ödeme kuruluşu kesintileri bu tabloya dahil değildir.</p>
 </section>
 <section class="card">
+    <p class="muted small">Günlük tahsilat kontrolü: <a href="<?= e(url('/yonetim/mutabakat')) ?>">Günlük mutabakat</a> · Kargo fiyatları: <a href="<?= e(url('/yonetim/desi-tablosu')) ?>">Desi tablosu</a></p>
     <div class="card-head"><h2>Ödenebilir hakedişler</h2><a class="btn btn-ghost" href="<?= e(url('/yonetim/hakedisler/disa-aktar')) ?>">Banka listesi (CSV)</a></div>
     <div class="table-wrap"><table class="table">
         <thead><tr><th>Satıcı</th><th>IBAN</th><th class="right">Ödenebilir</th><th></th></tr></thead>

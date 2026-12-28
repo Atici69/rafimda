@@ -1,4 +1,4 @@
-<?php /** @var array $v @var array $docs @var array $users @var array $balance @var array|null $inviter @var string $mainCategory @var array $stats */
+<?php /** @var array $v @var array $docs @var array $users @var array $balance @var array|null $inviter @var string $mainCategory @var array $stats @var array|null $ibanRequest */
 use Sp\Modules\Vendor\Vendors;
 use Sp\Modules\Vendor\VendorAuth;
 ?>
@@ -20,6 +20,20 @@ use Sp\Modules\Vendor\VendorAuth;
             <tr><td>Davet eden</td><td><?= $inviter ? e($inviter['name']) : '-' ?></td></tr>
         </table>
     </section>
+    <?php if ($ibanRequest): ?>
+    <section class="card">
+        <h2>IBAN değişikliği talebi</h2>
+        <p>Kayıtlı: <?= e($ibanRequest['old']['iban'] ?? '') ?> (<?= e($ibanRequest['old']['iban_holder'] ?? '') ?>)<br>
+            İstenen: <strong><?= e($ibanRequest['new']['iban'] ?? '') ?></strong> (<?= e($ibanRequest['new']['iban_holder'] ?? '') ?>)<br>
+            <span class="muted small"><?= e(date('d.m.Y H:i', strtotime((string) $ibanRequest['created_at']))) ?></span></p>
+        <p class="muted small">Hesap sahibinin ticari ünvanla aynı olduğunu belgeden kontrol edin; onaydan önce satıcıyı kayıtlı telefonundan arayıp doğrulayın.</p>
+        <form method="post" action="<?= e(url('/yonetim/saticilar/iban-talebi/' . $ibanRequest['id'])) ?>" target="_blank"><?= csrf_field() ?><input type="hidden" name="islem" value="belge"><button class="btn btn-ghost btn-sm">Belgeyi aç</button></form>
+        <form class="form" method="post" action="<?= e(url('/yonetim/saticilar/iban-talebi/' . $ibanRequest['id'])) ?>"><?= csrf_field() ?>
+            <label>Not (ret için zorunlu)<input name="note" maxlength="1000"></label>
+            <div class="form-actions"><button class="btn btn-primary" name="islem" value="onayla">Onayla</button> <button class="btn btn-danger" name="islem" value="reddet">Reddet</button></div>
+        </form>
+    </section>
+    <?php endif; ?>
     <section class="card">
         <h2>Belgeler</h2>
         <ul><?php foreach ($docs as $d): ?><li><a href="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/belge/' . $d['id'])) ?>" target="_blank" rel="noopener"><?= e(Vendors::DOCUMENTS[$d['kind']] ?? $d['kind']) ?></a> <span class="muted small"><?= e($d['original_name']) ?> · <?= e(number_format($d['size'] / 1024, 0, ',', '.')) ?> KB</span></li><?php endforeach; ?>

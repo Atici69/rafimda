@@ -66,10 +66,32 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 | Satıcı ürünleri onaylansın | açık |
 | Rafımda anlaşmalı kargo firması (kod) | boş (ör. `aras`) |
 | Rafımda kargo anlaşma kodu | boş |
-| Paket başına kargo bedeli (satıcıdan düşülür) | 0 |
+| Paket başına sabit kargo bedeli (desi tablosu boşsa) | 0 |
+| Satıcı girişinde doğrulama kodu | açık |
+| Kargo süresi en az / en çok (tahmini teslim için) | 1 / 3 iş günü |
+| Satıcının şikâyete yanıt süresi | 3 iş günü |
 | Davetliye komisyon indirimi / süresi | 2 puan / 365 gün |
 | Davet edene satış payı / süresi | %2 / 365 gün |
 | Satıcı sözleşmesi sürümü | 1 |
+
+## Uyum ve güvenlik (28 Aralık 2026)
+
+- **Satıcı kimliği:** ürün sayfasında "Satıcı bilgileri" ve mağaza sayfasının üstünde ünvan, vergi no, MERSİS, KEP, adres görünür.
+- **Şikâyet ve hak ihlali:** her ürün sayfasında "Şikâyet et" formu (sahte ürün, fikri mülkiyet, yanıltıcı içerik, yasaklı ürün, fiyat, diğer; belge eklenebilir).
+  Yönetim Pazaryeri › Şikâyetler'de inceler, satıcıya iletir (yanıt süresi iş günü olarak), satıcı panelinden yanıt verir, yönetim gerekçeli karar verir ve
+  gerekirse ürünü yayından kaldırır; şikâyet edene ve satıcıya e-posta gider.
+- **Sıralama kuralları:** kurulumda ve güncellemede "Sıralama kuralları" sayfası (adres `siralama-kurallari`) açılır, alt menüde Yardım grubunda görünür.
+- **Kargoya veriliş süresi ve tahmini teslim:** satıcı mağaza ayarında varsayılan süreyi, ürün formunda ürüne özel süreyi girer. Ürün sayfası
+  15:00'dan sonraki siparişi ertesi günden sayıp hafta sonunu atlayarak tahmini teslim aralığını gösterir. Her pakete "son kargo tarihi" yazılır;
+  geçen paketler panelde gecikmiş görünür.
+- **Desi tablosu:** Pazaryeri › Kargo desi tablosu. Paket desisi = ürün desisi × adet; satıcıdan düşülen kargo bedeli tablodan bulunur.
+  Tablo boşsa paket başına sabit bedel kullanılır.
+- **Satıcı girişinde doğrulama kodu:** şifreden sonra 6 haneli kod (10 dakika, 5 deneme). SMS firması `vendor.sms_send` kancasıyla bağlanınca kod
+  mağaza sahibinin başvurudaki telefonuna ya da personelin telefonuna gider; bağlanana kadar e-postayla gider.
+- **IBAN değişikliği:** satıcı Finans sayfasından belgeyle talep eder; kayıtlı e-posta adresine uyarı, yönetime bildirim gider. Yönetici satıcı
+  sayfasında belgeyi açıp onaylar ya da gerekçeyle reddeder. Onaylanana kadar ödemeler eski hesaba yapılır.
+- **Günlük mutabakat:** Pazaryeri › Günlük mutabakat. Yönetici ödeme kuruluşunun yatırdığı tutarı ve kesintisini gün gün girer; ekran son 30 günde
+  tahsilatla farkı, satıcılara doğan hakedişi ve yapılan ödemeleri gösterir.
 
 ## Bilinen sınırlar (bu sürüm)
 
@@ -81,4 +103,7 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   Kargo modülünün "ödeme alınınca gönderiyi otomatik oluştur" ayarı siparişin tamamı için tek gönderi açar; pazaryerinde kapalı tutun.
 - Satıcı puanı şimdilik satıcının ürün yorumlarının ortalaması; sipariş sonrası satıcı değerlendirmesi sonraki iş.
 - Satıcıya müşteri faturası kesme, Rafımda'nın komisyon faturası ve e-fatura bağlantısı sonraki iş.
+- SMS ile kod gönderimi için SMS firmasının bağlanması gerekiyor (firma ve API bilgisi seçilince eklenecek); o zamana kadar kod e-postayla gider.
+- Tahmini teslim tarihinde resmî tatiller sayılmıyor, yalnızca hafta sonu atlanıyor.
+- Şikâyette satıcının belgeyle itirazı ve kaldırılan ürünün yeniden yayını henüz yok.
 - Bütün testler SQLite ile; MySQL'de ve canlıda denenmedi.

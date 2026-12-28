@@ -124,19 +124,20 @@ final class ProductsController extends PanelController
             'warranty_months' => max(0, min(120, (int) $r->input('warranty_months', 24))), 'desi' => max(0, self::decimal($r->input('desi'))),
             'weight' => max(0, self::decimal($r->input('weight'))),
         ];
+        $shipDays = max(0, min(30, (int) $r->input('ship_days', 0)));
         $needsApproval = setting('vendor.product_approval', '1') === '1';
         $db = $this->app->db();
         if ($before) {
             // yayındaki ürün kaydedilince yayında kalır; satıcı yalnızca onaylı ürünü açıp kapatabilir
             $data['active'] = $before['approval_status'] === 'approved' && !$before['vendor_paused'] && $r->input('active') ? 1 : 0;
             $this->catalog()->save($data, $id);
-            $db->update('products', ['seller_sku' => $sellerSku] + ($before['approval_status'] === 'rejected' ? ['approval_status' => 'pending', 'reject_reason' => ''] : []), ['id' => $id]);
+            $db->update('products', ['seller_sku' => $sellerSku, 'ship_days' => $shipDays] + ($before['approval_status'] === 'rejected' ? ['approval_status' => 'pending', 'reject_reason' => ''] : []), ['id' => $id]);
             $msg = $before['approval_status'] === 'rejected' ? 'Ürün kaydedildi ve yeniden onaya gönderildi.' : 'Ürün kaydedildi.';
         } else {
             $data['active'] = $needsApproval ? 0 : 1;
             $data['sku'] = 'S' . $this->vendorId() . '-' . strtoupper(bin2hex(random_bytes(4)));
             $id = $this->catalog()->save($data);
-            $db->update('products', ['vendor_id' => $this->vendorId(), 'seller_sku' => $sellerSku, 'approval_status' => $needsApproval ? 'pending' : 'approved', 'reject_reason' => ''], ['id' => $id]);
+            $db->update('products', ['vendor_id' => $this->vendorId(), 'seller_sku' => $sellerSku, 'ship_days' => $shipDays, 'approval_status' => $needsApproval ? 'pending' : 'approved', 'reject_reason' => ''], ['id' => $id]);
             $msg = $needsApproval ? 'Ürün kaydedildi, onaydan sonra yayına girecek.' : 'Ürün yayına alındı.';
         }
         $this->app->container->get('catalog.attributes')->saveValues($id, $catId, $attrVals);

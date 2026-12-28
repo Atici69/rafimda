@@ -24,6 +24,7 @@ final class VendorTest extends TestCase
         $s->set('store.free_shipping_limit', '500');
         $s->set('store.shipping_fee', '50');
         $s->set('mail.admin_to', 'yonetim@test.local');
+        $s->set('vendor.two_factor', '0');
         $s->set('vendor.cargo_cost', '30');
         $s->set('vendor.cargo_carrier', 'aras');
         $s->set('vendor.cargo_code', 'RAF-ARAS-123');

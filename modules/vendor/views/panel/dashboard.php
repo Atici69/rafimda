@@ -1,5 +1,5 @@
 <?php /** @var array $counts @var array $products @var array|null $balance @var int $late @var array $vendor */ ?>
-<?php if ($late > 0): ?><div class="alert alert-warning"><?= $late ?> paket 2 günden uzun süredir hazırlanmayı bekliyor. <a href="<?= e(url('/satici-paneli/siparisler?durum=processing')) ?>">Siparişlere git</a></div><?php endif; ?>
+<?php if ($late > 0): ?><div class="alert alert-warning"><?= $late ?> paketin son kargoya veriliş tarihi geçti. <a href="<?= e(url('/satici-paneli/siparisler?durum=processing')) ?>">Siparişlere git</a></div><?php endif; ?>
 <?php if ($products['rejected'] > 0): ?><div class="alert alert-error"><?= $products['rejected'] ?> ürününüz onaylanmadı. <a href="<?= e(url('/satici-paneli/urunler?durum=rejected')) ?>">Sebeplerini görün</a></div><?php endif; ?>
 <div class="stat-grid">
     <a class="stat tone-0" href="<?= e(url('/satici-paneli/siparisler?durum=processing')) ?>"><span class="stat-label">Hazırlanacak paket</span><span class="stat-value"><?= (int) ($counts['processing'] ?? 0) ?></span></a>

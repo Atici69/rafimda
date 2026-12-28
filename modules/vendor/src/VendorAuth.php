@@ -26,6 +26,7 @@ final class VendorAuth
         'finance' => ['finance'],
     ];
     private const SESSION_KEY = 'vendor.uid';
+    public const PENDING_KEY = 'vendor.pending';
 
     /** @var array<string, mixed>|null|false */
     private array|null|false $user = false;
@@ -34,8 +35,8 @@ final class VendorAuth
     {
     }
 
-    /** @return array<string, mixed>|null */
-    public function attempt(string $email, string $password): ?array
+    /** Şifreyi doğrular, oturum açmaz. @return array<string, mixed>|null */
+    public function check(string $email, string $password): ?array
     {
         $db = $this->app->db();
         $u = $db->first('SELECT * FROM vendor_users WHERE email = ? AND active = 1', [mb_strtolower(trim($email))]);
@@ -50,10 +51,41 @@ final class VendorAuth
         if (password_needs_rehash((string) $u['password'], PASSWORD_DEFAULT)) {
             $db->update('vendor_users', ['password' => password_hash($password, PASSWORD_DEFAULT)], ['id' => $u['id']]);
         }
+        $u['vendor'] = $v;
+        return $u;
+    }
+
+    /** @param array<string, mixed> $u */
+    public function start(array $u): void
+    {
+        $db = $this->app->db();
+        $this->app->session()->forget(self::PENDING_KEY);
         $this->app->session()->regenerate();
         $this->app->session()->set(self::SESSION_KEY, (int) $u['id']);
         $db->update('vendor_users', ['last_login_at' => $db->now()], ['id' => $u['id']]);
         $this->user = false;
+    }
+
+    /** Doğrulama kodu bekleyen giriş (10 dakika). */
+    public function setPending(int $userId): void
+    {
+        $this->app->session()->regenerate();
+        $this->app->session()->set(self::PENDING_KEY, ['id' => $userId, 'at' => time()]);
+    }
+
+    public function pendingId(): int
+    {
+        $p = $this->app->session()->get(self::PENDING_KEY);
+        return is_array($p) && (int) ($p['at'] ?? 0) > time() - 600 ? (int) ($p['id'] ?? 0) : 0;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function attempt(string $email, string $password): ?array
+    {
+        $u = $this->check($email, $password);
+        if ($u) {
+            $this->start($u);
+        }
         return $u;
     }
 

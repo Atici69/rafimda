@@ -17,6 +17,8 @@ final class FinanceController extends PanelController
             'balance' => $this->app->container->get('vendor.ledger')->balance($vid),
             'payouts' => $this->app->db()->all('SELECT * FROM vendor_payouts WHERE vendor_id = ? ORDER BY id DESC LIMIT 20', [$vid]),
             'holdDays' => \Sp\Modules\Vendor\Ledger::holdDays(),
+            'vendor' => $this->auth()->user()['vendor'], 'ibanRequest' => $this->app->container->get('vendor.security')->pendingIban($vid),
+            'canChange' => $this->auth()->can('store'),
         ]);
     }
 }

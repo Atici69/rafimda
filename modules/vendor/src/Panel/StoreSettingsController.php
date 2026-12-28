@@ -21,6 +21,9 @@ final class StoreSettingsController extends PanelController
     {
         $in = array_intersect_key($r->post, array_flip(['about', 'phone', 'city', 'district', 'address']));
         $in['free_shipping_limit'] = self::decimal($r->input('free_shipping_limit'));
+        if ($r->str('ship_days') !== '') {
+            $in['ship_days'] = (int) $r->input('ship_days');
+        }
         $f = $r->files['logo'] ?? null;
         if (is_array($f) && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             try {

@@ -246,38 +246,64 @@ final class Vendors
     /** @param array<string, mixed> $f */
     public function storeDocument(int $vendorId, string $kind, array $f): ?int
     {
-        if ($this->checkDocument($f) !== null || !isset(self::DOCUMENTS[$kind])) {
+        if (!isset(self::DOCUMENTS[$kind]) || !($stored = $this->storePrivate($f, 'vendor-docs'))) {
+            return null;
+        }
+        $db = $this->app->db();
+        return $db->insert('vendor_documents', ['vendor_id' => $vendorId, 'kind' => $kind, 'original_name' => mb_substr(basename((string) ($f['name'] ?? 'belge')), 0, 190),
+            'path' => $stored['path'], 'mime' => $stored['mime'], 'size' => $stored['size'], 'created_at' => $db->now()]);
+    }
+
+    /**
+     * PDF/JPG/PNG dosyasını web'den erişilemeyen klasöre rastgele adla kaydet.
+     * @param array<string, mixed> $f @return array{path: string, mime: string, size: int}|null
+     */
+    public function storePrivate(array $f, string $folder): ?array
+    {
+        if ($this->checkDocument($f) !== null) {
             return null;
         }
         $tmp = (string) $f['tmp_name'];
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
-        $dir = $this->docDir() . '/' . date('Y/m');
+        $dir = $this->privateRoot() . '/' . $folder . '/' . date('Y/m');
         if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
             return null;
         }
         $name = bin2hex(random_bytes(16)) . '.' . self::DOC_MIMES[$mime];
         $ok = is_uploaded_file($tmp) ? move_uploaded_file($tmp, $dir . '/' . $name) : copy($tmp, $dir . '/' . $name);
-        if (!$ok) {
+        return $ok ? ['path' => date('Y/m') . '/' . $name, 'mime' => $mime, 'size' => (int) filesize($dir . '/' . $name)] : null;
+    }
+
+    /** Gizli klasördeki dosyanın tam yolu (yalnızca panelden indirme için). */
+    public function privatePath(string $folder, string $rel): ?string
+    {
+        if (!preg_match('~^\d{4}/\d{2}/[a-f0-9]{32}\.(pdf|jpg|png)$~', $rel) || !preg_match('/^[a-z-]+$/', $folder)) {
             return null;
         }
-        $db = $this->app->db();
-        return $db->insert('vendor_documents', ['vendor_id' => $vendorId, 'kind' => $kind, 'original_name' => mb_substr(basename((string) ($f['name'] ?? 'belge')), 0, 190),
-            'path' => date('Y/m') . '/' . $name, 'mime' => $mime, 'size' => (int) filesize($dir . '/' . $name), 'created_at' => $db->now()]);
+        $p = $this->privateRoot() . '/' . $folder . '/' . $rel;
+        return is_file($p) ? $p : null;
+    }
+
+    private function privateRoot(): string
+    {
+        return (string) ($this->app->config->get('paths.private') ?: $this->app->path('storage/private'));
+    }
+
+    /** @param array<string, mixed> $f yüklenen dosya geçerli mi (PDF/JPG/PNG, en fazla 5 MB); hata metni ya da null */
+    public function fileError(array $f): ?string
+    {
+        return $this->checkDocument($f);
     }
 
     public function docDir(): string
     {
-        return (string) ($this->app->config->get('paths.private') ?: $this->app->path('storage/private')) . '/vendor-docs';
+        return $this->privateRoot() . '/vendor-docs';
     }
 
     /** Belgenin tam yolu (yalnızca yönetim panelinden indirme için). */
     public function documentPath(array $doc): ?string
     {
-        if (!preg_match('~^\d{4}/\d{2}/[a-f0-9]{32}\.(pdf|jpg|png)$~', (string) $doc['path'])) {
-            return null;
-        }
-        $p = $this->docDir() . '/' . $doc['path'];
-        return is_file($p) ? $p : null;
+        return $this->privatePath('vendor-docs', (string) $doc['path']);
     }
 
     /* ------------------------------------------------------------ durum */
@@ -367,6 +393,9 @@ final class Vendors
         }
         if (isset($in['free_shipping_limit'])) {
             $row['free_shipping_limit'] = max(0.0, (float) $in['free_shipping_limit']);
+        }
+        if (isset($in['ship_days'])) {
+            $row['ship_days'] = max(1, min(30, (int) $in['ship_days']));
         }
         if (isset($in['logo_id'])) {
             $row['logo_id'] = (int) $in['logo_id'];

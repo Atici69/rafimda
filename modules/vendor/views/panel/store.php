@@ -10,6 +10,8 @@
         <label>Telefon<input name="phone" value="<?= e($v['phone']) ?>" maxlength="30"></label>
         <label>Kendi ücretsiz kargo sınırınız (TL)<input name="free_shipping_limit" value="<?= (float) $v['free_shipping_limit'] > 0 ? e(number_format((float) $v['free_shipping_limit'], 2, ',', '')) : '' ?>" inputmode="decimal">
             <span class="help">Boş: Rafımda'nın genel sınırı (<?= e(money(setting_float('store.free_shipping_limit'))) ?>)</span></label>
+        <label>Varsayılan kargoya veriliş süresi (iş günü)<input name="ship_days" value="<?= (int) $v['ship_days'] ?>" inputmode="numeric">
+            <span class="help">Ürün sayfasında tahmini teslim tarihi bu süreyle hesaplanır; ürün bazında değiştirebilirsiniz.</span></label>
         <label>İl<input name="city" value="<?= e($v['city']) ?>" maxlength="60"></label>
         <label>İlçe<input name="district" value="<?= e($v['district']) ?>" maxlength="80"></label>
     </div>
