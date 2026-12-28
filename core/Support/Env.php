@@ -69,6 +69,30 @@ final class Env
     }
 
     /** Sunucuda kapatılmış fonksiyonlardan yazılımın kullandıkları (Sistem durumu sayfası için) @return list<string> */
+    /**
+     * Dosya yükleme çalışır mı: file_uploads açık ve geçici yükleme klasörü open_basedir içinde.
+     * PHP, geçici klasör open_basedir dışındaysa her yüklemeyi reddeder (hata kodu 6).
+     */
+    public static function uploadsWork(): bool
+    {
+        if (!filter_var(self::ini('file_uploads', '1'), FILTER_VALIDATE_BOOLEAN)) {
+            return false;
+        }
+        $base = self::ini('open_basedir');
+        if ($base === '') {
+            return true;
+        }
+        $tmp = self::ini('upload_tmp_dir') ?: sys_get_temp_dir();
+        $tmp = rtrim(str_replace('\\', '/', $tmp), '/') . '/';
+        foreach (explode(PATH_SEPARATOR, $base) as $dir) {
+            $dir = rtrim(str_replace('\\', '/', trim($dir)), '/') . '/';
+            if ($dir !== '/' && str_starts_with($tmp, $dir)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function disabledUsed(): array
     {
         $used = ['curl_init', 'curl_exec', 'mail', 'imagecreatefromstring', 'imagewebp', 'imagejpeg', 'disk_free_space', 'ini_set', 'ini_get', 'chmod', 'flock', 'random_bytes', 'openssl_encrypt',

@@ -26,7 +26,7 @@ final class AdminController extends BaseAdmin
         $id = $r->int('id');
         $code = Coupons::normalize($r->str('code'));
         if ($r->input('generate') || $code === '') {
-            $code = 'SPG' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
+            $code = 'RFM' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
         }
         if (!preg_match('/^[A-Z0-9ÇĞİÖŞÜ_-]{3,60}$/u', $code)) {
             return $this->redirect('/yonetim/kuponlar', 'Kupon kodu 3-60 karakter, harf/rakam olmalı.', 'error');

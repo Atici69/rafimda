@@ -32,7 +32,7 @@ final class PaytrGateway implements Gateway
             && $app->settings()->secret('pay.paytr.merchant_key') !== '' && $app->settings()->secret('pay.paytr.merchant_salt') !== '';
     }
 
-    /** PayTR sipariş no yalnızca harf/rakam kabul eder ve her denemede tekil olmalı: SPG100245T12345 */
+    /** PayTR sipariş no yalnızca harf/rakam kabul eder ve her denemede tekil olmalı: RFM100245T12345 */
     public static function merchantOid(string $number): string
     {
         return preg_replace('/[^A-Za-z0-9]/', '', $number) . 'T' . substr((string) time(), -6) . random_int(10, 99);

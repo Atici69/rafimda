@@ -1,0 +1,5 @@
+# Özel dosyalar (satıcı belgeleri, iade fotoğrafları) web üzerinden açılmaz.
+Require all denied
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>

@@ -20,7 +20,7 @@ $excluded = array_flip(array_filter(array_map('intval', explode(',', (string) $a
             <input type="hidden" name="product_id" value="<?= (int) $d['product_id'] ?>">
             <p><strong><?= e($d['name']) ?></strong><br><span class="muted small"><?= e($d['sku']) ?><?= isset($product['price']) ? ' · şu anki fiyat ' . e(money((float) $product['price'])) : '' ?></span></p>
         <?php else: ?>
-            <label>Ürün stok kodu veya barkodu<input name="product" required placeholder="ör. SPG-1042"></label>
+            <label>Ürün stok kodu veya barkodu<input name="product" required placeholder="ör. RFM-1042"></label>
             <p class="muted small">Ürün listesinde ürünün yanındaki "Fırsat yap" bağlantısıyla da buraya gelebilirsiniz.</p>
         <?php endif; ?>
         <label>Fırsat fiyatı (TL, KDV dahil)<input name="deal_price" value="<?= e((string) $d['deal_price']) ?>" inputmode="decimal" required></label>

@@ -40,7 +40,7 @@ class IntegratorApi implements Provider
     public function fields(): array
     {
         return array_merge(self::LIST[$this->code][1] ?? [], [
-            ['key' => 'series', 'label' => 'Fatura seri ön eki', 'type' => 'text', 'help' => 'Ör. SPG (GİB numarasının ilk 3 harfi)'],
+            ['key' => 'series', 'label' => 'Fatura seri ön eki', 'type' => 'text', 'help' => 'Ör. RFM (GİB numarasının ilk 3 harfi)'],
             ['key' => 'test_mode', 'label' => 'Test ortamı', 'type' => 'bool'],
         ]);
     }

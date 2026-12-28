@@ -21,7 +21,7 @@ $lines = implode("\n", array_map(fn($i) => ($i['sku'] ?? '') . ' x' . $i['qty'],
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
         <label>Takım adı<input name="name" value="<?= e($b['name']) ?>" required placeholder="ör. Roborock S7 bakım seti"></label>
         <label>Takım indirimi (%)<input name="discount_percent" value="<?= e((string) (float) $b['discount_percent']) ?>" inputmode="decimal"></label>
-        <label>Ürünler (her satıra stok kodu veya barkod, adet için x2)<textarea name="items" rows="5" required placeholder="SPG-1042&#10;SPG-1050 x2&#10;SPG-1077"><?= e($lines) ?></textarea></label>
+        <label>Ürünler (her satıra stok kodu veya barkod, adet için x2)<textarea name="items" rows="5" required placeholder="RFM-1042&#10;RFM-1050 x2&#10;RFM-1077"><?= e($lines) ?></textarea></label>
         <label class="check"><input type="checkbox" name="active" value="1" <?= $b['active'] ? 'checked' : '' ?>> Açık</label>
         <div class="form-actions"><button class="btn btn-primary">Kaydet</button><?php if ($b['id']): ?> <a class="btn btn-ghost" href="?">Yeni</a><?php endif; ?></div>
     </form>
