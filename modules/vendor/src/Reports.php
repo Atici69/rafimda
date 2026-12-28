@@ -111,7 +111,7 @@ final class Reports
             $vars[] = $vendorId;
         }
         $rows = [];
-        foreach ($db->all("SELECT vo.vendor_id, vo.status, vo.ship_by, vo.shipped_at, vo.cancelled_by, vo.created_at FROM vendor_orders vo
+        foreach ($db->all("SELECT vo.vendor_id, vo.status, vo.ship_by, vo.shipped_at, vo.cancelled_by, vo.late_excused, vo.created_at FROM vendor_orders vo
             WHERE vo.status <> 'pending' AND vo.created_at >= ? AND vo.created_at < ?$only", $vars) as $o) {
             $v = (int) $o['vendor_id'];
             $r = &$rows[$v];
@@ -124,7 +124,7 @@ final class Reports
                 $r['shipped']++;
                 $r['ship_hours'] += max(0, strtotime((string) $o['shipped_at']) - strtotime((string) $o['created_at'])) / 3600;
             }
-            $skip = !$o['ship_by'] || (in_array($o['status'], ['cancelled', 'refunded'], true) && $o['cancelled_by'] !== 'seller' && !$o['shipped_at']);
+            $skip = !$o['ship_by'] || !empty($o['late_excused']) || (in_array($o['status'], ['cancelled', 'refunded'], true) && $o['cancelled_by'] !== 'seller' && !$o['shipped_at']);
             if (!$skip) {
                 if ($o['shipped_at']) {
                     $r['due']++;

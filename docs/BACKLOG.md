@@ -669,8 +669,8 @@ Rafımda’yı öne çıkaracak yer, satıcının günlük işini Trendyol ve He
 
 | Özellik | Neden öne geçirir | Dayandığı mevcut parça | Boyut | Aşama |
 |---|---|---|---|---|
-| Satıcının günlük iş ekranı: kargolanacak paket, cevaplanacak soru, iade kararı, biten stok, süresi dolan belge tek listede, süresiyle | Satıcı ceza yemeden önce ne yapacağını tek ekranda görür | Satıcı paneli | Orta | Açılış |
-| Cezadan önce uyarı: kargoya verme süresi dolmadan SMS veya WhatsApp hatırlatması, ilk ihlalde ceza yerine uyarı | Satıcı dostu marka, daha az gecikme | Bildirim, SMS | Küçük | Açılış |
+| Satıcının günlük iş ekranı: kargolanacak paket, cevaplanacak soru, iade kararı, biten stok, süresi dolan belge tek listede, süresiyle ✓ Var (PR #GUNLUK) | Satıcı ceza yemeden önce ne yapacağını tek ekranda görür | Satıcı paneli | Orta | Açılış |
+| Cezadan önce uyarı: kargoya verme süresi dolmadan SMS veya WhatsApp hatırlatması, ilk ihlalde ceza yerine uyarı ✓ Var (PR #GUNLUK) | Satıcı dostu marka, daha az gecikme | Bildirim, SMS | Küçük | Açılış |
 | Açık formüllü satıcı puanı: hangi ölçüt kaç puan, nasıl yükselir, adım adım öneri | Trendyol ağırlıkları yayımlamıyor | Puan işi | Küçük | Sonra |
 | Şeffaf hakediş: her siparişin ne zaman ve ne kadar ödeneceği takvimde, gizli kesinti yok | Hepsiburada’da 20-30 gün anlatılıyor; Rafımda 15 gün | Hakediş defteri | Küçük | Açılış |
 | Gerçek kâr raporu: ürün bazlı komisyon, kargo, iade, kampanya düşülmüş net kâr | Satıcı neyin para kazandırdığını görür | Kâr-zarar modülü | Orta | Sonra |
