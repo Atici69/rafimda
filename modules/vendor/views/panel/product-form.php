@@ -1,4 +1,4 @@
-<?php /** @var array|null $p @var array $categories @var string $brand @var array $old */
+<?php /** @var array|null $p @var array $categories @var string $brand @var array $old @var array $leaf @var string $attrFields */
 use Sp\Modules\Catalog\Catalog;
 $val = function (string $k, string $default = '') use ($p, $old) {
     if (isset($old[$k]) && is_scalar($old[$k])) { return (string) $old[$k]; }
@@ -18,8 +18,8 @@ $approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' =
     <div class="grid-2">
         <label>Kategori
             <select name="category_id" required><option value="">Seçin</option>
-                <?php foreach ($categories as $id => $label): ?><option value="<?= (int) $id ?>" <?= $val('category_id') === (string) $id ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
-            </select><span class="help">En alt kategoriyi seçin.</span></label>
+                <?php foreach ($categories as $id => $label): $isLeaf = !empty($leaf[$id]); ?><option value="<?= (int) $id ?>" <?= $val('category_id') === (string) $id ? 'selected' : '' ?> <?= $isLeaf ? '' : 'disabled' ?>><?= e($label) ?></option><?php endforeach; ?>
+            </select><span class="help">Ürün en alt kategoriye eklenir; üst kategoriler seçilemez.</span></label>
         <label>Marka<input name="brand" value="<?= e($old['brand'] ?? $brand) ?>" maxlength="120"></label>
         <label>Barkod (GTIN/EAN)<input name="barcode" value="<?= e($val('barcode')) ?>" maxlength="40"><span class="help">Aynı barkodlu ürünü satan diğer satıcılarla birlikte listelenir.</span></label>
         <label>Stok kodunuz<input name="seller_sku" value="<?= e($val('seller_sku')) ?>" maxlength="80"></label>
@@ -35,6 +35,9 @@ $approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' =
         <label>Ağırlık (kg)<input name="weight" value="<?= e($p ? $num('weight') : $val('weight')) ?>" inputmode="decimal"></label>
         <label>Garanti (ay)<input name="warranty_months" value="<?= e($val('warranty_months', '24')) ?>" inputmode="numeric"></label>
     </div>
+    <fieldset id="attr-box" data-endpoint="<?= e(url('/satici-paneli/urunler/ozellikler')) ?>" data-product="<?= (int) ($p['id'] ?? 0) ?>"><legend>Kategori özellikleri</legend>
+        <div data-attr-fields><?= $attrFields ?></div>
+    </fieldset>
     <label>Kısa açıklama<input name="short_description" value="<?= e($val('short_description')) ?>" maxlength="500"></label>
     <label>Açıklama<textarea name="description" rows="8"><?= e($val('description')) ?></textarea></label>
     <?php if ($p && $p['images']): ?>
@@ -54,3 +57,15 @@ $approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' =
 <?php if ($p): foreach ($p['images'] as $img): ?>
     <form id="del-img-<?= (int) $img['id'] ?>" method="post" action="<?= e(url('/satici-paneli/urunler/' . $p['id'] . '/gorsel-sil/' . $img['id'])) ?>"><?= csrf_field() ?></form>
 <?php endforeach; endif; ?>
+<script>
+(function () {
+    var box = document.getElementById('attr-box');
+    var sel = document.querySelector('select[name="category_id"]');
+    if (!box || !sel) { return; }
+    sel.addEventListener('change', function () {
+        fetch(box.dataset.endpoint + '/' + encodeURIComponent(sel.value) + '?urun=' + box.dataset.product, {credentials: 'same-origin'})
+            .then(function (r) { return r.ok ? r.text() : ''; })
+            .then(function (html) { box.querySelector('[data-attr-fields]').innerHTML = html; });
+    });
+})();
+</script>
