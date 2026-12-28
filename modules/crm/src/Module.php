@@ -16,7 +16,14 @@ final class Module extends BaseModule
         $c->set('crm', fn() => new Crm($app));
         $c->set('crm.segments', fn() => new Segments($app));
         $c->set('crm.campaigns', fn() => new Campaigns($app));
+        $c->set('sms', fn() => new Sms\Sms($app));
         $ev = $app->events();
+
+        // ---- SMS: kampanyalar, satıcı giriş kodu ve diğer modüller aynı firma ayarlarını kullanır
+        $ev->on('crm.sms_provider_ready', fn($ready) => $app->container->get('sms')->ready());
+        $ev->on('crm.sms_send', fn($res, array $m) => $app->container->get('sms')->send((string) $m['phone'], (string) $m['text'], true, 'campaign')['ok']);
+        $ev->on('vendor.sms_send', fn($res, array $m) => $res === true ? true : $app->container->get('sms')->send((string) $m['phone'], (string) $m['text'], false, 'otp')['ok']);
+        $ev->on('sms.send', fn($res, array $m) => $res === true ? true : $app->container->get('sms')->send((string) $m['phone'], (string) $m['text'], !empty($m['commercial']), (string) ($m['kind'] ?? 'info'))['ok']);
         $crm = fn(): Crm => $app->container->get('crm');
         $view = fn(string $n, array $d = []): string => $app->view()->render('crm::' . $n, $d);
 
@@ -135,6 +142,9 @@ final class Module extends BaseModule
             $r->post('/toplu-ileti/{id:int}/deneme', [AdminController::class, 'testCampaign']);
             $r->post('/toplu-ileti/{id:int}/gonder', [AdminController::class, 'startCampaign']);
             $r->post('/toplu-ileti/sms-ayarlari', [AdminController::class, 'smsSettings']);
+            $r->get('/sms-firmalari', [SmsController::class, 'index'])->name('crm.sms');
+            $r->post('/sms-firmalari', [SmsController::class, 'save']);
+            $r->post('/sms-firmalari/deneme', [SmsController::class, 'test'])->middleware('throttle:10,600');
         });
         $r->group('/yonetim', ['auth', 'perm:crm.couriers'], function (Router $r) {
             $r->get('/kuryeler', [AdminController::class, 'couriers'])->name('crm.couriers');
@@ -151,7 +161,31 @@ final class Module extends BaseModule
         return [
             ['label' => 'Müşteri segmentleri', 'url' => '/yonetim/musteri-segmentleri', 'icon' => 'users', 'permission' => 'crm.manage', 'order' => 52, 'group' => 'Müşteri iletişimi'],
             ['label' => 'Toplu e-posta ve SMS', 'url' => '/yonetim/toplu-ileti', 'icon' => 'chat', 'permission' => 'crm.manage', 'order' => 53, 'group' => 'Müşteri iletişimi'],
+            ['label' => 'SMS firmaları', 'url' => '/yonetim/sms-firmalari', 'icon' => 'chat', 'permission' => 'crm.manage', 'order' => 54, 'group' => 'Müşteri iletişimi'],
             ['label' => 'Kuryeler', 'url' => '/yonetim/kuryeler', 'icon' => 'truck', 'permission' => 'crm.couriers', 'order' => 35, 'group' => 'Satış'],
         ];
+    }
+
+    public function upgrade(App $app, string $fromVersion): void
+    {
+        parent::upgrade($app, $fromVersion);
+        self::moveOldSmsSettings($app);
+    }
+
+    /** 1.0'daki tek firmalı SMS ayarlarını (sms.provider, sms.username…) seçili firmanın kendi ayarlarına taşır. */
+    public static function moveOldSmsSettings(App $app): void
+    {
+        $st = $app->settings();
+        $p = setting('sms.provider');
+        if (!isset(Sms\Sms::PROVIDERS[$p]) || setting("sms.$p.username") !== '') {
+            return;
+        }
+        $st->set("sms.$p.username", setting('sms.username'));
+        $st->set("sms.$p.sender", setting('sms.sender'));
+        if (($pw = $st->secret('sms.password')) !== '') {
+            $st->setSecret("sms.$p.password", $pw);
+        }
+        $st->set("sms.$p.active", setting('sms.active') === '1' ? '1' : '0');
+        $st->set('sms.order', $p);
     }
 }

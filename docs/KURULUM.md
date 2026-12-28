@@ -78,6 +78,10 @@ Sırayla:
     Kategori bazlı oranlar: **Pazaryeri › Komisyon oranları**. Satıcı başvuru adresi: `https://alanadiniz/satici-ol`,
     satıcı paneli: `https://alanadiniz/satici-paneli`. Ayrıntılar: [PAZARYERI.md](PAZARYERI.md).
 
+13. **Müşteri iletişimi › SMS firmaları:** Netgsm, İleti Merkezi, Mutlucell, JetSMS ve Verimor'dan anlaşmanız olanların bilgilerini girin,
+    "Gönderimde kullan"ı işaretleyin ve sırasını verin. Her firmayı **Deneme SMS'i gönder** ile kendi telefonunuza bir kez deneyin. Birinci firma
+    gönderemezse sıradaki denenir. Açık firma yokken satıcı giriş kodları e-postayla gider.
+
 ## Sorun giderme
 
 | Belirti | Çözüm |

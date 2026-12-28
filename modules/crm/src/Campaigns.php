@@ -175,10 +175,10 @@ final class Campaigns
 
     public function smsReady(): bool
     {
-        return setting('sms.active') === '1' && isset(self::SMS_PROVIDERS[setting('sms.provider')]) && $this->smsProviderImplemented(setting('sms.provider'));
+        return $this->smsProviderImplemented('');
     }
 
-    /** SMS firmalarının istek biçimleri firmayla yapılan anlaşmadaki teknik belgeye göre eklenecek. */
+    /** SMS firmaları: Müşteri iletişimi › SMS firmaları (birden fazla firma, sırayla denenir). */
     private function smsProviderImplemented(string $code): bool
     {
         return (bool) $this->app->events()->filter('crm.sms_provider_ready', false, ['provider' => $code]);
