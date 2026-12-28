@@ -155,7 +155,18 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   müşteriye e-posta. İlk yanıt hedefi ayardan (varsayılan 24 saat).
 - **Duyurular:** Pazaryeri › Satıcı duyuruları; satıcı panelinde okunmamış duyuru uyarısı, isteğe bağlı bütün onaylı satıcılara e-posta.
 
+## Uyum ve denetim (28 Aralık 2026)
+
+- **Karar kayıtları** (Pazaryeri › Karar kayıtları): satıcı onayı, reddi, askısı, kalıcı kapatma, ürün onayı ve reddi, şikâyet kararı, IBAN değişikliği, ödeme bekletme, belge kısıtı ve marka yetkisi kararları kim, ne zaman, neden bilgisiyle yazılır. Kayıtlar silinmez ve değiştirilmez; süzülür ve CSV olarak indirilir. Satıcı sayfasında da son 50 karar görünür.
+- **Yasaklı kelimeler** (Ayarlar › Pazaryeri): satıcı ürün adında ya da açıklamasında geçen kelime ürünün kaydını durdurur (panel ve Excel ile toplu yükleme). Yalnızca tam kelime eşleşir; büyük/küçük harf ve Türkçe karakter farkı gözetilmez. Onay listesinde de uyarı rozeti çıkar.
+- **Kalıcı kapatma**: satıcı sayfasında "Kalıcı kapat", sebep ve KAPAT onayı ister. Ürünler yayından kalkar, ödemeler bekletilir, satıcıya e-posta gider. Kapatılan mağaza yeniden onaylanamaz; aynı vergi numarasıyla yeni başvuru yapılamaz.
+- **Ödeme bekletme**: şüpheli satıcının hakedişi ödeme listesine girmez ve elle ödeme de reddedilir. Bakiye korunur; satıcı panelinde uyarı görünür.
+- **Belge süresi**: yönetici her belgeye geçerlilik tarihi girer. Süresi 30 gün içinde dolacak belge için satıcıya bir kez e-posta gider; süresi geçince satıcı yeni ürün açamaz (mevcut ürünler satışta kalır). Satıcı Belgeler ve markalar sayfasından güncel belgeyi yükleyince kısıt kalkar ve yöneticiye haber gider.
+- **Marka yetkisi**: korumalı markada yalnızca yetkisi onaylanan satıcı ürün ekler ya da düzenler. Satıcı marka sahibi ya da yetkili satıcı olarak belge yükler; yönetici Pazaryeri › Marka yetkileri ekranında onaylar ya da sebep yazarak reddeder, onayda markayı korumaya alabilir.
+
 ## Bilinen sınırlar (bu sürüm)
+
+- Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.
 
 - Satıcının XML ile otomatik ürün aktarımı ve öğrenen kategori eşleme sonraki iş (Excel ile toplu yükleme var).
 - Varyant ürünlerde varyant başına görsel henüz yok.

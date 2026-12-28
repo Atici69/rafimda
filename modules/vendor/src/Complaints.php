@@ -146,6 +146,10 @@ final class Complaints
             $this->app->events()->dispatch('product.updated', ['id' => (int) $c['product_id']]);
         }
         Activity::log('complaint.decided', 'complaint', $id, ['upheld' => $upheld, 'removed' => $remove]);
+        if ((int) $c['vendor_id']) {
+            $this->app->container->get('vendor.compliance')->record((int) $c['vendor_id'], 'complaint', 'decided', ($upheld ? 'Haklı bulundu' : 'Haksız bulundu') . ($remove ? ', ürün kaldırıldı' : '') . '. ' . trim($note),
+                (int) $c['product_id'], (string) $c['number'], $userId);
+        }
         $c = $this->find($id);
         $mail = $this->app->container->get('vendor.mail');
         $mail->send((string) $c['email'], 'Şikâyetiniz sonuçlandı: ' . $c['number'], 'complaint-result', ['c' => $c]);

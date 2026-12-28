@@ -2,6 +2,7 @@
 use Sp\Modules\Vendor\Finance;
 use Sp\Modules\Vendor\Ledger;
 ?>
+<?php if (!empty($vendor['payout_hold'])): ?><div class="alert alert-warning">Hakediş ödemeleriniz inceleme nedeniyle bekletiliyor. Bakiyeniz korunur; inceleme bitince ödemeler devam eder.</div><?php endif; ?>
 <p class="small"><a href="<?= e(url('/satici-paneli/finans/ekstre')) ?>">Hesap ekstresi</a> · <a href="<?= e(url('/satici-paneli/finans/faturalar')) ?>">Rafımda'nın komisyon faturaları</a></p>
 <div class="stat-grid">
     <div class="stat tone-0"><span class="stat-label">Ödenebilir bakiye</span><span class="stat-value"><?= e(money($balance['available'])) ?></span></div>

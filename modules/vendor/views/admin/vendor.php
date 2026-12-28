@@ -1,4 +1,4 @@
-<?php /** @var array $v @var array $docs @var array $users @var array $balance @var array|null $inviter @var string $mainCategory @var array $stats @var array|null $ibanRequest */
+<?php /** @var array $v @var array $docs @var array $users @var array $balance @var array|null $inviter @var string $mainCategory @var array $stats @var array|null $ibanRequest @var array $decisions @var array $brands */
 use Sp\Modules\Vendor\Vendors;
 use Sp\Modules\Vendor\VendorAuth;
 ?>
@@ -36,7 +36,11 @@ use Sp\Modules\Vendor\VendorAuth;
     <?php endif; ?>
     <section class="card">
         <h2>Belgeler</h2>
-        <ul><?php foreach ($docs as $d): ?><li><a href="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/belge/' . $d['id'])) ?>" target="_blank" rel="noopener"><?= e(Vendors::DOCUMENTS[$d['kind']] ?? $d['kind']) ?></a> <span class="muted small"><?= e($d['original_name']) ?> · <?= e(number_format($d['size'] / 1024, 0, ',', '.')) ?> KB</span></li><?php endforeach; ?>
+        <?php if (!empty($v['docs_expired'])): ?><div class="alert alert-warning">Süresi geçen belge var; satıcı yeni ürün açamıyor.</div><?php endif; ?>
+        <ul><?php foreach ($docs as $d): $exp = $d['expires_at'] ?? null; ?><li style="margin-bottom:6px"><a href="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/belge/' . $d['id'])) ?>" target="_blank" rel="noopener"><?= e(Vendors::DOCUMENTS[$d['kind']] ?? $d['kind']) ?></a> <span class="muted small"><?= e($d['original_name']) ?> · <?= e(number_format($d['size'] / 1024, 0, ',', '.')) ?> KB · <?= e(date('d.m.Y', strtotime((string) $d['created_at']))) ?><?= !empty($d['replaced']) ? ' · yenilendi' : '' ?></span>
+            <?php if (empty($d['replaced'])): ?><form class="inline-form" method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/belge/' . $d['id'] . '/sure')) ?>"><?= csrf_field() ?>
+                <label class="small">Geçerlilik<input type="date" name="expires_at" value="<?= e((string) $exp) ?>"></label><button class="btn btn-light btn-sm">Kaydet</button>
+                <?php if ($exp && $exp < date('Y-m-d')): ?><span class="badge badge-err">Süresi geçti</span><?php endif; ?></form><?php endif; ?></li><?php endforeach; ?>
         <?php if (!$docs): ?><li class="muted">Belge yok.</li><?php endif; ?></ul>
     </section>
     <section class="card">
@@ -76,6 +80,23 @@ use Sp\Modules\Vendor\VendorAuth;
             <form class="form" method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/askiya-al')) ?>"><?= csrf_field() ?>
                 <label>Askı sebebi (satıcıya gider)<textarea name="reason" rows="3" required></textarea></label><button class="btn btn-danger btn-block">Mağazayı askıya al</button></form>
         <?php endif; ?>
+        <?php if ($v['status'] === 'banned'): ?><p class="alert alert-error">Kalıcı kapatıldı: <?= e($v['status_reason']) ?></p>
+        <?php elseif ($v['status'] !== 'rejected'): ?>
+            <details><summary class="small">Kalıcı kapat (sahte belge, sahte ürün…)</summary>
+                <form class="form" method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/kapat')) ?>"><?= csrf_field() ?>
+                    <label>Sebep (satıcıya gider, kayda geçer)<textarea name="reason" rows="3" required></textarea></label>
+                    <label>Onay için KAPAT yazın<input name="confirm" required autocomplete="off"></label><button class="btn btn-danger btn-block">Kalıcı kapat</button></form></details>
+        <?php endif; ?>
+    </section>
+    <section class="card">
+        <h2>Ödeme bekletme</h2>
+        <?php if (!empty($v['payout_hold'])): ?>
+            <p class="alert alert-warning">Ödemeler bekletiliyor: <?= e($v['payout_hold_reason']) ?></p>
+            <?php if ($v['status'] !== 'banned'): ?><form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/odeme-bekletme')) ?>"><?= csrf_field() ?><input type="hidden" name="hold" value="0"><button class="btn btn-light btn-block">Bekletmeyi kaldır</button></form><?php endif; ?>
+        <?php else: ?>
+            <form class="form" method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/odeme-bekletme')) ?>"><?= csrf_field() ?><input type="hidden" name="hold" value="1">
+                <label>Sebep (şüpheli işlem, inceleme…)<input name="reason" required maxlength="255"></label><button class="btn btn-light btn-block">Ödemeleri beklet</button></form>
+        <?php endif; ?>
     </section>
     <?php endif; ?>
     <section class="card">
@@ -86,3 +107,14 @@ use Sp\Modules\Vendor\VendorAuth;
     </section>
 </aside>
 </div>
+<section class="card"><h2>Karar geçmişi</h2>
+    <p class="muted small">Pazaryeri kararları silinmez. Tümü: <a href="<?= e(url('/yonetim/kararlar?satici=' . $v['id'])) ?>">Karar kayıtları</a></p>
+    <table class="table"><thead><tr><th>Tarih</th><th>Karar</th><th>Sebep</th></tr></thead><tbody>
+    <?php foreach ($decisions as $d): ?><tr><td class="small"><?= e(date('d.m.Y H:i', strtotime((string) $d['created_at']))) ?></td><td><?= e(\Sp\Modules\Vendor\Compliance::label($d)) ?><?= $d['product_id'] ? ' <span class="muted small">ürün #' . (int) $d['product_id'] . '</span>' : '' ?></td><td class="small"><?= e((string) $d['reason']) ?></td></tr><?php endforeach; ?>
+    <?php if (!$decisions): ?><tr><td colspan="3" class="muted">Kayıt yok.</td></tr><?php endif; ?>
+    </tbody></table>
+</section>
+<?php if ($brands): ?><section class="card"><h2>Marka yetkileri</h2><ul>
+    <?php foreach ($brands as $b): ?><li><?= e($b['brand_name']) ?> · <?= e($b['role'] === 'owner' ? 'Marka sahibi' : 'Yetkili satıcı') ?> · <?= e(['pending' => 'İnceleniyor', 'approved' => 'Onaylı', 'rejected' => 'Reddedildi'][$b['status']] ?? $b['status']) ?><?= $b['expires_at'] ? ' · ' . e(date('d.m.Y', strtotime((string) $b['expires_at']))) . ' tarihine kadar' : '' ?></li><?php endforeach; ?>
+</ul><p class="small"><a href="<?= e(url('/yonetim/marka-yetkileri')) ?>">Marka yetkileri ekranı</a></p></section><?php endif; ?>
+

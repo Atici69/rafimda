@@ -144,6 +144,8 @@ final class Vendors
         $tax = preg_replace('/\D/', '', (string) ($in['tax_number'] ?? '')) ?? '';
         if (!isset($err['tax_number']) && !self::validTaxNumber($tax)) {
             $err['tax_number'] = 'Vergi numarası 10 hane (şahıs şirketinde TC kimlik no 11 hane) olmalı.';
+        } elseif (!isset($err['tax_number']) && $this->app->db()->value("SELECT id FROM vendors WHERE tax_number = ? AND status = 'banned'", [$tax])) {
+            $err['tax_number'] = 'Bu vergi numarasıyla Rafımda\'da satış yapılamaz.';
         } elseif (!isset($err['tax_number']) && $this->app->db()->value("SELECT id FROM vendors WHERE tax_number = ? AND status IN ('pending','approved','suspended')", [$tax])) {
             $err['tax_number'] = 'Bu vergi numarasıyla açılmış ya da incelenen bir başvuru var.';
         }
@@ -317,12 +319,16 @@ final class Vendors
         if ($v['status'] === 'approved') {
             return null;
         }
+        if ($v['status'] === 'banned') {
+            return 'Kalıcı kapatılan mağaza yeniden açılamaz.';
+        }
         $db = $this->app->db();
         $db->update('vendors', ['status' => 'approved', 'status_reason' => '', 'approved_at' => $v['approved_at'] ?: $db->now(), 'approved_by' => $userId, 'updated_at' => $db->now()], ['id' => $id]);
         if ($v['status'] === 'suspended') {
             $this->resumeProducts($id);
         }
         Activity::log('vendor.approved', 'vendor', $id);
+        $this->app->container->get('vendor.compliance')->record($id, 'vendor', 'approved', $v['status'] === 'suspended' ? 'Askı kaldırıldı' : '', 0, '', $userId);
         $this->app->events()->dispatch('vendor.approved', ['id' => $id]);
         $this->app->container->get('vendor.mail')->send((string) $v['email'], $v['status'] === 'suspended' ? 'Mağazanız yeniden açıldı' : 'Satıcı başvurunuz onaylandı', 'approved',
             ['v' => $this->find($id), 'reopened' => $v['status'] === 'suspended']);
@@ -344,6 +350,7 @@ final class Vendors
         $db = $this->app->db();
         $db->update('vendors', ['status' => 'rejected', 'status_reason' => mb_substr(trim($reason), 0, 2000), 'updated_at' => $db->now()], ['id' => $id]);
         Activity::log('vendor.rejected', 'vendor', $id, ['reason' => $reason]);
+        $this->app->container->get('vendor.compliance')->record($id, 'vendor', 'rejected', $reason, 0, '', $userId);
         $this->app->container->get('vendor.mail')->send((string) $v['email'], 'Satıcı başvurunuz hakkında', 'rejected', ['v' => $this->find($id)]);
         return null;
     }
@@ -366,6 +373,7 @@ final class Vendors
         $db->query('UPDATE products SET vendor_paused = 1, active = 0, updated_at = ? WHERE vendor_id = ? AND active = 1', [$db->now(), $id]);
         $this->app->container->get('catalog')->flush();
         Activity::log('vendor.suspended', 'vendor', $id, ['reason' => $reason]);
+        $this->app->container->get('vendor.compliance')->record($id, 'vendor', 'suspended', $reason, 0, '', $userId);
         $this->app->container->get('vendor.mail')->send((string) $v['email'], 'Mağazanız askıya alındı', 'suspended', ['v' => $this->find($id)]);
         return null;
     }

@@ -57,7 +57,38 @@ final class VendorsController extends AdminController
             'stats' => ['products' => (int) $db->value('SELECT COUNT(*) FROM products WHERE vendor_id = ? AND active = 1', [$v['id']]),
                 'orders' => (int) $db->value('SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status != ?', [$v['id'], 'pending']),
                 'cancelled' => (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'cancelled'", [$v['id']])],
+            'decisions' => $db->all('SELECT * FROM vendor_decisions WHERE vendor_id = ? ORDER BY id DESC LIMIT 50', [$v['id']]),
+            'brands' => $db->all('SELECT ba.*, b.name AS brand_name FROM brand_authorizations ba JOIN brands b ON b.id = ba.brand_id WHERE ba.vendor_id = ? ORDER BY ba.id DESC', [$v['id']]),
         ]);
+    }
+
+    public function ban(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        if ($r->str('confirm') !== 'KAPAT') {
+            return $this->redirect("/yonetim/saticilar/$id", 'Kalıcı kapatmayı onaylamak için kutuya KAPAT yazın.', 'error');
+        }
+        $err = $this->app->container->get('vendor.compliance')->ban($id, $r->str('reason'), (int) $this->app->auth()->id());
+        return $this->redirect("/yonetim/saticilar/$id", $err ?? 'Mağaza kalıcı kapatıldı; ödemeleri bekletiliyor.', $err ? 'error' : 'success');
+    }
+
+    public function payoutHold(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $hold = $r->str('hold') === '1';
+        $err = $this->app->container->get('vendor.compliance')->setPayoutHold($id, $hold, $r->str('reason'), (int) $this->app->auth()->id());
+        return $this->redirect("/yonetim/saticilar/$id", $err ?? ($hold ? 'Ödemeler bekletiliyor.' : 'Ödeme bekletmesi kaldırıldı.'), $err ? 'error' : 'success');
+    }
+
+    public function documentExpiry(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $doc = (int) $r->param('doc');
+        if (!$this->app->db()->value('SELECT id FROM vendor_documents WHERE id = ? AND vendor_id = ?', [$doc, $id])) {
+            return $this->redirect("/yonetim/saticilar/$id", 'Belge bulunamadı.', 'error');
+        }
+        $err = $this->app->container->get('vendor.compliance')->setDocumentExpiry($doc, $r->str('expires_at'));
+        return $this->redirect("/yonetim/saticilar/$id", $err ?? 'Belgenin geçerlilik tarihi kaydedildi.', $err ? 'error' : 'success');
     }
 
     public function approve(Request $r): Response

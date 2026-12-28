@@ -125,6 +125,16 @@ final class ProductsController extends PanelController
         if (!$errors && $sellerSku !== '' && $this->app->db()->value('SELECT id FROM products WHERE vendor_id = ? AND seller_sku = ? AND id != ?', [$this->vendorId(), $sellerSku, $id])) {
             $errors['seller_sku'] = 'Bu stok kodu başka bir ürününüzde kullanılıyor.';
         }
+        if (!$errors && !$id && !empty($this->vendor()['docs_expired'])) {
+            $errors['docs'] = 'Süresi geçen belgeniz var; yeni ürün açmak için Mağaza bilgileri › Belgeler bölümünden güncel belgeyi yükleyin.';
+        }
+        if (!$errors) {
+            $brandName = trim($r->str('brand'));
+            $existingBrand = $brandName !== '' ? (int) $this->app->db()->value('SELECT id FROM brands WHERE slug = ?', [slugify($brandName)]) : 0;
+            if ($why = $this->app->container->get('vendor.compliance')->checkProduct($this->vendorId(), $r->str('name'), (string) $r->input('description', '') . ' ' . $r->str('short_description'), $existingBrand)) {
+                $errors['compliance'] = $why;
+            }
+        }
         if ($errors) {
             $this->app->session()->keepOld($r->post);
             return $this->redirect($id ? "/satici-paneli/urunler/$id" : '/satici-paneli/urunler/yeni', implode(' ', $errors), 'error');

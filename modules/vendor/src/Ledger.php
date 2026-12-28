@@ -154,7 +154,7 @@ final class Ledger
     {
         $db = $this->app->db();
         return $db->all("SELECT v.id, v.name, v.legal_name, v.iban, v.iban_holder, v.status, SUM(l.amount) AS available FROM vendor_ledger l JOIN vendors v ON v.id = l.vendor_id
-            WHERE l.available_at <= ? AND v.is_platform = 0 GROUP BY v.id, v.name, v.legal_name, v.iban, v.iban_holder, v.status HAVING SUM(l.amount) > 0.004 ORDER BY v.name", [$db->now()]);
+            WHERE l.available_at <= ? AND v.is_platform = 0 AND v.payout_hold = 0 GROUP BY v.id, v.name, v.legal_name, v.iban, v.iban_holder, v.status HAVING SUM(l.amount) > 0.004 ORDER BY v.name", [$db->now()]);
     }
 
     /** Satıcıya yapılan ödemeyi kaydet (banka havalesi yönetimce yapılır). */
@@ -167,6 +167,9 @@ final class Ledger
         }
         if ($amount <= 0) {
             return 'Ödeme tutarını girin.';
+        }
+        if (!empty($v['payout_hold'])) {
+            return 'Bu satıcının ödemeleri bekletiliyor: ' . $v['payout_hold_reason'] . '. Önce bekletmeyi kaldırın.';
         }
         $available = $this->balance($vendorId)['available'];
         if ($amount > $available + 0.001) {
