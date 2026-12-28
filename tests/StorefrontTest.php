@@ -27,7 +27,7 @@ final class StorefrontTest extends TestCase
         $this->store();
         $r = $this->request('GET', '/');
         $this->assertSame(200, $r->status, mb_substr(strip_tags($r->body), 0, 500));
-        foreach (['Binlerce ürün, güvenilir satıcılar', 'Kolay iade', 'Rafımda Test Robot S1', 'Sık sorulan sorular', 'Kampanyaları kaçırma',
+        foreach (['Binlerce ürün, güvenilir satıcılar', 'Kolay iade', 'Rafımda Test Robot S1', 'Yardım merkezi', 'Kampanyaları kaçırma',
                      'application/ld+json', 'logo.svg', 'Robot Süpürgeler'] as $needle) {
             $this->assertContains($needle, $r->body);
         }
@@ -107,7 +107,7 @@ final class StorefrontTest extends TestCase
         $this->assertContains('/kategori/robot-supurge', $sm->body);
         $this->assertContains('Disallow: /yonetim', $this->request('GET', '/robots.txt')->body);
         $this->assertContains('içeriği hazırlanıyor', $this->request('GET', '/sayfa/hakkimizda')->body);
-        $this->assertContains('aldığım ürünü kim gönderir', $this->request('GET', '/sss')->body);
+        $this->assertContains('aldığım ürünü kim gönderir', $this->request('GET', '/yardim')->body);
         foreach (['/urunler', '/kampanyalar', '/ikinci-el', '/markalar'] as $p) {
             $this->assertSame(200, $this->request('GET', $p)->status, $p);
         }
