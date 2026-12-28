@@ -120,9 +120,8 @@ final class Split
                 $left -= $ships[$vid];
             }
         }
-        $cargoCost = max(0.0, setting_float('vendor.cargo_cost'));
         $paid = $o['payment_status'] === 'paid';
-        $db->transaction(function () use ($db, $o, $groups, $ships, $platform, $cargoCost, $paid) {
+        $db->transaction(function () use ($db, $o, $groups, $ships, $platform, $paid) {
             $n = 0;
             foreach ($groups as $vid => $g) {
                 $n++;
@@ -131,11 +130,13 @@ final class Split
                 if (!$isPlatform && Commission::onShipping() && $ships[$vid] > 0) {
                     $comm += Commission::amount($ships[$vid], Commission::defaultRate());
                 }
-                $cargo = $isPlatform ? 0.0 : $cargoCost;
+                // Rafımda'nın anlaşmalı kargo bedeli: desi tablosundan (tablo yoksa paket başına sabit bedel)
+                $desi = round($g['desi'], 2);
+                $cargo = $isPlatform ? 0.0 : CargoRates::cost($desi);
                 $items = round($g['subtotal'], 2);
                 $voId = $db->insert('vendor_orders', [
                     'order_id' => $o['id'], 'vendor_id' => $vid, 'number' => $o['number'] . '-' . $n, 'status' => $paid ? 'processing' : 'pending',
-                    'items_total' => $items, 'shipping_total' => $ships[$vid], 'commission_total' => $comm, 'cargo_cost' => $cargo,
+                    'items_total' => $items, 'shipping_total' => $ships[$vid], 'commission_total' => $comm, 'cargo_cost' => $cargo, 'desi' => $desi,
                     'net_total' => round($items + $ships[$vid] - $comm - $cargo, 2), 'carrier' => '', 'tracking_number' => '', 'cargo_code' => '',
                     'vendor_note' => '', 'created_at' => $db->now(), 'updated_at' => $db->now(),
                 ]);
@@ -183,7 +184,14 @@ final class Split
             if ($vo['status'] !== 'pending') {
                 continue;
             }
-            $db->update('vendor_orders', ['status' => 'processing', 'updated_at' => $db->now()], ['id' => $vo['id']]);
+            // son kargoya veriliş tarihi: paketteki ürünlerin en uzun kargoya veriliş süresi
+            $vendor = $this->vendors()->find((int) $vo['vendor_id']);
+            $days = 1;
+            foreach ($vo['items'] as $it) {
+                $pr = (int) $it['product_id'] ? $db->first('SELECT ship_days FROM products WHERE id = ?', [$it['product_id']]) : null;
+                $days = max($days, Delivery::shipDays($pr ?? [], $vendor));
+            }
+            $db->update('vendor_orders', ['status' => 'processing', 'ship_by' => date('Y-m-d H:i:s', Delivery::shipBy($days, time())), 'updated_at' => $db->now()], ['id' => $vo['id']]);
             if (!$vo['is_platform'] && $vo['vendor_email'] !== '') {
                 $this->app->container->get('vendor.mail')->send((string) $vo['vendor_email'], 'Yeni sipariş: ' . $vo['number'], 'new-order', ['vo' => $this->find((int) $vo['id'])]);
             }

@@ -34,6 +34,7 @@ $approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' =
         <label>Desi<input name="desi" value="<?= e($p ? $num('desi') : $val('desi')) ?>" inputmode="decimal"></label>
         <label>Ağırlık (kg)<input name="weight" value="<?= e($p ? $num('weight') : $val('weight')) ?>" inputmode="decimal"></label>
         <label>Garanti (ay)<input name="warranty_months" value="<?= e($val('warranty_months', '24')) ?>" inputmode="numeric"></label>
+        <label>Kargoya veriliş (iş günü)<input name="ship_days" value="<?= e($val('ship_days') === '0' ? '' : $val('ship_days')) ?>" inputmode="numeric" placeholder="Mağaza varsayılanı"></label>
     </div>
     <fieldset id="attr-box" data-endpoint="<?= e(url('/satici-paneli/urunler/ozellikler')) ?>" data-product="<?= (int) ($p['id'] ?? 0) ?>"><legend>Kategori özellikleri</legend>
         <div data-attr-fields><?= $attrFields ?></div>

@@ -10,6 +10,8 @@ use Sp\Core\Http\Response;
 use Sp\Core\Http\Router;
 use Sp\Core\Module\Module as BaseModule;
 use Sp\Modules\Vendor\Admin\CommissionController;
+use Sp\Modules\Vendor\Admin\ComplaintsController as AdminComplaintsController;
+use Sp\Modules\Vendor\Panel\ComplaintsController as PanelComplaintsController;
 use Sp\Modules\Vendor\Admin\PayoutsController;
 use Sp\Modules\Vendor\Admin\ProductsController as AdminProductsController;
 use Sp\Modules\Vendor\Admin\SubOrdersController;
@@ -21,6 +23,8 @@ use Sp\Modules\Vendor\Panel\OrdersController;
 use Sp\Modules\Vendor\Panel\ProductsController;
 use Sp\Modules\Vendor\Panel\StaffController;
 use Sp\Modules\Vendor\Panel\StoreSettingsController;
+use Sp\Modules\Vendor\Panel\SecurityController as PanelSecurityController;
+use Sp\Modules\Vendor\Admin\ReconciliationController;
 
 final class Module extends BaseModule
 {
@@ -34,6 +38,9 @@ final class Module extends BaseModule
         $c->set('vendor.ledger', fn() => new Ledger($app));
         $c->set('vendor.mail', fn() => new VendorMail($app));
         $c->set('vendor.invites', fn() => new Invites($app));
+        $c->set('vendor.complaints', fn() => new Complaints($app));
+        $c->set('vendor.security', fn() => new Security($app));
+        $c->set('vendor.reconciliation', fn() => new Reconciliation($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
         $app->middleware('vendor', function (Request $r, callable $next) use ($app) {
@@ -91,7 +98,8 @@ final class Module extends BaseModule
             $p = $ctx['product'];
             $v = $app->container->get('vendors')->find((int) ($p['vendor_id'] ?? 0));
             $blocks[] = $app->view()->render('vendor::store/product-seller', [
-                'v' => $v, 'others' => (new StoreQuery($app))->otherSellers($p), 'rating' => $v ? (new StoreQuery($app))->rating((int) $v['id']) : null,
+                'v' => $v, 'p' => $p, 'others' => (new StoreQuery($app))->otherSellers($p), 'rating' => $v ? (new StoreQuery($app))->rating((int) $v['id']) : null,
+                'estimate' => $v && !empty($ctx['in_stock']) ? Delivery::estimate(Delivery::shipDays($p, $v)) : null,
             ]);
             return $blocks;
         });
@@ -143,6 +151,8 @@ final class Module extends BaseModule
             $apps = (int) $db->value("SELECT COUNT(*) FROM vendors WHERE status = 'pending'");
             $prods = (int) $db->value("SELECT COUNT(*) FROM products WHERE approval_status = 'pending'");
             $cards[] = ['label' => 'Satıcı başvurusu', 'value' => (string) $apps, 'url' => '/yonetim/saticilar?durum=pending', 'tone' => $apps ? 'warn' : 'ok', 'hint' => $apps ? 'İnceleyin' : 'Bekleyen yok', 'order' => 5];
+            $open = (int) $db->value("SELECT COUNT(*) FROM complaints WHERE status IN ('open','answered')");
+            $cards[] = ['label' => 'Yanıt bekleyen şikâyet', 'value' => (string) $open, 'url' => '/yonetim/sikayetler', 'tone' => $open ? 'warn' : 'ok', 'order' => 7];
             $cards[] = ['label' => 'Onay bekleyen ürün', 'value' => (string) $prods, 'url' => '/yonetim/satici-urunleri?durum=pending', 'tone' => $prods ? 'warn' : 'ok', 'order' => 6];
             return $cards;
         });
@@ -154,11 +164,15 @@ final class Module extends BaseModule
                 ['key' => 'vendor.product_approval', 'label' => 'Satıcı ürünleri yayına girmeden önce onaylansın', 'type' => 'bool', 'help' => 'Açıkken yeni satıcı ürünleri Pazaryeri › Ürün onayı ekranında bekler.'],
                 ['key' => 'vendor.cargo_carrier', 'label' => 'Rafımda anlaşmalı kargo firması (kod)', 'type' => 'text', 'help' => 'Satıcılar gönderiyi bu firmayla verir. Kodlar Kargo bölümündeki listede (ör. aras, yurtici, mng).'],
                 ['key' => 'vendor.cargo_code', 'label' => 'Rafımda kargo anlaşma kodu', 'type' => 'text', 'help' => 'Satıcı paneline ve yeni sipariş e-postasına yazılır. Firmaya özel kod için ayara vendor.cargo_code.{firma} eklenebilir.'],
-                ['key' => 'vendor.cargo_cost', 'label' => 'Paket başına kargo bedeli (TL, satıcı bakiyesinden düşülür)', 'type' => 'number', 'help' => 'Kargo faturası gelince paket bazında yönetimden düzeltilebilir. Boş: 0'],
+                ['key' => 'vendor.cargo_cost', 'label' => 'Paket başına sabit kargo bedeli (TL, satıcı bakiyesinden düşülür)', 'type' => 'number', 'help' => 'Pazaryeri › Kargo desi tablosu doluysa bedel desiye göre hesaplanır, bu alan kullanılmaz. Boş: 0'],
+                ['key' => 'vendor.two_factor', 'label' => 'Satıcı girişinde doğrulama kodu iste', 'type' => 'bool', 'help' => 'Açıkken (önerilen) şifreden sonra 6 haneli kod istenir. Kod SMS firması bağlıysa telefona, değilse e-postaya gider.'],
                 ['key' => 'vendor.invite_discount', 'label' => 'Davetle gelen satıcıya komisyon indirimi (puan)', 'type' => 'number', 'help' => 'Komisyon oranından düşülür (ör. 2: %10 → %8). Varsayılan: 2. 0: indirim yok.'],
                 ['key' => 'vendor.invite_discount_days', 'label' => 'Komisyon indirimi süresi (gün)', 'type' => 'number', 'help' => 'Davet edilen mağazanın onayından sonra. Varsayılan: 365 (ilk 12 ay).'],
                 ['key' => 'vendor.invite_share', 'label' => 'Davet edene satış payı (%)', 'type' => 'number', 'help' => 'Davet eden satıcı, davet ettiği satıcının her teslim edilen satışından bu oranda pay alır; Rafımda\'nın komisyonundan ödenir. Varsayılan: 2. 0: pay yok.'],
                 ['key' => 'vendor.invite_share_days', 'label' => 'Davet payı süresi (gün)', 'type' => 'number', 'help' => 'Davet edilen mağazanın onayından sonra. Varsayılan: 365 (ilk bir sene).'],
+                ['key' => 'vendor.transit_min', 'label' => 'Kargo süresi en az (iş günü)', 'type' => 'number', 'help' => 'Ürün sayfasındaki tahmini teslim tarihi için. Varsayılan: 1'],
+                ['key' => 'vendor.transit_max', 'label' => 'Kargo süresi en çok (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
+                ['key' => 'vendor.complaint_days', 'label' => 'Satıcının şikâyete yanıt süresi (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
                 ['key' => 'vendor.contract_version', 'label' => 'Satıcı sözleşmesi sürümü', 'type' => 'text', 'help' => 'Başvuruda onaylanan sözleşme sürümü olarak kaydedilir. Sözleşme metni: Sayfalar › satici-sozlesmesi'],
             ]];
             return $sections;
@@ -171,11 +185,14 @@ final class Module extends BaseModule
         $r->get('/satici-ol', [ApplyController::class, 'form'])->name('vendor.apply');
         $r->post('/satici-ol', [ApplyController::class, 'submit'])->middleware('throttle:5,600');
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
+        $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
 
         // Satıcı paneli
         $r->get('/satici-paneli/giris', [AuthController::class, 'loginForm']);
         $r->post('/satici-paneli/giris', [AuthController::class, 'login'])->middleware('throttle:10,300');
         $r->post('/satici-paneli/cikis', [AuthController::class, 'logout']);
+        $r->get('/satici-paneli/dogrulama', [AuthController::class, 'codeForm']);
+        $r->post('/satici-paneli/dogrulama', [AuthController::class, 'code'])->middleware('throttle:10,300');
         $r->get('/satici-paneli/sifremi-unuttum', [AuthController::class, 'forgotForm']);
         $r->post('/satici-paneli/sifremi-unuttum', [AuthController::class, 'forgot'])->middleware('throttle:5,600');
         $r->get('/satici-paneli/sifre-yenile/{token}', [AuthController::class, 'resetForm']);
@@ -201,11 +218,17 @@ final class Module extends BaseModule
         $r->group('/satici-paneli/finans', ['vendor', 'vendorperm:finance'], function (Router $r) {
             $r->get('', [FinanceController::class, 'index']);
         });
+        $r->post('/satici-paneli/finans/iban', [PanelSecurityController::class, 'iban'])->middleware('vendor', 'vendorperm:store', 'throttle:5,600');
         $r->group('/satici-paneli/magaza', ['vendor', 'vendorperm:store'], function (Router $r) {
             $r->get('', [StoreSettingsController::class, 'form']);
             $r->post('', [StoreSettingsController::class, 'save']);
         });
         $r->get('/satici-paneli/davet', [DashboardController::class, 'invite'])->middleware('vendor');
+        $r->group('/satici-paneli/sikayetler', ['vendor', 'vendorperm:products'], function (Router $r) {
+            $r->get('', [PanelComplaintsController::class, 'index']);
+            $r->get('/{id:int}', [PanelComplaintsController::class, 'show']);
+            $r->post('/{id:int}', [PanelComplaintsController::class, 'respond']);
+        });
         $r->group('/satici-paneli/personel', ['vendor', 'vendorperm:staff'], function (Router $r) {
             $r->get('', [StaffController::class, 'index']);
             $r->post('', [StaffController::class, 'add']);
@@ -222,6 +245,13 @@ final class Module extends BaseModule
             $r->post('/{id:int}/bilgiler', [VendorsController::class, 'update']);
             $r->get('/{id:int}/belge/{doc:int}', [VendorsController::class, 'document']);
         });
+        $r->group('/yonetim/sikayetler', ['auth', 'perm:vendor.products'], function (Router $r) {
+            $r->get('', [AdminComplaintsController::class, 'index'])->name('admin.complaints');
+            $r->get('/{id:int}', [AdminComplaintsController::class, 'show']);
+            $r->post('/{id:int}/ilet', [AdminComplaintsController::class, 'forward']);
+            $r->post('/{id:int}/karar', [AdminComplaintsController::class, 'decide']);
+            $r->get('/{id:int}/dosya', [AdminComplaintsController::class, 'file']);
+        });
         $r->get('/yonetim/satici-davetleri', [VendorsController::class, 'invites'])->middleware('auth', 'perm:vendor.manage')->name('admin.vendor_invites');
         $r->group('/yonetim/satici-urunleri', ['auth', 'perm:vendor.products'], function (Router $r) {
             $r->get('', [AdminProductsController::class, 'index'])->name('admin.vendor_products');
@@ -233,6 +263,16 @@ final class Module extends BaseModule
             $r->post('', [CommissionController::class, 'save']);
             $r->post('/sil/{category:int}', [CommissionController::class, 'delete']);
         });
+        $r->group('/yonetim/mutabakat', ['auth', 'perm:vendor.payouts'], function (Router $r) {
+            $r->get('', [ReconciliationController::class, 'index']);
+            $r->post('', [ReconciliationController::class, 'add']);
+            $r->post('/{id:int}/sil', [ReconciliationController::class, 'delete']);
+        });
+        $r->group('/yonetim/desi-tablosu', ['auth', 'perm:vendor.payouts'], function (Router $r) {
+            $r->get('', [ReconciliationController::class, 'desi']);
+            $r->post('', [ReconciliationController::class, 'saveDesi']);
+        });
+        $r->post('/yonetim/saticilar/iban-talebi/{id:int}', [VendorsController::class, 'decideIban'])->middleware('auth', 'perm:vendor.manage');
         $r->group('/yonetim/hakedisler', ['auth', 'perm:vendor.payouts'], function (Router $r) {
             $r->get('', [PayoutsController::class, 'index'])->name('admin.payouts');
             $r->get('/disa-aktar', [PayoutsController::class, 'export']);
@@ -248,6 +288,7 @@ final class Module extends BaseModule
         // Rafımda'nın kendi mağazası; daha önce eklenmiş ürünler ona bağlanır
         $id = $app->container->get('vendors')->platformId();
         $app->db()->query('UPDATE products SET vendor_id = ? WHERE vendor_id = 0', [$id]);
+        $this->pages($app);
         $s = $app->settings();
         foreach (['vendor.commission_default' => '10', 'vendor.payout_hold_days' => '15', 'vendor.product_approval' => '1', 'vendor.contract_version' => '1',
             'vendor.invite_share' => '2', 'vendor.invite_share_days' => '365', 'vendor.invite_discount' => '2', 'vendor.invite_discount_days' => '365'] as $k => $v) {
@@ -257,14 +298,34 @@ final class Module extends BaseModule
         }
     }
 
+    public function upgrade(App $app, string $fromVersion): void
+    {
+        $this->pages($app);
+    }
+
+    /** Pazaryeri yükümlülüğü: sıralama ve öne çıkarma kuralları sayfası (yoksa oluşturulur, yönetimden düzenlenir). */
+    private function pages(App $app): void
+    {
+        $db = $app->db();
+        if (!$db->tableExists('pages') || $db->value("SELECT id FROM pages WHERE slug = 'siralama-kurallari'")) {
+            return;
+        }
+        $db->insert('pages', ['slug' => 'siralama-kurallari', 'title' => 'Sıralama ve öne çıkarma kuralları',
+            'body' => (string) file_get_contents(__DIR__ . '/../data/siralama-kurallari.html'), 'footer_group' => 'yardim', 'sort' => 90, 'active' => 1,
+            'seo_title' => '', 'seo_description' => '', 'legacy_id' => 0, 'created_at' => $db->now(), 'updated_at' => $db->now()]);
+    }
+
     public function adminMenu(): array
     {
         return [
             ['label' => 'Satıcılar', 'url' => '/yonetim/saticilar', 'icon' => 'store', 'permission' => 'vendor.manage', 'order' => 20, 'group' => 'Pazaryeri'],
             ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
+            ['label' => 'Şikâyetler', 'url' => '/yonetim/sikayetler', 'icon' => 'bell', 'permission' => 'vendor.products', 'order' => 25, 'group' => 'Pazaryeri'],
             ['label' => 'Ürün onayı', 'url' => '/yonetim/satici-urunleri', 'icon' => 'box', 'permission' => 'vendor.products', 'order' => 21, 'group' => 'Pazaryeri'],
             ['label' => 'Komisyon oranları', 'url' => '/yonetim/komisyon', 'icon' => 'percent', 'permission' => 'vendor.commission', 'order' => 22, 'group' => 'Pazaryeri'],
             ['label' => 'Hakediş ve ödemeler', 'url' => '/yonetim/hakedisler', 'icon' => 'card', 'permission' => 'vendor.payouts', 'order' => 23, 'group' => 'Pazaryeri'],
+            ['label' => 'Günlük mutabakat', 'url' => '/yonetim/mutabakat', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 24, 'group' => 'Pazaryeri'],
+            ['label' => 'Kargo desi tablosu', 'url' => '/yonetim/desi-tablosu', 'icon' => 'truck', 'permission' => 'vendor.payouts', 'order' => 25, 'group' => 'Pazaryeri'],
         ];
     }
 }

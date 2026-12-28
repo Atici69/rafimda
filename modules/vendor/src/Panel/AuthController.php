@@ -6,6 +6,7 @@ namespace Sp\Modules\Vendor\Panel;
 use Sp\Core\Http\Controller;
 use Sp\Core\Http\Request;
 use Sp\Core\Http\Response;
+use Sp\Modules\Vendor\Security;
 
 /** Satıcı paneli girişi, çıkış ve şifre yenileme. */
 final class AuthController extends Controller
@@ -26,13 +27,53 @@ final class AuthController extends Controller
 
     public function login(Request $r): Response
     {
-        $u = $this->app->container->get('vendor.auth')->attempt($r->str('email'), $r->str('password'));
+        $auth = $this->app->container->get('vendor.auth');
+        $u = $auth->check($r->str('email'), $r->str('password'));
         if (!$u) {
             $this->app->session()->flash('E-posta ya da şifre hatalı.', 'error');
             return $this->redirect('/satici-paneli/giris');
         }
         $back = $r->str('donus');
-        return Response::redirect(url(str_starts_with($back, '/satici-paneli') && !str_contains($back, '//') ? $back : '/satici-paneli'));
+        $back = str_starts_with($back, '/satici-paneli') && !str_contains($back, '//') ? $back : '/satici-paneli';
+        if (Security::twoFactorOn()) {
+            $auth->setPending((int) $u['id']);
+            $this->app->session()->set('vendor.pending_back', $back);
+            $channel = $this->app->container->get('vendor.security')->sendCode($u);
+            $this->app->session()->flash($channel === 'sms' ? 'Telefonunuza 6 haneli bir giriş kodu gönderdik.' : 'E-posta adresinize 6 haneli bir giriş kodu gönderdik.', 'success');
+            return $this->redirect('/satici-paneli/dogrulama');
+        }
+        $auth->start($u);
+        return Response::redirect(url($back));
+    }
+
+    public function codeForm(Request $r): Response
+    {
+        if (!$this->app->container->get('vendor.auth')->pendingId()) {
+            return $this->redirect('/satici-paneli/giris', 'Giriş süresi doldu, yeniden giriş yapın.', 'error');
+        }
+        return $this->render('otp');
+    }
+
+    public function code(Request $r): Response
+    {
+        $auth = $this->app->container->get('vendor.auth');
+        $id = $auth->pendingId();
+        if (!$id) {
+            return $this->redirect('/satici-paneli/giris', 'Giriş süresi doldu, yeniden giriş yapın.', 'error');
+        }
+        $err = $this->app->container->get('vendor.security')->verifyCode($id, $r->str('code'));
+        if ($err) {
+            $this->app->session()->flash($err, 'error');
+            return $this->redirect(str_contains($err, 'Yeniden giriş') ? '/satici-paneli/giris' : '/satici-paneli/dogrulama');
+        }
+        $u = $this->app->db()->first('SELECT * FROM vendor_users WHERE id = ? AND active = 1', [$id]);
+        if (!$u) {
+            return $this->redirect('/satici-paneli/giris');
+        }
+        $back = (string) $this->app->session()->get('vendor.pending_back', '/satici-paneli');
+        $this->app->session()->forget('vendor.pending_back');
+        $auth->start($u);
+        return Response::redirect(url($back));
     }
 
     public function logout(Request $r): Response

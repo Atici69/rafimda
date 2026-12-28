@@ -131,6 +131,7 @@ final class CategoryAttributesTest extends TestCase
             'contact_name' => 'Ali Veli', 'email' => 'ev@satici.test', 'phone' => '0532', 'city' => 'İstanbul', 'district' => 'Kadıköy', 'address' => 'A',
             'iban' => 'TR330006100519786457841326', 'iban_holder' => 'Ali Veli', 'password' => 'satici-sifre-123'], ['tax_plate' => $pdf(), 'signature' => $pdf()], '127.0.0.1');
         $vendors->approve($vid, 1);
+        $app->settings()->set('vendor.two_factor', '0');
         $this->request('POST', '/satici-paneli/giris', ['email' => 'ev@satici.test', 'password' => 'satici-sifre-123']);
         $form = $this->request('GET', '/satici-paneli/urunler/yeni');
         $this->assertContains('value="' . $root . '"  disabled', $form->body);

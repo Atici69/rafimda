@@ -33,6 +33,7 @@ final class StorePageController extends StoreController
         $intro = ($facts ? implode(' · ', $facts) : '') . ($intro !== '' ? ($facts ? ' — ' : '') . $intro : '');
         return $this->listing($r, ['vendor' => (int) $v['id']], (string) $v['name'], url('/magaza/' . $v['slug']), [
             'intro' => mb_substr($intro, 0, 600),
+            'topHtml' => '<details class="store-identity small"><summary>Satıcı bilgileri</summary>' . $this->app->view()->render('vendor::store/seller-identity', ['v' => $v]) . '</details>',
             'breadcrumbs' => [['label' => 'Mağazalar', 'url' => url('/magaza/' . $v['slug'])], ['label' => (string) $v['name'], 'url' => url('/magaza/' . $v['slug'])]],
             'seo_title' => $v['name'] . ' mağazası · ' . setting('site.name', 'Rafımda'),
             'seo_description' => $v['name'] . ' mağazasının ' . setting('site.name', 'Rafımda') . ' ürünleri.',

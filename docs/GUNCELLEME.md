@@ -21,6 +21,10 @@ Bu güncelleme yeni bir modül (`modules/vendor`) ekler ve `products` ile `order
 4. adımdaki **Veritabanı güncellemelerini uygula** modülü kendiliğinden kurar: Rafımda'nın kendi mağazası açılır ve var olan
 bütün ürünler bu mağazaya bağlanır. Sonra Sistem › Ayarlar › Pazaryeri bölümünü doldurun ([PAZARYERI.md](PAZARYERI.md)).
 
+Katalog 1.1 ve satıcı modülü 1.1 kategori özelliklerini, şikâyetleri, kargoya veriliş süresini, desi tablosunu, satıcı girişinde doğrulama
+kodunu, IBAN değişikliği taleplerini ve günlük mutabakatı ekler; aynı düğme yeni tabloları kurar ve "Sıralama kuralları" sayfasını açar.
+Satıcı girişinde doğrulama kodu varsayılan olarak açıktır: kod SMS firması bağlanana kadar satıcının e-posta adresine gider.
+
 ## Geri dönüş
 
 Bir sorun olursa:

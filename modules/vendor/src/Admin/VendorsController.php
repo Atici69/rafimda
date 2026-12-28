@@ -52,6 +52,7 @@ final class VendorsController extends AdminController
             'users' => $db->all('SELECT id, email, name, role, active, last_login_at FROM vendor_users WHERE vendor_id = ? ORDER BY id', [$v['id']]),
             'balance' => $this->app->container->get('vendor.ledger')->balance((int) $v['id']),
             'inviter' => $this->vendors()->find((int) $v['invited_by']),
+            'ibanRequest' => $this->app->container->get('vendor.security')->pendingIban((int) $v['id']),
             'mainCategory' => (int) $v['main_category_id'] ? ($this->app->container->get('catalog')->categories()[(int) $v['main_category_id']]['name'] ?? '') : '',
             'stats' => ['products' => (int) $db->value('SELECT COUNT(*) FROM products WHERE vendor_id = ? AND active = 1', [$v['id']]),
                 'orders' => (int) $db->value('SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status != ?', [$v['id'], 'pending']),
@@ -127,6 +128,24 @@ final class VendorsController extends AdminController
         $name = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $doc['original_name']) ?: 'belge';
         return (new Response((string) file_get_contents($path), 200, ['Content-Type' => (string) $doc['mime'],
             'Content-Disposition' => 'inline; filename="' . $name . '"', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']));
+    }
+
+    public function decideIban(Request $r): Response
+    {
+        $req = $this->app->db()->first('SELECT * FROM vendor_change_requests WHERE id = ?', [(int) $r->param('id')]);
+        if (!$req) {
+            throw new HttpException(404);
+        }
+        if ($r->str('islem') === 'belge') {
+            $path = $req['file_path'] !== '' ? $this->vendors()->privatePath('vendor-docs', (string) $req['file_path']) : null;
+            if (!$path) {
+                throw new HttpException(404);
+            }
+            return new Response((string) file_get_contents($path), 200, ['Content-Type' => (string) $req['file_mime'], 'Content-Disposition' => 'inline; filename="iban-belgesi"',
+                'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+        }
+        $err = $this->app->container->get('vendor.security')->decideIban((int) $req['id'], $r->str('islem') === 'onayla', $r->str('note'), $this->app->auth()->id());
+        return $this->redirect('/yonetim/saticilar/' . $req['vendor_id'], $err ?? ($r->str('islem') === 'onayla' ? 'Yeni IBAN kaydedildi.' : 'Talep reddedildi.'), $err ? 'error' : 'success');
     }
 
     public function invites(Request $r): Response

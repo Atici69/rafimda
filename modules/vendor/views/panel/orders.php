@@ -9,17 +9,18 @@ $f = fn(string $k) => is_scalar($filters[$k] ?? null) ? (string) $filters[$k] : 
 <form class="filters" method="get"><?php if ($f('durum') !== ''): ?><input type="hidden" name="durum" value="<?= e($f('durum')) ?>"><?php endif; ?>
     <input name="q" value="<?= e($f('q')) ?>" placeholder="Paket no ya da müşteri"><button class="btn">Ara</button></form>
 <section class="card"><div class="table-wrap"><table class="table">
-    <thead><tr><th>Paket</th><th>Tarih</th><th>Müşteri</th><th>Durum</th><th class="right">Tutar</th><th class="right">Hakediş</th></tr></thead>
+    <thead><tr><th>Paket</th><th>Tarih</th><th>Müşteri</th><th>Durum</th><th>Son kargo</th><th class="right">Tutar</th><th class="right">Hakediş</th></tr></thead>
     <tbody>
     <?php foreach ($rows as $vo): $ship = json_decode((string) $vo['shipping_address'], true) ?: []; ?>
         <tr><td><a href="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><strong><?= e($vo['number']) ?></strong></a></td>
             <td class="small"><?= e(date('d.m.Y H:i', strtotime((string) $vo['ordered_at']))) ?></td>
             <td><?= e($vo['customer_name']) ?><br><span class="muted small"><?= e(($ship['district'] ?? '') . ' / ' . ($ship['city'] ?? '')) ?></span></td>
             <td><span class="badge <?= $vo['status'] === 'delivered' ? 'badge-ok' : ($vo['status'] === 'processing' ? 'badge-warn' : '') ?>"><?= e(Split::STATUSES[$vo['status']] ?? $vo['status']) ?></span></td>
+            <td class="small"><?php if ($vo['status'] === 'processing' && $vo['ship_by']): $late = strtotime((string) $vo['ship_by']) < time(); ?><span class="<?= $late ? 'text-danger' : '' ?>"><?= e(date('d.m.Y', strtotime((string) $vo['ship_by']))) ?><?= $late ? ' · gecikti' : '' ?></span><?php endif; ?></td>
             <td class="right"><?= e(money((float) $vo['items_total'] + (float) $vo['shipping_total'])) ?></td>
             <td class="right"><strong><?= e(money((float) $vo['net_total'])) ?></strong></td></tr>
     <?php endforeach; ?>
-    <?php if (!$rows): ?><tr><td colspan="6" class="muted">Sipariş yok.</td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="7" class="muted">Sipariş yok.</td></tr><?php endif; ?>
     </tbody>
 </table></div></section>
 <?= $this->insert('system::pagination', ['page' => $page, 'pages' => $pages]) ?>

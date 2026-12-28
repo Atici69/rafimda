@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var int $page @var int $pages @var array $balance @var array $payouts @var int $holdDays */
+<?php /** @var array $rows @var int $page @var int $pages @var array $balance @var array $payouts @var int $holdDays @var array $vendor @var array|null $ibanRequest @var bool $canChange */
 use Sp\Modules\Vendor\Ledger;
 ?>
 <div class="stat-grid">
@@ -6,7 +6,24 @@ use Sp\Modules\Vendor\Ledger;
     <div class="stat tone-1"><span class="stat-label">Bekleme süresinde</span><span class="stat-value"><?= e(money($balance['pending'])) ?></span><span class="stat-hint">Teslimden <?= $holdDays ?> gün sonra ödenebilir olur</span></div>
     <div class="stat tone-2"><span class="stat-label">Teslim bekleyen paketler</span><span class="stat-value"><?= e(money($balance['open'])) ?></span><span class="stat-hint">Tahmini, teslimde kesinleşir</span></div>
 </div>
-<p class="muted small">Ödemeler Rafımda tarafından kayıtlı IBAN'ınıza yapılır. IBAN değişikliği için Rafımda ile iletişime geçin.</p>
+<section class="card">
+    <h2>Hakediş hesabı</h2>
+    <p>Ödemeler Rafımda tarafından bu hesaba yapılır: <strong><?= e($vendor['iban']) ?></strong> · <?= e($vendor['iban_holder']) ?></p>
+    <?php if ($ibanRequest): ?>
+        <div class="alert alert-warning">IBAN değişikliği talebiniz inceleniyor (<?= e($ibanRequest['new']['iban'] ?? '') ?>). Onaylanana kadar ödemeler yukarıdaki hesaba yapılır.</div>
+    <?php elseif ($canChange): ?>
+        <details><summary>IBAN değiştir</summary>
+        <form class="form" method="post" action="<?= e(url('/satici-paneli/finans/iban')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
+            <div class="grid-2">
+                <label>Yeni IBAN<input name="iban" required maxlength="34" placeholder="TR.."></label>
+                <label>Hesap sahibi (ticari ünvanla aynı olmalı)<input name="iban_holder" required maxlength="255" value="<?= e($vendor['legal_name']) ?>"></label>
+            </div>
+            <label>Hesabın firmaya ait olduğunu gösteren belge (PDF, JPG, PNG)<input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" required></label>
+            <p class="muted small">Talep Rafımda tarafından incelenir ve kayıtlı e-posta adresinize bilgi verilir. Güvenliğiniz için IBAN değişikliği onaysız uygulanmaz.</p>
+            <div class="form-actions"><button class="btn btn-primary">Talep gönder</button></div>
+        </form></details>
+    <?php endif; ?>
+</section>
 <section class="card"><h2>Hareketler</h2><div class="table-wrap"><table class="table">
     <thead><tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th>Ödenebilir olduğu tarih</th><th class="right">Tutar</th></tr></thead>
     <tbody>

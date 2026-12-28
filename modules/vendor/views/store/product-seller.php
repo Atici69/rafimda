@@ -1,12 +1,19 @@
-<?php /** @var array|null $v @var array $others @var array|null $rating */
+<?php /** @var array|null $v @var array $others @var array|null $rating @var array $p @var array|null $estimate */
 use Sp\Modules\Catalog\Catalog;
+use Sp\Modules\Vendor\Complaints;
+use Sp\Modules\Vendor\Delivery;
 if (!$v) { return; } ?>
 <div class="pd-seller" style="border:1px solid #e3e9f1;border-radius:12px;padding:12px 14px;margin:14px 0;display:flex;flex-direction:column;gap:8px">
+    <?php if ($estimate): ?>
+        <div class="pd-delivery"><strong>Tahmini teslim: <?= e(Delivery::range($estimate['from'], $estimate['to'])) ?></strong>
+            <span class="muted small"> · <?= e(Delivery::day($estimate['ship'])) ?> tarihine kadar kargoda</span></div>
+    <?php endif; ?>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <span>Satıcı: <a href="<?= e(url('/magaza/' . $v['slug'])) ?>"><strong><?= e($v['name']) ?></strong></a>
             <?php if (!empty($rating['count'])): ?><span class="muted small"> · <?= e(str_replace('.', ',', (string) $rating['avg'])) ?> puan</span><?php endif; ?></span>
         <a class="btn btn-light" href="<?= e(url('/magaza/' . $v['slug'])) ?>">Mağazaya git</a>
     </div>
+    <details class="small"><summary>Satıcı bilgileri</summary><?= $this->insert('vendor::store/seller-identity', ['v' => $v]) ?></details>
     <?php if ($others): ?>
         <div class="pd-other-sellers">
             <strong>Bu ürün diğer satıcılarda</strong>
@@ -20,4 +27,15 @@ if (!$v) { return; } ?>
             </ul>
         </div>
     <?php endif; ?>
+    <details class="small" id="sikayet"><summary>Bu ürünü şikâyet et</summary>
+        <form class="form-stack" method="post" action="<?= e(url('/urun/' . $p['id'] . '/sikayet')) ?>" enctype="multipart/form-data" style="margin-top:8px">
+            <?= csrf_field() ?>
+            <label>Konu<select name="reason" required><option value="">Seçin</option><?php foreach (Complaints::REASONS as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select></label>
+            <label>Açıklama<textarea name="detail" rows="3" required minlength="10" maxlength="4000"></textarea></label>
+            <div class="grid-2"><label>Adınız<input name="name" maxlength="160"></label><label>E-posta (sonucu bildirmek için)<input type="email" name="email" required maxlength="190"></label></div>
+            <label>Ekran görüntüsü ya da belge (isteğe bağlı, PDF/JPG/PNG)<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+            <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+            <button class="btn btn-light">Şikâyeti gönder</button>
+        </form>
+    </details>
 </div>
