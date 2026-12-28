@@ -492,4 +492,24 @@ final class FeedsTest extends TestCase
         $this->run2($app, $id);
         $this->assertSame(['pending', 1], array_map(fn($v) => is_numeric($v) ? (int) $v : $v, array_values($db->first('SELECT approval_status, active FROM products WHERE id = ?', [$p['id']]))));
     }
+
+    public function testFourLevelTreePicksSubtypeFromProductName(): void
+    {
+        $app = $this->market();
+        $db = $app->db();
+        $dress = $this->catId($app, 'Kadın > Giyim > Elbise');
+        foreach (['Günlük Elbise', 'Abiye Elbise', 'Triko Elbise'] as $n) {
+            $this->cat($app, $n, $dress);
+        }
+        $app->container->get('catalog')->flush();
+        $app->container->set('feeds', fn() => new Feeds($app));
+        $csv = "Barkod;Ürün Adı;Kategori;Fiyat;Stok\n8690000001001;Uzun Payetli Abiye Elbise;Kadın > Elbiseler;900;1\n8690000001002;Çiçekli Elbise;Kadın > Elbiseler;400;1\n8690000001003;Triko Abiye Elbise;Kadın > Elbiseler;400;1\n";
+        $id = $this->load($app, $this->a, $csv);
+        $this->assertSame([], Feeds::waiting($app->container->get('importer')->source($id)), 'alt türü olan kategori satıcıya sorulmaz');
+        $this->run2($app, $id);
+        $names = array_column($db->all('SELECT p.name AS n, c.name AS c FROM products p JOIN categories c ON c.id = p.category_id WHERE p.vendor_id = ? ORDER BY p.id', [$this->a]), 'c');
+        $this->assertSame(['Abiye Elbise', 'Elbise', 'Elbise'], $names, 'tür belli değilse ya da ikisi birden uyuyorsa üst kategoride kalır');
+        $m = $this->feeds($app)->matcher();
+        $this->assertSame('Kadın > Giyim > Elbise > Abiye Elbise', $m->labels()[$m->match(['Kadın', 'Elbise', 'Abiye Elbise'], 1)['id']] ?? '');
+    }
 }
