@@ -7,6 +7,7 @@
 1. Satıcı dosya yükler (.xlsx, .xls, .csv, .xml) ya da XML bağlantısını yapıştırır. Tür, dosyanın içeriğinden bulunur (`FileKind`).
 2. Alanlar kendiliğinden tanınır (`AutoMap`); kategori Rafımda ağacıyla eşleştirilir (`CategoryMatcher`). Emin olunamayan kategori
    satıcıya sorulur ve hatırlanır; iki satıcı aynı seçimi yaptıysa herkes için kullanılır. Yeni kategori açılmaz.
+   Satıcı üçüncü seviyeyi yazdıysa ("Elbise") alt tür ürün adından bulunur ("Abiye Elbise"); bulunamazsa ürün "Elbise"de kalır.
 3. Aktarım parça parça kuyrukta çalışır (sayfa açıkken sayfa, kapalıyken cron ilerletir). Bağlantı varsayılan 6 saatte bir güncellenir.
 
 Kurallar:

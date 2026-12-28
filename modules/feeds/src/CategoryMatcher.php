@@ -9,6 +9,7 @@ use Sp\Core\App;
  * Satıcının kategori adını Rafımda'nın en alt kategorilerinden biriyle eşleştirir. Sıra:
  *   1. bu satıcının daha önce elle seçtiği eşleşme, 2. en az iki farklı satıcının aynı seçtiği eşleşme,
  *   3. ad benzerliği (Türkçe ekler atılır; üst kategori ve kadın/erkek/çocuk ayrımı gözetilir).
+ * 4 seviyeli ağaçta satıcı çoğu zaman üçüncü seviyeyi yazar ("Elbise"): bu düzey de eşleşir, alt tür ("Abiye Elbise") ürün adından bulunur (refine).
  * Emin değilse seçmez, öneri verir: yanlış kategoriye düşen ürün, eşleşmeyi bekleyen üründen kötüdür.
  */
 final class CategoryMatcher
@@ -18,7 +19,7 @@ final class CategoryMatcher
         'powerbank' => 'power', 'kulaklig' => 'kulaklik', 'parfum' => 'parfum'];
     private const STOP = ['ve', 'ile', 'diger', 'urun', 'unisex', 'tum', 'genel', 'icin', 'the', 'and'];
 
-    /** @var array<int, array{id: int, label: string, name: list<string>, path: list<string>, gender: list<string>}>|null */
+    /** @var array<int, array{id: int, label: string, name: list<string>, path: list<string>, gender: list<string>, leaf: bool, up: list<int>}>|null */
     private ?array $leaves = null;
 
     public function __construct(private App $app)
@@ -77,27 +78,58 @@ final class CategoryMatcher
         $catalog = $this->app->container->get('catalog');
         $this->leaves = [];
         foreach ($catalog->categories() as $c) {
-            if ($c['children'] || !$c['active']) {
+            if (!$c['active']) {
                 continue;
             }
-            $names = array_map(fn($x) => (string) $x['name'], $catalog->categoryPath((int) $c['id']));
+            $chain = $catalog->categoryPath((int) $c['id']);
+            if ($c['children'] && count($chain) < 3) {
+                continue;     // "Kadın > Giyim" ürün için fazla genel
+            }
+            $names = array_map(fn($x) => (string) $x['name'], $chain);
             [$path, $gender] = self::split(self::tokens(implode(' ', array_slice($names, 0, -1))));
             [$name, $g2] = self::split(self::tokens((string) end($names)));
             $this->leaves[(int) $c['id']] = ['id' => (int) $c['id'], 'label' => implode(' > ', $names), 'name' => $name ?: self::tokens((string) end($names)),
-                'path' => $path, 'gender' => array_values(array_unique(array_merge($gender, $g2)))];
+                'path' => $path, 'gender' => array_values(array_unique(array_merge($gender, $g2))),
+                'leaf' => !$c['children'], 'up' => array_map(fn($x) => (int) $x['id'], array_slice($chain, 0, -1))];
         }
         return $this->leaves;
     }
 
-    /** @return array<int, string> en alt kategoriler: id => tam yol */
+    /** @return array<int, string> seçilebilen kategoriler (en alt düzey ve onun bir üstü): id => tam yol */
     public function labels(): array
     {
         return array_column($this->leaves(), 'label', 'id');
     }
 
-    public function isLeaf(int $id): bool
+    public function usable(int $id): bool
     {
         return isset($this->leaves()[$id]);
+    }
+
+    /**
+     * Eşleşen kategorinin alt türleri varsa ürün adına uyanı seçer: "Elbise" + "Uzun Abiye Elbise" → "Abiye Elbise".
+     * Tek bir alt tür uymuyorsa ürün eşleşen kategoride kalır; yanlış türe konmaz.
+     */
+    public function refine(int $id, string $name): int
+    {
+        $node = $this->leaves()[$id] ?? null;
+        if (!$node || $node['leaf']) {
+            return $id;
+        }
+        $words = self::tokens($name);
+        $best = [];
+        foreach ($this->leaves() as $lid => $l) {
+            if (!$l['leaf'] || !in_array($id, $l['up'], true)) {
+                continue;
+            }
+            $extra = array_diff($l['name'], $node['name']);       // alt türü ayırt eden sözcükler
+            if ($extra && !array_diff($extra, $words)) {
+                $best[$lid] = count($extra);
+            }
+        }
+        arsort($best);
+        $ids = array_keys($best);
+        return $ids && (count($ids) === 1 || $best[$ids[0]] > $best[$ids[1]]) ? $ids[0] : $id;
     }
 
     /**
@@ -109,11 +141,11 @@ final class CategoryMatcher
         $key = self::key($path);
         $db = $this->app->db();
         $own = (int) $db->value('SELECT category_id FROM feed_category_memory WHERE path_key = ? AND vendor_id = ?', [$key, $vendorId]);
-        if ($own && $this->isLeaf($own)) {
+        if ($own && $this->usable($own)) {
             return ['id' => $own, 'how' => 'memory', 'suggest' => []];
         }
         $agreed = $db->all('SELECT category_id, COUNT(*) AS n FROM feed_category_memory WHERE path_key = ? GROUP BY category_id ORDER BY n DESC', [$key]);
-        if ($agreed && (int) $agreed[0]['n'] >= 2 && (int) $agreed[0]['n'] > (int) ($agreed[1]['n'] ?? 0) && $this->isLeaf((int) $agreed[0]['category_id'])) {
+        if ($agreed && (int) $agreed[0]['n'] >= 2 && (int) $agreed[0]['n'] > (int) ($agreed[1]['n'] ?? 0) && $this->usable((int) $agreed[0]['category_id'])) {
             return ['id' => (int) $agreed[0]['category_id'], 'how' => 'memory', 'suggest' => []];
         }
         [$last, $gLast] = self::split(self::tokens((string) end($path)));
@@ -151,6 +183,7 @@ final class CategoryMatcher
         $exact = count(array_diff($last, $this->leaves()[$ids[0]]['name'])) === 0 && count(array_diff($this->leaves()[$ids[0]]['name'], $last)) === 0;
         // "Kazak/Hırka" gibi iki ayrı kategoriyi birleştiren adlarda hangisi olduğu bilinemez
         $before = count($path) > 1 ? self::split(self::tokens((string) $path[count($path) - 2]))[0] : [];
+        $before = array_diff($before, $this->leaves()[$ids[0]]['path']) ? $before : [];      // "Elbise > Abiye Elbise" zaten kendi üst kategorisi
         foreach ($before ? $this->leaves() : [] as $l) {
             if (!array_diff($l['name'], $before) && !array_diff($before, $l['name'])) {
                 $exact = false;
@@ -174,7 +207,7 @@ final class CategoryMatcher
         }
         arsort($best);
         $ids = array_keys($best);
-        return $ids && (count($ids) === 1 || $best[$ids[0]] > $best[$ids[1]]) ? $ids[0] : 0;
+        return $ids && (count($ids) === 1 || $best[$ids[0]] > $best[$ids[1]]) ? $this->refine($ids[0], $name) : 0;
     }
 
     public function remember(array $path, int $vendorId, int $categoryId): void

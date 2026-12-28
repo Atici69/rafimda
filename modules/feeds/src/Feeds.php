@@ -289,7 +289,7 @@ final class Feeds implements VendorHandler
         foreach (array_keys($cats) as $key) {
             $key = (string) $key;
             $cur = (int) ($map[$key] ?? 0);
-            if ($cur === -1 || ($cur > 0 && $this->matcher()->isLeaf($cur))) {
+            if ($cur === -1 || ($cur > 0 && $this->matcher()->usable($cur))) {
                 continue;
             }
             $map[$key] = 0;
@@ -313,7 +313,7 @@ final class Feeds implements VendorHandler
         $map = $s['category_map'];
         $detected = $s['detected'];
         foreach ($choices as $key => $id) {
-            if (!array_key_exists($key, $map) || ($id > 0 && !$this->matcher()->isLeaf($id))) {
+            if (!array_key_exists($key, $map) || ($id > 0 && !$this->matcher()->usable($id))) {
                 continue;
             }
             if ((int) $map[$key] !== $id) {
@@ -394,6 +394,7 @@ final class Feeds implements VendorHandler
         }
         $key = $r['category'] ? implode(' > ', $r['category']) : self::NO_CATEGORY;
         $cat = (int) ($s['category_map'][$key] ?? 0);
+        $cat = $cat > 0 ? $this->matcher()->refine($cat, $r['name']) : $cat;
         return ['name' => $r['name'], 'code' => $r['barcode'] ?: $r['sku'], 'brand' => $r['brand'], 'category' => $cat > 0 ? ($this->matcher()->labels()[$cat] ?? '') : '',
             'price' => $price['price'] ?? null, 'compare' => $price['compare'] ?? 0, 'stock' => $stock, 'image' => $r['images'][0] ?? '', 'images' => count($r['images']),
             'variants' => count($r['variants']), 'options' => $r['options']];
@@ -826,7 +827,7 @@ final class Feeds implements VendorHandler
             $this->catCache = [$sid => array_map('intval', $s['category_map'])];
         }
         $id = $this->catCache[$sid][$key] ?? null;
-        if ($id === null || ($id > 0 && !$this->matcher()->isLeaf($id))) {
+        if ($id === null || ($id > 0 && !$this->matcher()->usable($id))) {
             // dosyaya sonradan eklenmiş kategori
             $m = $r['category'] ? $this->matcher()->match($r['category'], (int) $s['vendor_id'], [$r['name']]) : ['id' => 0, 'how' => '', 'suggest' => []];
             $id = $this->catCache[$sid][$key] = $m['id'];
@@ -840,7 +841,10 @@ final class Feeds implements VendorHandler
             }
             $this->importer()->saveSource(['category_map' => $fresh['category_map'], 'detected' => $fresh['detected']], $sid);
         }
-        return $id === 0 && !$r['category'] ? $this->matcher()->fromName($r['name']) : $id;
+        if ($id === 0) {
+            return $r['category'] ? 0 : $this->matcher()->fromName($r['name']);
+        }
+        return $id > 0 ? $this->matcher()->refine($id, $r['name']) : $id;
     }
 
     // ---------------------------------------------------------------- varyantlar
