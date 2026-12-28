@@ -197,6 +197,9 @@ final class BulkImport
         if (!$existing && $sellerSku !== '') {
             $existing = $db->first('SELECT * FROM products WHERE vendor_id = ? AND seller_sku = ?', [$vendorId, $sellerSku]);
         }
+        if ($existing && $existing['approval_status'] === 'locked') {
+            return ['created' => false, 'error' => 'Ürün Rafımda tarafından kilitlendi; toplu yüklemeyle değiştirilemez.', 'warnings' => []];
+        }
         $compare = self::num($first['Üstü çizili fiyat'] ?? '');
         $vat = (int) self::num($first['KDV (%)'] ?? '20');
         $data = [

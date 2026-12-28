@@ -140,10 +140,8 @@ final class Complaints
         $db->update('complaints', ['status' => $upheld ? 'resolved' : 'rejected', 'admin_note' => mb_substr(trim($note), 0, 4000), 'product_removed' => $remove ? 1 : 0,
             'updated_at' => $db->now()], ['id' => $id]);
         if ($remove) {
-            $db->update('products', ['active' => 0, 'approval_status' => 'rejected', 'reject_reason' => mb_substr('Şikâyet ' . $c['number'] . ': ' . trim($note), 0, 255), 'updated_at' => $db->now()],
-                ['id' => $c['product_id']]);
-            $this->app->container->get('catalog')->flush();
-            $this->app->events()->dispatch('product.updated', ['id' => (int) $c['product_id']]);
+            // ürün kilitlenir: satıcı düzenleyip yeniden onaya gönderemez, belgeyle kilit açma talebi gönderir
+            $this->app->container->get('vendor.locks')->lock((int) $c['product_id'], 'Şikâyet ' . $c['number'] . ': ' . trim($note), $userId, (string) $c['number']);
         }
         Activity::log('complaint.decided', 'complaint', $id, ['upheld' => $upheld, 'removed' => $remove]);
         if ((int) $c['vendor_id']) {

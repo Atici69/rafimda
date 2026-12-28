@@ -35,7 +35,7 @@ final class ProductsController extends PanelController
         $where[] = $tab === 'arsiv' ? 'p.vendor_archived = 1' : 'p.vendor_archived = 0';
         if ($tab === 'yayinda') {
             $where[] = 'p.active = 1';
-        } elseif (in_array($tab, ['pending', 'rejected', 'draft'], true)) {
+        } elseif (in_array($tab, ['pending', 'rejected', 'draft', 'locked'], true)) {
             $where[] = 'p.approval_status = ?';
             $vars[] = $tab;
         } elseif ($tab === 'stoksuz') {
@@ -73,6 +73,7 @@ final class ProductsController extends PanelController
         $this->app->session()->clearOld();
         return $this->page('vendor::panel/product-form', $p ? $p['name'] : 'Yeni ürün', [
             'p' => $p, 'categories' => $this->catalog()->categoryOptions(),
+            'appeals' => $p && $p['approval_status'] === 'locked' ? $this->app->container->get('vendor.locks')->history((int) $p['id']) : [],
             'brand' => $p && $p['brand_id'] ? (string) $this->app->db()->value('SELECT name FROM brands WHERE id = ?', [$p['brand_id']]) : '',
             'old' => $old,
             'leaf' => array_map(fn($c) => !$c['children'], $this->catalog()->categories()),
@@ -89,6 +90,9 @@ final class ProductsController extends PanelController
         $before = $id ? $this->own($id) : null;
         if ($id && !$before) {
             return $this->redirect('/satici-paneli/urunler', 'Ürün bulunamadı.', 'error');
+        }
+        if ($before && $before['approval_status'] === 'locked') {
+            return $this->redirect('/satici-paneli/urunler/' . $id, 'Ürün Rafımda tarafından kilitlendi; düzenlenemez. Kilit açma talebi gönderebilirsiniz.', 'error');
         }
         $errors = $this->validate($r, ['name' => 'required|max:255', 'category_id' => 'required|int', 'price' => 'required|numeric', 'stock' => 'required|int'],
             ['name' => 'Ürün adı', 'category_id' => 'Kategori', 'price' => 'Satış fiyatı', 'stock' => 'Stok']);
@@ -407,6 +411,17 @@ final class ProductsController extends PanelController
         $this->catalog()->flush();
         $this->app->events()->dispatch('product.updated', ['id' => (int) $p['id']]);
         return $this->redirect('/satici-paneli/urunler' . ($on ? '' : '?durum=arsiv'), $on ? 'Ürün arşive alındı ve satıştan kaldırıldı.' : 'Ürün arşivden çıkarıldı. Satışa açmak için ürün sayfasından "Satışta"yı işaretleyin.');
+    }
+
+    /** Kilitli ürün için kilit açma talebi (gerekçe ve isteğe bağlı belge). */
+    public function appeal(Request $r): Response
+    {
+        $p = $this->own((int) $r->param('id'));
+        if (!$p) {
+            return $this->redirect('/satici-paneli/urunler', 'Ürün bulunamadı.', 'error');
+        }
+        $err = $this->app->container->get('vendor.locks')->appeal((int) $p['id'], $this->vendorId(), $r->str('message'), $r->files['file'] ?? null);
+        return $this->redirect('/satici-paneli/urunler/' . $p['id'], $err ?? 'Talebiniz Rafımda\'ya gönderildi. Sonuç e-postayla bildirilir.', $err ? 'error' : 'success');
     }
 
     /** Hiç satılmamış ürünü sil; satılmış ürün arşive alınır (sipariş geçmişi bozulmasın). */

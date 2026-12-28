@@ -148,7 +148,7 @@ final class MarketplaceComplianceTest extends TestCase
         $this->request('POST', '/yonetim/sikayetler/' . $c['id'] . '/karar', ['decision' => 'upheld', 'remove_product' => '1', 'note' => 'Marka sahibi orijinal olmadığını doğruladı.']);
         $this->assertSame('resolved', $app->db()->value('SELECT status FROM complaints WHERE id = ?', [$c['id']]));
         $this->assertSame(0, (int) $app->db()->value('SELECT active FROM products WHERE id = ?', [$p['id']]));
-        $this->assertSame('rejected', $app->db()->value('SELECT approval_status FROM products WHERE id = ?', [$p['id']]));
+        $this->assertSame('locked', $app->db()->value('SELECT approval_status FROM products WHERE id = ?', [$p['id']])); // şikâyetle kaldırılan ürün kilitlenir (PR kilitli ürünler)
         $to = array_slice(array_column($app->mailer()->sent, 'to'), -2);
         $this->assertSame(['bildiren@test.local', 'kimlik@satici.test'], $to);
 

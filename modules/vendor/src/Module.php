@@ -48,6 +48,7 @@ final class Module extends BaseModule
         $c->set('vendor.ledger', fn() => new Ledger($app));
         $c->set('vendor.mail', fn() => new VendorMail($app));
         $c->set('vendor.package_shipping', fn() => new PackageShipping($app));
+        $c->set('vendor.locks', fn() => new ProductLocks($app));
         $c->set('vendor.invites', fn() => new Invites($app));
         $c->set('vendor.complaints', fn() => new Complaints($app));
         $c->set('vendor.security', fn() => new Security($app));
@@ -251,7 +252,7 @@ final class Module extends BaseModule
             }
             // vitrin: hiç onaylanmamış (onay bekleyen, taslak, reddedilen) satıcı ürünü yayında olsa bile listelenmez ve sayılmaz
             if (!array_key_exists('active', $f) || $f['active'] === true) {
-                $where[] = "(p.approval_status = 'approved' OR p.approved_at IS NOT NULL)";
+                $where[] = "(p.approval_status = 'approved' OR p.approved_at IS NOT NULL) AND p.approval_status <> 'locked'";
             }
             if (!empty($f['max_ship_days'])) {
                 $where[] = '(CASE WHEN p.ship_days > 0 THEN p.ship_days ELSE COALESCE((SELECT sv.ship_days FROM vendors sv WHERE sv.id = p.vendor_id), 2) END) <= :msd';
@@ -477,6 +478,7 @@ final class Module extends BaseModule
             $r->post('/{id:int}/stok-fiyat', [ProductsController::class, 'quick']);
             $r->post('/{id:int}/arsiv', [ProductsController::class, 'archive']);
             $r->post('/{id:int}/sil', [ProductsController::class, 'delete']);
+            $r->post('/{id:int}/kilit-talebi', [ProductsController::class, 'appeal'])->middleware('throttle:10,600');
             $r->get('/ozellikler/{id:int}', [ProductsController::class, 'attributeFields']);
         });
         $r->group('/satici-paneli/toplu-islemler', ['vendor', 'vendorperm:products'], function (Router $r) {
@@ -576,6 +578,10 @@ final class Module extends BaseModule
             $r->post('/toplu', [AdminProductsController::class, 'bulk']);
             $r->post('/{id:int}/onayla', [AdminProductsController::class, 'approve']);
             $r->post('/{id:int}/reddet', [AdminProductsController::class, 'reject']);
+            $r->post('/{id:int}/kilitle', [AdminProductsController::class, 'lock']);
+            $r->get('/talepler', [AdminProductsController::class, 'appeals'])->name('admin.vendor_appeals');
+            $r->post('/talepler/{id:int}', [AdminProductsController::class, 'decideAppeal']);
+            $r->get('/talepler/{id:int}/belge', [AdminProductsController::class, 'appealFile']);
         });
         $r->group('/yonetim/komisyon', ['auth', 'perm:vendor.commission'], function (Router $r) {
             $r->get('', [CommissionController::class, 'index'])->name('admin.commission');
