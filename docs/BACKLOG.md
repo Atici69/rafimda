@@ -32,12 +32,12 @@ Rafımda’da bugün anlık arama önerisi, marka-fiyat-stok filtresi ve 5 sıra
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Yönetimden dizilen ana sayfa bölümleri (slider, kategori, ürün vitrini, marka, banner) | İkisi | Var | — | — |
-| Mega menü: ana kategori altında 2. ve 3. seviye sütunlar | İkisi | ✓ Var (PR #VITRIN) | Orta | Açılış |
+| Mega menü: ana kategori altında 2. ve 3. seviye sütunlar | İkisi | ✓ Var (PR #22) | Orta | Açılış |
 | Üst bantta kampanya duyurusu, sezon rehberi bağlantısı (ör. yılbaşı hediye rehberi) | Trendyol | Kısmen (pop-up ve slider var) | Küçük | Sonra |
 | Konum seçici: teslimat ilçesini seç, tahmini teslim buna göre hesaplansın | İkisi | Yok | Orta | Sonra |
 | Kişiye özel ana sayfa: son gezilenler, sana özel öneriler | İkisi | Yok | Orta | Sonra |
-| Popüler markalar ve popüler kategoriler listesi | Trendyol | ✓ Var (PR #VITRIN: ana sayfa bölümü, son 30 günün satışına göre) | Küçük | Açılış |
-| “Öne çıkan mağazalar” bölümü | — (eski Rafımda) | ✓ Var (PR #VITRIN: yönetimden seçilir, mağaza listesi /magazalar) | Küçük | Açılış |
+| Popüler markalar ve popüler kategoriler listesi | Trendyol | ✓ Var (PR #22: ana sayfa bölümü, son 30 günün satışına göre) | Küçük | Açılış |
+| “Öne çıkan mağazalar” bölümü | — (eski Rafımda) | ✓ Var (PR #22: yönetimden seçilir, mağaza listesi /magazalar) | Küçük | Açılış |
 | Kampanya ve butik sayfaları (bir kampanyaya ait ürün listesi, kendi adresiyle) | İkisi | Kısmen (koleksiyon ve fırsat sayfası var) | Orta | Sonra |
 | Günün fırsatı / “Süper fiyat, süper teklif” sayfası | Hepsiburada | Kısmen (saatlik fırsat var) | Küçük | Sonra |
 | Ekran okuyucu ve erişilebilirlik araç çubuğu | İkisi | Yok | Küçük | İleride |
@@ -47,7 +47,7 @@ Rafımda’da bugün anlık arama önerisi, marka-fiyat-stok filtresi ve 5 sıra
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Yazarken ürün önerisi (görselli) | İkisi | Var | — | — |
-| Öneride kategori, marka ve mağaza da çıksın | İkisi | ✓ Var (PR #VITRIN) | Küçük | Açılış |
+| Öneride kategori, marka ve mağaza da çıksın | İkisi | ✓ Var (PR #22) | Küçük | Açılış |
 | Son aramalar ve popüler aramalar | İkisi | Yok | Küçük | Sonra |
 | Yazım hatası toleransı ve eş anlamlı kelimeler (“telfon” → telefon) | İkisi | Yok | Orta | Sonra |
 | Arama sonucunda kategori önerisi ve ilgili aramalar bağlantıları | İkisi | Yok | Küçük | Sonra |
