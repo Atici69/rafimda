@@ -707,16 +707,28 @@ final class Module extends BaseModule
         }
     }
 
-    /** Pazaryeri yükümlülüğü: sıralama ve öne çıkarma kuralları sayfası (yoksa oluşturulur, yönetimden düzenlenir). */
+    /**
+     * Pazaryeri sayfaları (yoksa oluşturulur, yönetimden düzenlenir): sıralama kuralları ve satıcı sözleşmesi taslağı.
+     * Var olan sayfaya dokunulmaz.
+     */
     private function pages(App $app): void
     {
         $db = $app->db();
-        if (!$db->tableExists('pages') || $db->value("SELECT id FROM pages WHERE slug = 'siralama-kurallari'")) {
+        if (!$db->tableExists('pages')) {
             return;
         }
-        $db->insert('pages', ['slug' => 'siralama-kurallari', 'title' => 'Sıralama ve öne çıkarma kuralları',
-            'body' => (string) file_get_contents(__DIR__ . '/../data/siralama-kurallari.html'), 'footer_group' => 'yardim', 'sort' => 90, 'active' => 1,
-            'seo_title' => '', 'seo_description' => '', 'legacy_id' => 0, 'created_at' => $db->now(), 'updated_at' => $db->now()]);
+        $pages = [
+            'siralama-kurallari' => ['Sıralama ve öne çıkarma kuralları', 'yardim', 90],
+            'satici-sozlesmesi' => ['Satıcı sözleşmesi', 'kurumsal', 95],
+        ];
+        foreach ($pages as $slug => [$title, $group, $sort]) {
+            if ($db->value('SELECT id FROM pages WHERE slug = ?', [$slug])) {
+                continue;
+            }
+            $db->insert('pages', ['slug' => $slug, 'title' => $title,
+                'body' => (string) file_get_contents(__DIR__ . '/../data/' . $slug . '.html'), 'footer_group' => $group, 'sort' => $sort, 'active' => 1,
+                'seo_title' => '', 'seo_description' => '', 'legacy_id' => 0, 'created_at' => $db->now(), 'updated_at' => $db->now()]);
+        }
     }
 
     public function adminMenu(): array

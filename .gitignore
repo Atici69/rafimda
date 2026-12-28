@@ -13,3 +13,4 @@
 /storage/imports/*
 /storage/labels/*
 !/storage/labels/.htaccess
+/dist/

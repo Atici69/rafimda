@@ -206,6 +206,12 @@ class StoreController extends Controller
         if (!$page) {
             throw new HttpException(404);
         }
+        // Sözleşme sayfaları: yönetici metin yazmadıysa genel sözleşme örneği (siparişe özel metin ödeme adımında oluşur)
+        $kind = array_search($page['slug'], \Sp\Modules\Shop\Contracts::PAGES, true);
+        if ($kind !== false && trim(strip_tags((string) $page['body'])) === '' && $this->app->container->has('shop.contracts')) {
+            $page['body'] = '<p><em>Bu, sözleşmenin genel örneğidir. Siparişinize özel metin, satıcı ve ürün bilgileriyle birlikte ödeme adımında gösterilir ve siparişle saklanır.</em></p>'
+                . $this->app->container->get('shop.contracts')->fromCart((string) $kind);
+        }
         return $this->maintenance() ?? $this->view('page', ['page' => $page, 'title' => $page['seo_title'] ?: $page['title'],
             'description' => $page['seo_description'], 'canonical' => url('/sayfa/' . $page['slug'])]);
     }
