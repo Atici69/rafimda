@@ -10,6 +10,7 @@ $tabs = ['pending' => 'Onay bekleyen', 'rejected' => 'Reddedilen', 'approved' =>
         <tr>
             <td><?php if ($p['image']): ?><img src="<?= e(app()->container->get('media')->url($p['image'], 'thumb')) ?>" alt="" width="48" height="48" style="float:left;margin-right:8px"><?php endif; ?>
                 <a href="<?= e(url('/yonetim/urunler/' . $p['id'])) ?>"><strong><?= e($p['name']) ?></strong></a>
+                <?php if ($p['approval_status'] === 'pending' && !empty($p['approved_at'])): ?> <span class="badge">Düzenleme<?= $p['active'] ? ', yayında' : '' ?></span><?php endif; ?>
                 <br><span class="muted small"><?= e($categories[(int) $p['category_id']]['name'] ?? '-') ?> · barkod <?= e($p['barcode'] ?: '-') ?> · stok <?= (int) $p['stock'] ?></span>
                 <?php if ($p['reject_reason'] !== ''): ?><br><span class="text-danger small"><?= e($p['reject_reason']) ?></span><?php endif; ?></td>
             <td><a href="<?= e(url('/yonetim/saticilar/' . $p['vendor_id'])) ?>"><?= e($p['vendor_name']) ?></a></td>

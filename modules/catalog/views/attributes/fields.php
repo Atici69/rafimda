@@ -2,7 +2,8 @@
 <input type="hidden" name="attr_present" value="1">
 <?php if (!$attrs): ?><p class="muted small">Bu kategori için tanımlı özellik yok.</p><?php endif; ?>
 <div class="grid-2 attr-fields">
-<?php foreach ($attrs as $a): $id = (int) $a['id']; $cur = $values[$id] ?? []; $label = e($a['name']) . ($a['unit'] !== '' ? ' (' . e($a['unit']) . ')' : '') . ($a['required'] ? ' *' : ''); ?>
+<?php foreach ($attrs as $a): $id = (int) $a['id']; $cur = $values[$id] ?? []; $label = e($a['name']) . ($a['unit'] !== '' ? ' (' . e($a['unit']) . ')' : '') . ($a['required'] ? ' *' : '') . ($a['variant'] ? ' <span class="muted small">(varyant: birden çok değer için aşağıdaki Varyantlar bölümünü kullanın)</span>' : '');
+    if ($a['variant']) { $a['required'] = false; } // varyant seçeneği olarak da girilebildiği için tarayıcı zorlamaz; sunucu denetler ?>
     <?php if ($a['type'] === 'select'): ?>
         <label><?= $label ?><select name="attr[<?= $id ?>]" <?= $a['required'] ? 'required' : '' ?>><option value="">Seçin</option>
             <?php foreach ($a['options'] as $o): ?><option value="<?= e($o) ?>" <?= in_array($o, $cur, true) ? 'selected' : '' ?>><?= e($o) ?></option><?php endforeach; ?></select></label>
