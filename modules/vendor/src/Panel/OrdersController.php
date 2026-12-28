@@ -18,6 +18,9 @@ final class OrdersController extends PanelController
             $where[] = 'vo.status = ?';
             $vars[] = $s;
         }
+        if ($r->str('fatura') === 'eksik') {
+            $where[] = "vo.status IN ('shipped','delivered') AND vo.invoice_path = '' AND vo.invoice_url = ''";
+        }
         if (($q = trim($r->str('q'))) !== '') {
             $where[] = '(vo.number LIKE ? OR o.customer_name LIKE ?)';
             array_push($vars, "%$q%", "%$q%");
@@ -30,7 +33,8 @@ final class OrdersController extends PanelController
         foreach ($this->app->db()->all("SELECT status, COUNT(*) AS n FROM vendor_orders WHERE vendor_id = ? AND status != 'pending' GROUP BY status", [$this->vendorId()]) as $row) {
             $counts[$row['status']] = (int) $row['n'];
         }
-        return $this->page('vendor::panel/orders', 'Siparişler', $page + ['counts' => $counts, 'filters' => $r->query]);
+        $missing = count($this->app->container->get('vendor.finance')->missingInvoices($this->vendorId()));
+        return $this->page('vendor::panel/orders', 'Siparişler', $page + ['counts' => $counts, 'filters' => $r->query, 'missingInvoices' => $missing]);
     }
 
     /** @return array<string, mixed>|null */
@@ -98,5 +102,16 @@ final class OrdersController extends PanelController
         $err = $this->app->container->get('vendor.cancel')->cancelItems((int) $vo['order_id'], array_map('intval', (array) $r->input('items', [])), $reason, 'seller',
             $this->vendorId(), (int) $this->auth()->user()['id']);
         return $this->redirect("/satici-paneli/siparisler/$id", $err ?? 'Seçilen ürünler iptal edildi; müşteriye bildirildi ve ödediği tutar iade edilecek.', $err ? 'error' : 'success');
+    }
+
+    /** Pakete müşteri faturası ekleme (PDF ya da e-arşiv bağlantısı). */
+    public function invoice(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        if (!$this->own($id)) {
+            return $this->redirect('/satici-paneli/siparisler', 'Sipariş bulunamadı.', 'error');
+        }
+        $err = $this->app->container->get('vendor.finance')->attachInvoice($this->vendorId(), $id, $r->files['invoice'] ?? null, $r->str('invoice_url'), $r->str('invoice_number'));
+        return $this->redirect("/satici-paneli/siparisler/$id", $err ?? 'Fatura pakete eklendi; müşteri sipariş sayfasından indirebilir.', $err ? 'error' : 'success');
     }
 }

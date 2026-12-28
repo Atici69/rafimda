@@ -133,12 +133,26 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
   soru cevaplama %15, müşteri puanı %25. 5 paketten azsa "Yeni satıcı". Kurallar "Sıralama kuralları" sayfasında yazılı; puan şimdilik
   sıralamayı değiştirmez. Satıcı kendi puanının dökümünü **Değerlendirmeler ve puan** sayfasında görür.
 
+## Finans ve faturalar (28 Aralık 2026)
+
+- **Hesap ekstresi:** satıcı paneli › Finans › Hesap ekstresi; tarih aralığı, açılış ve kapanış bakiyesi, her hareketin ardından bakiye, Excel.
+  Yönetim aynı ekstreyi Hakediş › satıcı sayfasından açar.
+- **Ödeme takvimi:** ödeme günleri ayardan (varsayılan pazartesi ve perşembe). Satıcı ödenebilir bakiyenin ve bekleme süresindeki tutarların
+  hangi ödeme gününe düştüğünü görür. Ödemenin kendisi yine yönetimce yapılır (Hakediş ve ödemeler).
+- **Müşteri faturası:** pazaryerinde ürünün faturasını satıcı keser. Satıcı paketine PDF ya da e-arşiv bağlantısı ekler; müşteri sipariş sayfasından
+  indirir. Faturası eksik paketler satıcının sipariş listesinde ve **Pazaryeri › Komisyon faturaları** ekranında, 3 günü geçenler yönetim özetinde.
+  Rafımda'nın e-fatura modülü artık yalnızca Rafımda'nın kendi sattığı ürünlerin (ve kendi paketinin kargosunun) faturasını keser.
+- **Komisyon faturası:** her ayın ilk günü önceki ayın komisyonu (iadede geri verilen düşülür) ve Rafımda kargo bedeli için satıcı başına fatura
+  hazırlanır. E-fatura entegratörü açıksa kendiliğinden kesilir ve satıcıya gider; değilse ekranda bekler, muhasebeden kesilip numarasıyla
+  "Kesildi" işaretlenir. Satıcı Finans › Faturalarım'dan indirir. Tutarlar KDV dahil kabul edilir (komisyonun üstüne ayrıca KDV eklenmez).
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Satıcının XML ile otomatik ürün aktarımı ve öğrenen kategori eşleme sonraki iş (Excel ile toplu yükleme var).
 - Varyant ürünlerde varyant başına görsel henüz yok.
 - Kupon ve Rafımda puanı indirimi Rafımda'nın cebinden çıkar; satıcının hakedişi ürünün liste fiyatı üzerinden hesaplanır.
 - Paket kargo ücreti indirim öncesi paket tutarıyla hesaplanır. Ücretsiz kargo kuponu kullanılırsa ana siparişteki kargo paketlere oransal dağıtılır.
+- Komisyon oranının KDV dahil mi hariç mi olduğu bir iş kararıdır; şu an KDV dahil hesaplanıyor (satıcıdan %10'dan fazlası kesilmiyor).
 - iyzico ve PayTR iadeleri sahte yanıtlarla denendi; canlıya geçmeden önce test (sandbox) hesabıyla bir iade denenmeli.
 - Teslim edildi bilgisini şimdilik satıcı ya da yönetim işaretler; kargo firmasının API'sinden otomatik teslim bilgisi sonraki iş.
   Kargo modülünün "ödeme alınınca gönderiyi otomatik oluştur" ayarı siparişin tamamı için tek gönderi açar; pazaryerinde kapalı tutun.

@@ -74,7 +74,20 @@ use Sp\Modules\Vendor\Split;
     <section class="card">
         <h2>Fatura bilgisi</h2>
         <p><?= e($bill['full_name'] ?? '') ?><?php if (($bill['invoice_type'] ?? '') === 'corporate'): ?><br><?= e($bill['company'] ?? '') ?><br><?= e(($bill['tax_office'] ?? '') . ' · ' . ($bill['tax_number'] ?? '')) ?><?php endif; ?><br><?= nl2br(e($bill['address'] ?? '')) ?><br><?= e(($bill['district'] ?? '') . ' / ' . ($bill['city'] ?? '')) ?></p>
-        <p class="muted small">Faturayı müşteriye siz kesersiniz.</p>
+        <p class="muted small">Faturayı müşteriye siz kesersiniz ve buraya eklersiniz; müşteri sipariş sayfasından indirir.</p>
+        <?php if ($vo['invoice_path'] !== '' || $vo['invoice_url'] !== ''): ?>
+            <p class="small"><span class="badge">Fatura eklendi</span> <?= $vo['invoice_number'] !== '' ? e($vo['invoice_number']) . ' · ' : '' ?><?= $vo['invoice_at'] ? e(date('d.m.Y', strtotime((string) $vo['invoice_at']))) : '' ?></p>
+        <?php endif; ?>
+        <?php if (!in_array($vo['status'], ['pending', 'cancelled'], true)): ?>
+        <details<?= $vo['invoice_path'] === '' && $vo['invoice_url'] === '' && in_array($vo['status'], ['shipped', 'delivered'], true) ? ' open' : '' ?>><summary><?= $vo['invoice_path'] !== '' || $vo['invoice_url'] !== '' ? 'Faturayı değiştir' : 'Fatura ekle' ?></summary>
+            <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'] . '/fatura')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
+                <label>Fatura numarası<input name="invoice_number" maxlength="40" value="<?= e($vo['invoice_number']) ?>"></label>
+                <label>Fatura PDF'i (en çok 5 MB)<input type="file" name="invoice" accept="application/pdf,.pdf"></label>
+                <label>ya da e-arşiv fatura bağlantısı<input type="url" name="invoice_url" maxlength="500" placeholder="https://"></label>
+                <button class="btn btn-primary">Kaydet</button>
+            </form>
+        </details>
+        <?php endif; ?>
     </section>
 </aside>
 </div>
