@@ -152,7 +152,7 @@ final class Module extends BaseModule
 
     public function install(App $app): void
     {
-        // Rafımda'nın pazaryeri kategori ağacı (3 seviye, modules/catalog/data/kategori-agaci.json); yalnızca boş kurulumda eklenir
+        // Rafımda'nın pazaryeri kategori ağacı (4 seviyeye kadar, modules/catalog/data/kategori-agaci.json); yalnızca boş kurulumda eklenir
         $db = $app->db();
         if ((int) $db->value('SELECT COUNT(*) FROM categories') > 0) {
             return;

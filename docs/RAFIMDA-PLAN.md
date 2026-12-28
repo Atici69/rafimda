@@ -41,7 +41,7 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - Çıkarılanlar: "Robotunu sat" (ikinci el robot alımı), robot/dikey süpürge parça bulucu ve parça asistanı,
   dikey süpürge metin düzeltmesi, Süpürgeci'nin hazır kampanya görselleri, mobil uygulamadaki parça bulucu sekmesi.
 - Tema: `themes/rafimda` (lacivert/turuncu renkler). Logo dosyaları geçici çizimdir, gerçek Rafımda logosuyla değiştirilmeli.
-- Kategori ağacı: eski Rafımda'nın Trendyol tarzı ağacı (15 ana kategori, toplam 727 kategori, 3 seviye) veri olarak
+- Kategori ağacı: eski Rafımda'nın Trendyol tarzı ağacı (15 ana kategori, toplam 1112 kategori; 28 Aralık 2026'da büyük kategoriler 4. seviyeye ayrıldı, 385 alt kategori) veri olarak
   `modules/catalog/data/kategori-agaci.json` dosyasında; boş kurulumda otomatik yüklenir.
 - **Satıcı katmanı** (`modules/vendor`, ayrıntı: [PAZARYERI.md](PAZARYERI.md)): başvuru ve onay, satıcı paneli ve roller,
   ürün onayı, mağaza sayfası, diğer satıcılar kutusu, sipariş bölme ve paket başına kargo, kategori bazlı komisyon,

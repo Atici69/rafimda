@@ -1,843 +1,1312 @@
 {
-    "Kadın": {
-        "Giyim": [
-            "Elbise",
-            "Tişört",
-            "Gömlek",
-            "Bluz",
-            "Kot Pantolon",
-            "Pantolon",
-            "Etek",
-            "Şort",
-            "Tayt",
-            "Eşofman",
-            "Sweatshirt",
-            "Kazak",
-            "Hırka",
-            "Ceket",
-            "Mont",
-            "Kaban",
-            "Trençkot",
-            "Yelek",
-            "Tulum",
-            "Takım",
-            "Abiye",
-            "Tesettür Giyim",
-            "Büyük Beden"
-        ],
-        "İç Giyim": [
-            "Sütyen",
-            "Külot",
-            "Pijama Takımı",
-            "Gecelik",
-            "Çorap",
-            "Atlet",
-            "Korse",
-            "Sabahlık"
-        ],
-        "Plaj Giyim": [
-            "Bikini",
-            "Mayo",
-            "Haşema",
-            "Pareo"
-        ],
-        "Ayakkabı": [
-            "Sneaker",
-            "Spor Ayakkabı",
-            "Topuklu Ayakkabı",
-            "Babet",
-            "Sandalet",
-            "Terlik",
-            "Bot",
-            "Çizme",
-            "Loafer",
-            "Ev Terliği"
-        ],
-        "Çanta": [
-            "Omuz Çantası",
-            "Sırt Çantası",
-            "El Çantası",
-            "Bel Çantası",
-            "Cüzdan",
-            "Abiye Çanta",
-            "Plaj Çantası"
-        ],
-        "Aksesuar": [
-            "Takı",
-            "Saat",
-            "Güneş Gözlüğü",
-            "Şapka",
-            "Şal ve Eşarp",
-            "Kemer",
-            "Eldiven",
-            "Bere"
-        ]
-    },
-    "Erkek": {
-        "Giyim": [
-            "Tişört",
-            "Gömlek",
-            "Polo Yaka Tişört",
-            "Kot Pantolon",
-            "Pantolon",
-            "Şort",
-            "Eşofman",
-            "Sweatshirt",
-            "Kazak",
-            "Hırka",
-            "Ceket",
-            "Mont",
-            "Kaban",
-            "Yelek",
-            "Takım Elbise",
-            "Blazer",
-            "Büyük Beden"
-        ],
-        "İç Giyim": [
-            "Boxer",
-            "Atlet",
-            "Çorap",
-            "Pijama Takımı",
-            "Sabahlık"
-        ],
-        "Plaj Giyim": [
-            "Deniz Şortu",
-            "Plaj Havlusu"
-        ],
-        "Ayakkabı": [
-            "Sneaker",
-            "Spor Ayakkabı",
-            "Klasik Ayakkabı",
-            "Bot",
-            "Sandalet",
-            "Terlik",
-            "Loafer",
-            "Ev Terliği"
-        ],
-        "Çanta": [
-            "Sırt Çantası",
-            "Postacı Çantası",
-            "Laptop Çantası",
-            "Bel Çantası",
-            "Cüzdan",
-            "Valiz"
-        ],
-        "Aksesuar": [
-            "Saat",
-            "Güneş Gözlüğü",
-            "Kemer",
-            "Şapka",
-            "Bere",
-            "Kravat",
-            "Kol Düğmesi",
-            "Takı"
-        ]
-    },
-    "Anne & Çocuk": {
-        "Bebek Giyim": [
-            "Zıbın",
-            "Tulum",
-            "Body",
-            "Bebek Takımı",
-            "Bebek Çorabı",
-            "Hastane Çıkışı"
-        ],
-        "Kız Çocuk Giyim": [
-            "Elbise",
-            "Tişört",
-            "Pantolon",
-            "Eşofman",
-            "Mont",
-            "Pijama"
-        ],
-        "Erkek Çocuk Giyim": [
-            "Tişört",
-            "Gömlek",
-            "Pantolon",
-            "Eşofman",
-            "Mont",
-            "Pijama"
-        ],
-        "Çocuk Ayakkabı": [
-            "Spor Ayakkabı",
-            "Sandalet",
-            "Bot",
-            "Panduf",
-            "İlk Adım Ayakkabısı"
-        ],
-        "Bebek Bakım": [
-            "Bebek Bezi",
-            "Islak Mendil",
-            "Bebek Şampuanı",
-            "Pişik Kremi",
-            "Bebek Banyo Ürünleri"
-        ],
-        "Bebek Beslenme": [
-            "Biberon",
-            "Emzik",
-            "Mama Sandalyesi",
-            "Bebek Maması",
-            "Göğüs Pompası",
-            "Mama Önlüğü"
-        ],
-        "Bebek Arabası ve Taşıma": [
-            "Bebek Arabası",
-            "Puset",
-            "Oto Koltuğu",
-            "Kanguru",
-            "Ana Kucağı"
-        ],
-        "Bebek Odası": [
-            "Beşik",
-            "Bebek Karyolası",
-            "Park Yatak",
-            "Alt Değiştirme Ünitesi",
-            "Bebek Nevresimi"
-        ],
-        "Oyuncak": [
-            "Eğitici Oyuncak",
-            "Peluş Oyuncak",
-            "Bebek ve Aksesuarları",
-            "Oyuncak Araba",
-            "Yapı ve Lego Oyuncakları",
-            "Akülü Araba",
-            "Bahçe Oyuncakları",
-            "Kutu Oyunları",
-            "Yapboz"
-        ],
-        "Hamile Giyim": [
-            "Hamile Elbise",
-            "Hamile Pantolon",
-            "Emzirme Sütyeni"
-        ]
-    },
-    "Ev & Yaşam": {
-        "Ev Tekstili": [
-            "Nevresim Takımı",
-            "Yorgan",
-            "Yastık",
-            "Battaniye",
-            "Pike",
-            "Çarşaf",
-            "Havlu",
-            "Bornoz",
-            "Perde",
-            "Halı",
-            "Kilim",
-            "Paspas",
-            "Koltuk Örtüsü",
-            "Masa Örtüsü"
-        ],
-        "Mutfak": [
-            "Tencere ve Tava",
-            "Düdüklü Tencere",
-            "Yemek Takımı",
-            "Çatal Kaşık Bıçak",
-            "Bardak",
-            "Saklama Kabı",
-            "Fırın Kabı",
-            "Çaydanlık",
-            "Termos",
-            "Mutfak Gereçleri",
-            "Bıçak Seti",
-            "Kesme Tahtası"
-        ],
-        "Ev Dekorasyonu": [
-            "Tablo",
-            "Ayna",
-            "Vazo",
-            "Mum ve Mumluk",
-            "Dekoratif Obje",
-            "Çerçeve",
-            "Duvar Saati",
-            "Yapay Çiçek",
-            "Duvar Sticker"
-        ],
-        "Aydınlatma": [
-            "Avize",
-            "Lambader",
-            "Masa Lambası",
-            "Aplik",
-            "Led Aydınlatma",
-            "Ampul"
-        ],
-        "Banyo": [
-            "Banyo Seti",
-            "Duş Perdesi",
-            "Banyo Paspası",
-            "Banyo Düzenleyici"
-        ],
-        "Ev Düzenleme": [
-            "Askı",
-            "Kutu ve Sepet",
-            "Çamaşır Sepeti",
-            "Kıyafet Düzenleyici",
-            "Ütü Masası",
-            "Kurutmalık"
-        ],
-        "Temizlik Gereçleri": [
-            "Mop ve Kova",
-            "Süpürge Fırça",
-            "Temizlik Bezi",
-            "Çöp Kovası"
-        ]
-    },
-    "Mobilya": {
-        "Oturma Odası": [
-            "Koltuk Takımı",
-            "Kanepe",
-            "Berjer",
-            "Sehpa",
-            "TV Ünitesi",
-            "Kitaplık",
-            "Puf"
-        ],
-        "Yatak Odası": [
-            "Yatak",
-            "Baza",
-            "Karyola",
-            "Gardırop",
-            "Komodin",
-            "Şifonyer",
-            "Yatak Odası Takımı"
-        ],
-        "Yemek Odası": [
-            "Yemek Masası",
-            "Sandalye",
-            "Konsol",
-            "Vitrin"
-        ],
-        "Çalışma Odası": [
-            "Çalışma Masası",
-            "Ofis Koltuğu",
-            "Oyuncu Koltuğu",
-            "Dosya Dolabı"
-        ],
-        "Genç ve Çocuk Odası": [
-            "Ranza",
-            "Çocuk Yatağı",
-            "Çocuk Masası",
-            "Oyuncak Dolabı"
-        ],
-        "Bahçe Mobilyası": [
-            "Bahçe Masa Takımı",
-            "Şezlong",
-            "Salıncak",
-            "Hamak"
-        ],
-        "Mutfak Mobilyası": [
-            "Mutfak Masası",
-            "Bar Sandalyesi",
-            "Mutfak Dolabı"
-        ]
-    },
-    "Süpermarket": {
-        "Gıda": [
-            "Kahvaltılık",
-            "Bakliyat",
-            "Makarna",
-            "Pirinç",
-            "Un ve Unlu Mamuller",
-            "Yağ",
-            "Konserve",
-            "Sos ve Baharat",
-            "Atıştırmalık",
-            "Çikolata ve Şekerleme",
-            "Kuruyemiş",
-            "Bal ve Reçel",
-            "Organik Ürünler"
-        ],
-        "İçecek": [
-            "Çay",
-            "Kahve",
-            "Su",
-            "Maden Suyu",
-            "Meyve Suyu",
-            "Gazlı İçecek",
-            "Bitki Çayı"
-        ],
-        "Deterjan ve Temizlik": [
-            "Çamaşır Deterjanı",
-            "Bulaşık Deterjanı",
-            "Yumuşatıcı",
-            "Yüzey Temizleyici",
-            "Çamaşır Suyu",
-            "Oda Kokusu"
-        ],
-        "Kağıt Ürünleri": [
-            "Tuvalet Kağıdı",
-            "Kağıt Havlu",
-            "Peçete",
-            "Islak Mendil"
-        ],
-        "Kişisel Hijyen": [
-            "Diş Macunu",
-            "Diş Fırçası",
-            "Sabun",
-            "Duş Jeli",
-            "Şampuan",
-            "Deodorant",
-            "Hijyenik Ped",
-            "Tıraş Ürünleri"
-        ],
-        "Vitamin ve Takviye": [
-            "Vitamin",
-            "Mineral",
-            "Balık Yağı",
-            "Probiyotik",
-            "Sporcu Gıdası"
-        ]
-    },
-    "Kozmetik & Kişisel Bakım": {
-        "Makyaj": [
-            "Fondöten",
-            "Kapatıcı",
-            "Pudra",
-            "Allık",
-            "Rimel",
-            "Göz Kalemi",
-            "Far",
-            "Ruj",
-            "Dudak Parlatıcısı",
-            "Oje",
-            "Makyaj Fırçası",
-            "Makyaj Seti"
-        ],
-        "Cilt Bakımı": [
-            "Yüz Kremi",
-            "Nemlendirici",
-            "Serum",
-            "Yüz Temizleyici",
-            "Tonik",
-            "Yüz Maskesi",
-            "Göz Kremi",
-            "Güneş Kremi",
-            "Peeling"
-        ],
-        "Saç Bakımı": [
-            "Şampuan",
-            "Saç Kremi",
-            "Saç Maskesi",
-            "Saç Serumu",
-            "Saç Boyası",
-            "Saç Şekillendirici"
-        ],
-        "Parfüm ve Deodorant": [
-            "Kadın Parfüm",
-            "Erkek Parfüm",
-            "Unisex Parfüm",
-            "Deodorant",
-            "Vücut Spreyi"
-        ],
-        "Ağız Bakımı": [
-            "Diş Macunu",
-            "Diş Fırçası",
-            "Elektrikli Diş Fırçası",
-            "Ağız Gargarası"
-        ],
-        "Erkek Bakım": [
-            "Tıraş Köpüğü",
-            "Tıraş Losyonu",
-            "Sakal Bakımı",
-            "Tıraş Bıçağı"
-        ],
-        "Kişisel Bakım Aletleri": [
-            "Saç Kurutma Makinesi",
-            "Saç Düzleştirici",
-            "Saç Maşası",
-            "Tıraş Makinesi",
-            "Epilatör",
-            "Tartı"
-        ],
-        "Vücut Bakımı": [
-            "Vücut Losyonu",
-            "El Kremi",
-            "Duş Jeli",
-            "Vücut Peelingi"
-        ]
-    },
-    "Ayakkabı & Çanta": {
-        "Kadın Ayakkabı": [
-            "Sneaker",
-            "Topuklu Ayakkabı",
-            "Babet",
-            "Sandalet",
-            "Bot",
-            "Çizme",
-            "Terlik"
-        ],
-        "Erkek Ayakkabı": [
-            "Sneaker",
-            "Klasik Ayakkabı",
-            "Bot",
-            "Sandalet",
-            "Terlik"
-        ],
-        "Çocuk Ayakkabı": [
-            "Spor Ayakkabı",
-            "Sandalet",
-            "Bot"
-        ],
-        "Kadın Çanta": [
-            "Omuz Çantası",
-            "Sırt Çantası",
-            "El Çantası",
-            "Cüzdan"
-        ],
-        "Erkek Çanta": [
-            "Sırt Çantası",
-            "Laptop Çantası",
-            "Cüzdan"
-        ],
-        "Valiz ve Bavul": [
-            "Kabin Boy Valiz",
-            "Orta Boy Valiz",
-            "Büyük Boy Valiz",
-            "Valiz Seti"
-        ]
-    },
-    "Saat & Aksesuar": {
-        "Saat": [
-            "Kadın Kol Saati",
-            "Erkek Kol Saati",
-            "Çocuk Saati",
-            "Akıllı Saat"
-        ],
-        "Takı": [
-            "Kolye",
-            "Küpe",
-            "Bileklik",
-            "Yüzük",
-            "Halhal",
-            "Gümüş Takı",
-            "Altın Takı"
-        ],
-        "Gözlük": [
-            "Güneş Gözlüğü",
-            "Optik Çerçeve",
-            "Mavi Işık Gözlüğü"
-        ],
-        "Aksesuar": [
-            "Şapka",
-            "Bere",
-            "Şal",
-            "Kemer",
-            "Eldiven",
-            "Anahtarlık",
-            "Saç Aksesuarı"
-        ]
-    },
-    "Elektronik": {
-        "Telefon": [
-            "Cep Telefonu",
-            "Telefon Kılıfı",
-            "Ekran Koruyucu",
-            "Şarj Cihazı",
-            "Şarj Kablosu",
-            "Powerbank",
-            "Araç Tutucu",
-            "Telefon Aksesuarları"
-        ],
-        "Bilgisayar": [
-            "Dizüstü Bilgisayar",
-            "Masaüstü Bilgisayar",
-            "Tablet",
-            "Monitör",
-            "Klavye",
-            "Mouse",
-            "Yazıcı",
-            "Harici Disk",
-            "USB Bellek",
-            "Hafıza Kartı",
-            "Bilgisayar Bileşenleri",
-            "Modem ve Ağ Ürünleri",
-            "Laptop Çantası",
-            "Tablet Kılıfı",
-            "Kablo ve Dönüştürücü"
-        ],
-        "TV ve Görüntü": [
-            "Televizyon",
-            "Projeksiyon",
-            "Uydu Alıcısı",
-            "TV Askı Aparatı",
-            "Medya Oynatıcı"
-        ],
-        "Ses Sistemleri": [
-            "Kulaklık",
-            "Bluetooth Kulaklık",
-            "Bluetooth Hoparlör",
-            "Hoparlör",
-            "Soundbar",
-            "Mikrofon",
-            "Ev Sinema Sistemi"
-        ],
-        "Giyilebilir Teknoloji": [
-            "Akıllı Saat",
-            "Akıllı Bileklik"
-        ],
-        "Beyaz Eşya": [
-            "Buzdolabı",
-            "Çamaşır Makinesi",
-            "Bulaşık Makinesi",
-            "Kurutma Makinesi",
-            "Fırın",
-            "Ocak",
-            "Derin Dondurucu",
-            "Ankastre Set"
-        ],
-        "Elektrikli Ev Aletleri": [
-            "Süpürge",
-            "Robot Süpürge",
-            "Dikey Süpürge",
-            "Ütü",
-            "Buharlı Ütü",
-            "Klima",
-            "Isıtıcı",
-            "Vantilatör",
-            "Hava Temizleyici",
-            "Su Arıtma"
-        ],
-        "Küçük Mutfak Aletleri": [
-            "Kahve Makinesi",
-            "Çay Makinesi",
-            "Su Isıtıcı",
-            "Airfryer",
-            "Blender",
-            "Mikser",
-            "Mutfak Robotu",
-            "Tost Makinesi",
-            "Ekmek Kızartma Makinesi",
-            "Doğrayıcı",
-            "Mikrodalga Fırın",
-            "Mini Fırın"
-        ],
-        "Foto ve Kamera": [
-            "Fotoğraf Makinesi",
-            "Aksiyon Kamerası",
-            "Güvenlik Kamerası",
-            "Drone",
-            "Tripod",
-            "Objektif"
-        ],
-        "Oyun ve Oyun Konsolları": [
-            "Oyun Konsolu",
-            "Oyun",
-            "Oyun Kolu",
-            "Oyuncu Kulaklığı",
-            "Oyuncu Klavyesi",
-            "Oyuncu Mouse"
-        ],
-        "Akıllı Ev": [
-            "Akıllı Priz",
-            "Akıllı Ampul",
-            "Akıllı Kilit"
-        ]
-    },
-    "Spor & Outdoor": {
-        "Spor Giyim": [
-            "Spor Tişört",
-            "Spor Tayt",
-            "Eşofman Takımı",
-            "Spor Sütyeni",
-            "Spor Şort",
-            "Yağmurluk"
-        ],
-        "Spor Ayakkabı": [
-            "Koşu Ayakkabısı",
-            "Yürüyüş Ayakkabısı",
-            "Futbol Ayakkabısı",
-            "Basketbol Ayakkabısı",
-            "Outdoor Ayakkabı"
-        ],
-        "Fitness ve Kondisyon": [
-            "Koşu Bandı",
-            "Kondisyon Bisikleti",
-            "Dambıl",
-            "Ağırlık Seti",
-            "Pilates Topu",
-            "Yoga Matı",
-            "Direnç Bandı"
-        ],
-        "Kamp ve Outdoor": [
-            "Çadır",
-            "Uyku Tulumu",
-            "Kamp Sandalyesi",
-            "Kamp Ocağı",
-            "Termos",
-            "Fener",
-            "Outdoor Çanta"
-        ],
-        "Bisiklet ve Scooter": [
-            "Bisiklet",
-            "Elektrikli Scooter",
-            "Kask",
-            "Bisiklet Aksesuarları"
-        ],
-        "Takım Sporları": [
-            "Futbol Topu",
-            "Basketbol Topu",
-            "Voleybol Topu",
-            "Forma"
-        ],
-        "Su Sporları": [
-            "Yüzme Gözlüğü",
-            "Mayo",
-            "Bone",
-            "Şişme Ürünler"
-        ],
-        "Avcılık ve Balıkçılık": [
-            "Olta Takımı",
-            "Olta Makinesi",
-            "Balıkçılık Aksesuarları"
-        ]
-    },
-    "Kitap, Kırtasiye & Hobi": {
-        "Kitap": [
-            "Roman",
-            "Çocuk Kitapları",
-            "Eğitim ve Sınav Kitapları",
-            "Kişisel Gelişim",
-            "Tarih",
-            "Din ve Mitoloji",
-            "Bilim",
-            "Çizgi Roman",
-            "Yabancı Dil Kitapları",
-            "Felsefe",
-            "Biyografi",
-            "Şiir"
-        ],
-        "Kırtasiye": [
-            "Defter",
-            "Ajanda",
-            "Kalem",
-            "Kalem Kutusu",
-            "Okul Çantası",
-            "Boya ve Resim Malzemeleri",
-            "Dosya ve Klasör",
-            "Yapıştırıcı"
-        ],
-        "Ofis Malzemeleri": [
-            "Fotokopi Kağıdı",
-            "Zımba",
-            "Etiket",
-            "Hesap Makinesi"
-        ],
-        "Hobi": [
-            "Puzzle",
-            "Maket",
-            "Örgü ve Dikiş",
-            "Takı Tasarım",
-            "Koleksiyon"
-        ],
-        "Müzik Aletleri": [
-            "Gitar",
-            "Klavye ve Piyano",
-            "Bağlama",
-            "Davul",
-            "Keman",
-            "Müzik Aleti Aksesuarları"
-        ],
-        "Parti Malzemeleri": [
-            "Balon",
-            "Doğum Günü Süsleri",
-            "Parti Seti"
-        ]
-    },
-    "Oto, Bahçe & Yapı Market": {
-        "Oto Aksesuar": [
-            "Oto Paspas",
-            "Oto Koltuk Kılıfı",
-            "Araç Kamerası",
-            "Araç İçi Telefon Tutucu",
-            "Oto Kokusu",
-            "Araç Şarj Cihazı"
-        ],
-        "Oto Bakım": [
-            "Motor Yağı",
-            "Oto Temizlik Ürünleri",
-            "Oto Lastik",
-            "Akü",
-            "Silecek"
-        ],
-        "Motosiklet": [
-            "Motosiklet Kaskı",
-            "Motosiklet Aksesuarları"
-        ],
-        "Bahçe": [
-            "Çim Biçme Makinesi",
-            "Bahçe Hortumu",
-            "Saksı",
-            "Tohum ve Fide",
-            "Toprak ve Gübre",
-            "Bahçe Aletleri",
-            "Mangal",
-            "Barbekü"
-        ],
-        "Yapı Market": [
-            "Elektrikli El Aletleri",
-            "Matkap",
-            "El Aletleri",
-            "Takım Çantası",
-            "Hırdavat",
-            "Boya",
-            "Elektrik Malzemeleri",
-            "Banyo Armatürü",
-            "Mutfak Armatürü",
-            "İş Güvenliği"
-        ]
-    },
-    "Pet Shop": {
-        "Kedi": [
-            "Kedi Maması",
-            "Kedi Kumu",
-            "Kedi Oyuncağı",
-            "Kedi Tırmalama",
-            "Kedi Yatağı",
-            "Kedi Ödül Maması"
-        ],
-        "Köpek": [
-            "Köpek Maması",
-            "Köpek Tasması",
-            "Köpek Oyuncağı",
-            "Köpek Yatağı",
-            "Köpek Ödül Maması"
-        ],
-        "Kuş": [
-            "Kuş Yemi",
-            "Kuş Kafesi"
-        ],
-        "Akvaryum": [
-            "Akvaryum",
-            "Balık Yemi",
-            "Akvaryum Aksesuarları"
-        ],
-        "Evcil Hayvan Bakım": [
-            "Taşıma Çantası",
-            "Mama ve Su Kabı",
-            "Evcil Hayvan Şampuanı"
-        ]
-    },
-    "Sağlık & Medikal": {
-        "Medikal Cihazlar": [
-            "Tansiyon Aleti",
-            "Ateş Ölçer",
-            "Şeker Ölçüm Cihazı",
-            "Nebulizatör"
-        ],
-        "Ortopedik Ürünler": [
-            "Ortopedik Yastık",
-            "Destek ve Korse",
-            "Ortopedik Tabanlık"
-        ],
-        "Cinsel Sağlık": [
-            "Prezervatif",
-            "Kayganlaştırıcı Jel"
-        ],
-        "İlk Yardım": [
-            "İlk Yardım Çantası",
-            "Yara Bandı",
-            "Maske",
-            "Dezenfektan"
-        ]
-    }
+ "Kadın": {
+  "Giyim": {
+   "Elbise": [
+    "Günlük Elbise",
+    "Abiye Elbise",
+    "Triko Elbise",
+    "Gömlek Elbise",
+    "Mini Elbise",
+    "Midi Elbise",
+    "Maksi Elbise"
+   ],
+   "Tişört": [
+    "Basic Tişört",
+    "Baskılı Tişört",
+    "Oversize Tişört",
+    "Crop Tişört",
+    "Uzun Kollu Tişört"
+   ],
+   "Gömlek": [],
+   "Bluz": [],
+   "Kot Pantolon": [
+    "Skinny Jean",
+    "Mom Jean",
+    "Wide Leg Jean",
+    "Straight Jean",
+    "Flare Jean"
+   ],
+   "Pantolon": [
+    "Kumaş Pantolon",
+    "Palazzo Pantolon",
+    "Kargo Pantolon",
+    "Jogger Pantolon",
+    "Deri Pantolon"
+   ],
+   "Etek": [
+    "Mini Etek",
+    "Midi Etek",
+    "Maksi Etek",
+    "Kot Etek",
+    "Pileli Etek"
+   ],
+   "Şort": [],
+   "Tayt": [],
+   "Eşofman": [],
+   "Sweatshirt": [],
+   "Kazak": [],
+   "Hırka": [],
+   "Ceket": [],
+   "Mont": [
+    "Şişme Mont",
+    "Deri Mont",
+    "Kot Mont",
+    "Parka",
+    "Yağmurluk"
+   ],
+   "Kaban": [],
+   "Trençkot": [],
+   "Yelek": [],
+   "Tulum": [],
+   "Takım": [],
+   "Abiye": [],
+   "Tesettür Giyim": [
+    "Tesettür Elbise",
+    "Tunik",
+    "Ferace",
+    "Pardesü",
+    "Eşarp ve Şal",
+    "Tesettür Takım",
+    "Tesettür Mayo"
+   ],
+   "Büyük Beden": []
+  },
+  "İç Giyim": {
+   "Sütyen": [
+    "Destekli Sütyen",
+    "Balensiz Sütyen",
+    "Bralet",
+    "Straplez Sütyen",
+    "Spor Sütyeni"
+   ],
+   "Külot": [],
+   "Pijama Takımı": [],
+   "Gecelik": [],
+   "Çorap": [],
+   "Atlet": [],
+   "Korse": [],
+   "Sabahlık": []
+  },
+  "Plaj Giyim": [
+   "Bikini",
+   "Mayo",
+   "Haşema",
+   "Pareo"
+  ],
+  "Ayakkabı": {
+   "Sneaker": [
+    "Günlük Sneaker",
+    "Platform Sneaker",
+    "Beyaz Sneaker",
+    "Slip-On"
+   ],
+   "Spor Ayakkabı": [],
+   "Topuklu Ayakkabı": [],
+   "Babet": [],
+   "Sandalet": [],
+   "Terlik": [],
+   "Bot": [
+    "Kısa Bot",
+    "Postal",
+    "Topuklu Bot",
+    "Kar Botu"
+   ],
+   "Çizme": [],
+   "Loafer": [],
+   "Ev Terliği": []
+  },
+  "Çanta": [
+   "Omuz Çantası",
+   "Sırt Çantası",
+   "El Çantası",
+   "Bel Çantası",
+   "Cüzdan",
+   "Abiye Çanta",
+   "Plaj Çantası"
+  ],
+  "Aksesuar": {
+   "Takı": [
+    "Kolye",
+    "Küpe",
+    "Bileklik",
+    "Yüzük",
+    "Takı Seti"
+   ],
+   "Saat": [],
+   "Güneş Gözlüğü": [],
+   "Şapka": [],
+   "Şal ve Eşarp": [],
+   "Kemer": [],
+   "Eldiven": [],
+   "Bere": []
+  }
+ },
+ "Erkek": {
+  "Giyim": {
+   "Tişört": [
+    "Basic Tişört",
+    "Baskılı Tişört",
+    "Oversize Tişört",
+    "Uzun Kollu Tişört"
+   ],
+   "Gömlek": [
+    "Klasik Gömlek",
+    "Oduncu Gömlek",
+    "Keten Gömlek",
+    "Kot Gömlek",
+    "Kısa Kollu Gömlek"
+   ],
+   "Polo Yaka Tişört": [],
+   "Kot Pantolon": [
+    "Slim Fit Jean",
+    "Regular Fit Jean",
+    "Skinny Jean",
+    "Relaxed Jean"
+   ],
+   "Pantolon": [
+    "Chino Pantolon",
+    "Kumaş Pantolon",
+    "Kargo Pantolon",
+    "Jogger Pantolon"
+   ],
+   "Şort": [],
+   "Eşofman": [],
+   "Sweatshirt": [],
+   "Kazak": [],
+   "Hırka": [],
+   "Ceket": [],
+   "Mont": [
+    "Şişme Mont",
+    "Deri Mont",
+    "Kot Mont",
+    "Parka",
+    "Rüzgarlık"
+   ],
+   "Kaban": [],
+   "Yelek": [],
+   "Takım Elbise": [
+    "Slim Fit Takım",
+    "Regular Fit Takım",
+    "Damatlık",
+    "Smokin"
+   ],
+   "Blazer": [],
+   "Büyük Beden": []
+  },
+  "İç Giyim": [
+   "Boxer",
+   "Atlet",
+   "Çorap",
+   "Pijama Takımı",
+   "Sabahlık"
+  ],
+  "Plaj Giyim": [
+   "Deniz Şortu",
+   "Plaj Havlusu"
+  ],
+  "Ayakkabı": {
+   "Sneaker": [
+    "Günlük Sneaker",
+    "Beyaz Sneaker",
+    "Slip-On",
+    "Yüksek Bilekli Sneaker"
+   ],
+   "Spor Ayakkabı": [],
+   "Klasik Ayakkabı": [
+    "Oxford",
+    "Derby",
+    "Loafer",
+    "Makosen"
+   ],
+   "Bot": [],
+   "Sandalet": [],
+   "Terlik": [],
+   "Loafer": [],
+   "Ev Terliği": []
+  },
+  "Çanta": [
+   "Sırt Çantası",
+   "Postacı Çantası",
+   "Laptop Çantası",
+   "Bel Çantası",
+   "Cüzdan",
+   "Valiz"
+  ],
+  "Aksesuar": [
+   "Saat",
+   "Güneş Gözlüğü",
+   "Kemer",
+   "Şapka",
+   "Bere",
+   "Kravat",
+   "Kol Düğmesi",
+   "Takı"
+  ]
+ },
+ "Anne & Çocuk": {
+  "Bebek Giyim": [
+   "Zıbın",
+   "Tulum",
+   "Body",
+   "Bebek Takımı",
+   "Bebek Çorabı",
+   "Hastane Çıkışı"
+  ],
+  "Kız Çocuk Giyim": [
+   "Elbise",
+   "Tişört",
+   "Pantolon",
+   "Eşofman",
+   "Mont",
+   "Pijama"
+  ],
+  "Erkek Çocuk Giyim": [
+   "Tişört",
+   "Gömlek",
+   "Pantolon",
+   "Eşofman",
+   "Mont",
+   "Pijama"
+  ],
+  "Çocuk Ayakkabı": [
+   "Spor Ayakkabı",
+   "Sandalet",
+   "Bot",
+   "Panduf",
+   "İlk Adım Ayakkabısı"
+  ],
+  "Bebek Bakım": {
+   "Bebek Bezi": [
+    "Yenidoğan Bezi",
+    "Bant Bez",
+    "Külot Bez",
+    "Gece Bezi",
+    "Yüzme Bezi"
+   ],
+   "Islak Mendil": [],
+   "Bebek Şampuanı": [],
+   "Pişik Kremi": [],
+   "Bebek Banyo Ürünleri": []
+  },
+  "Bebek Beslenme": [
+   "Biberon",
+   "Emzik",
+   "Mama Sandalyesi",
+   "Bebek Maması",
+   "Göğüs Pompası",
+   "Mama Önlüğü"
+  ],
+  "Bebek Arabası ve Taşıma": {
+   "Bebek Arabası": [
+    "Travel Sistem Bebek Arabası",
+    "Baston Puset",
+    "İkiz Bebek Arabası",
+    "Jogger Bebek Arabası"
+   ],
+   "Puset": [],
+   "Oto Koltuğu": [
+    "0-13 kg Oto Koltuğu",
+    "9-18 kg Oto Koltuğu",
+    "15-36 kg Oto Koltuğu",
+    "Isofix Oto Koltuğu",
+    "Yükseltici"
+   ],
+   "Kanguru": [],
+   "Ana Kucağı": []
+  },
+  "Bebek Odası": [
+   "Beşik",
+   "Bebek Karyolası",
+   "Park Yatak",
+   "Alt Değiştirme Ünitesi",
+   "Bebek Nevresimi"
+  ],
+  "Oyuncak": {
+   "Eğitici Oyuncak": [
+    "Montessori Oyuncak",
+    "Bultak ve Şekil Eşleştirme",
+    "Kodlama Oyuncakları",
+    "Deney Setleri",
+    "Ahşap Oyuncak"
+   ],
+   "Peluş Oyuncak": [],
+   "Bebek ve Aksesuarları": [],
+   "Oyuncak Araba": [],
+   "Yapı ve Lego Oyuncakları": [
+    "Lego Uyumlu Setler",
+    "Mıknatıslı Bloklar",
+    "Yapı Blokları"
+   ],
+   "Akülü Araba": [],
+   "Bahçe Oyuncakları": [],
+   "Kutu Oyunları": [],
+   "Yapboz": []
+  },
+  "Hamile Giyim": [
+   "Hamile Elbise",
+   "Hamile Pantolon",
+   "Emzirme Sütyeni"
+  ]
+ },
+ "Ev & Yaşam": {
+  "Ev Tekstili": {
+   "Nevresim Takımı": [
+    "Tek Kişilik Nevresim",
+    "Çift Kişilik Nevresim",
+    "Bebek Nevresimi",
+    "Pamuk Saten Nevresim",
+    "Ranforce Nevresim"
+   ],
+   "Yorgan": [],
+   "Yastık": [],
+   "Battaniye": [],
+   "Pike": [],
+   "Çarşaf": [],
+   "Havlu": [
+    "Banyo Havlusu",
+    "El ve Yüz Havlusu",
+    "Plaj Havlusu",
+    "Havlu Seti"
+   ],
+   "Bornoz": [],
+   "Perde": [
+    "Tül Perde",
+    "Fon Perde",
+    "Stor Perde",
+    "Zebra Perde",
+    "Blackout Perde"
+   ],
+   "Halı": [
+    "Salon Halısı",
+    "Yolluk",
+    "Çocuk Odası Halısı",
+    "Banyo Halısı",
+    "Makinede Yıkanabilir Halı"
+   ],
+   "Kilim": [],
+   "Paspas": [],
+   "Koltuk Örtüsü": [],
+   "Masa Örtüsü": []
+  },
+  "Mutfak": {
+   "Tencere ve Tava": [
+    "Tencere Seti",
+    "Tava",
+    "Granit Tencere",
+    "Çelik Tencere",
+    "Döküm Tencere",
+    "Wok"
+   ],
+   "Düdüklü Tencere": [],
+   "Yemek Takımı": [
+    "Porselen Yemek Takımı",
+    "Kahvaltı Takımı",
+    "Servis Tabağı",
+    "Kase"
+   ],
+   "Çatal Kaşık Bıçak": [],
+   "Bardak": [
+    "Su Bardağı",
+    "Çay Bardağı",
+    "Kupa",
+    "Kahve Fincanı",
+    "Kadeh"
+   ],
+   "Saklama Kabı": [],
+   "Fırın Kabı": [],
+   "Çaydanlık": [],
+   "Termos": [],
+   "Mutfak Gereçleri": [],
+   "Bıçak Seti": [],
+   "Kesme Tahtası": []
+  },
+  "Ev Dekorasyonu": [
+   "Tablo",
+   "Ayna",
+   "Vazo",
+   "Mum ve Mumluk",
+   "Dekoratif Obje",
+   "Çerçeve",
+   "Duvar Saati",
+   "Yapay Çiçek",
+   "Duvar Sticker"
+  ],
+  "Aydınlatma": {
+   "Avize": [
+    "Modern Avize",
+    "Klasik Avize",
+    "Sarkıt",
+    "Plafonyer"
+   ],
+   "Lambader": [],
+   "Masa Lambası": [],
+   "Aplik": [],
+   "Led Aydınlatma": [],
+   "Ampul": []
+  },
+  "Banyo": [
+   "Banyo Seti",
+   "Duş Perdesi",
+   "Banyo Paspası",
+   "Banyo Düzenleyici"
+  ],
+  "Ev Düzenleme": [
+   "Askı",
+   "Kutu ve Sepet",
+   "Çamaşır Sepeti",
+   "Kıyafet Düzenleyici",
+   "Ütü Masası",
+   "Kurutmalık"
+  ],
+  "Temizlik Gereçleri": [
+   "Mop ve Kova",
+   "Süpürge Fırça",
+   "Temizlik Bezi",
+   "Çöp Kovası"
+  ]
+ },
+ "Mobilya": {
+  "Oturma Odası": {
+   "Koltuk Takımı": [
+    "Köşe Koltuk",
+    "Üçlü Koltuk",
+    "İkili Koltuk",
+    "Tekli Koltuk",
+    "Kanepe Takımı"
+   ],
+   "Kanepe": [],
+   "Berjer": [],
+   "Sehpa": [
+    "Orta Sehpa",
+    "Yan Sehpa",
+    "Zigon Sehpa",
+    "Dresuar"
+   ],
+   "TV Ünitesi": [],
+   "Kitaplık": [],
+   "Puf": []
+  },
+  "Yatak Odası": {
+   "Yatak": [
+    "Yaylı Yatak",
+    "Visco Yatak",
+    "Ortopedik Yatak",
+    "Bebek ve Çocuk Yatağı",
+    "Yatak Pedi"
+   ],
+   "Baza": [],
+   "Karyola": [],
+   "Gardırop": [
+    "Sürgülü Gardırop",
+    "Kapaklı Gardırop",
+    "Aynalı Gardırop",
+    "Portatif Gardırop"
+   ],
+   "Komodin": [],
+   "Şifonyer": [],
+   "Yatak Odası Takımı": []
+  },
+  "Yemek Odası": [
+   "Yemek Masası",
+   "Sandalye",
+   "Konsol",
+   "Vitrin"
+  ],
+  "Çalışma Odası": {
+   "Çalışma Masası": [],
+   "Ofis Koltuğu": [
+    "Yönetici Koltuğu",
+    "Çalışma Sandalyesi",
+    "Ergonomik Koltuk"
+   ],
+   "Oyuncu Koltuğu": [],
+   "Dosya Dolabı": []
+  },
+  "Genç ve Çocuk Odası": [
+   "Ranza",
+   "Çocuk Yatağı",
+   "Çocuk Masası",
+   "Oyuncak Dolabı"
+  ],
+  "Bahçe Mobilyası": [
+   "Bahçe Masa Takımı",
+   "Şezlong",
+   "Salıncak",
+   "Hamak"
+  ],
+  "Mutfak Mobilyası": [
+   "Mutfak Masası",
+   "Bar Sandalyesi",
+   "Mutfak Dolabı"
+  ]
+ },
+ "Süpermarket": {
+  "Gıda": {
+   "Kahvaltılık": [
+    "Peynir",
+    "Zeytin",
+    "Tahin ve Pekmez",
+    "Kahvaltılık Gevrek",
+    "Sürülebilir Çikolata"
+   ],
+   "Bakliyat": [],
+   "Makarna": [],
+   "Pirinç": [],
+   "Un ve Unlu Mamuller": [],
+   "Yağ": [],
+   "Konserve": [],
+   "Sos ve Baharat": [],
+   "Atıştırmalık": [
+    "Cips",
+    "Kraker",
+    "Bisküvi",
+    "Gofret",
+    "Kek"
+   ],
+   "Çikolata ve Şekerleme": [],
+   "Kuruyemiş": [],
+   "Bal ve Reçel": [],
+   "Organik Ürünler": []
+  },
+  "İçecek": {
+   "Çay": [
+    "Siyah Çay",
+    "Yeşil Çay",
+    "Demlik Poşet Çay",
+    "Bardak Poşet Çay"
+   ],
+   "Kahve": [
+    "Çekirdek Kahve",
+    "Filtre Kahve",
+    "Türk Kahvesi",
+    "Hazır Kahve",
+    "Kapsül Kahve"
+   ],
+   "Su": [],
+   "Maden Suyu": [],
+   "Meyve Suyu": [],
+   "Gazlı İçecek": [],
+   "Bitki Çayı": []
+  },
+  "Deterjan ve Temizlik": {
+   "Çamaşır Deterjanı": [
+    "Toz Deterjan",
+    "Sıvı Deterjan",
+    "Kapsül Deterjan",
+    "Bebek Deterjanı"
+   ],
+   "Bulaşık Deterjanı": [
+    "Bulaşık Makinesi Tableti",
+    "Elde Yıkama Deterjanı",
+    "Parlatıcı ve Tuz"
+   ],
+   "Yumuşatıcı": [],
+   "Yüzey Temizleyici": [],
+   "Çamaşır Suyu": [],
+   "Oda Kokusu": []
+  },
+  "Kağıt Ürünleri": [
+   "Tuvalet Kağıdı",
+   "Kağıt Havlu",
+   "Peçete",
+   "Islak Mendil"
+  ],
+  "Kişisel Hijyen": [
+   "Diş Macunu",
+   "Diş Fırçası",
+   "Sabun",
+   "Duş Jeli",
+   "Şampuan",
+   "Deodorant",
+   "Hijyenik Ped",
+   "Tıraş Ürünleri"
+  ],
+  "Vitamin ve Takviye": {
+   "Vitamin": [
+    "Multivitamin",
+    "C Vitamini",
+    "D Vitamini",
+    "B Vitamini",
+    "Çocuk Vitamini"
+   ],
+   "Mineral": [],
+   "Balık Yağı": [],
+   "Probiyotik": [],
+   "Sporcu Gıdası": []
+  }
+ },
+ "Kozmetik & Kişisel Bakım": {
+  "Makyaj": {
+   "Fondöten": [
+    "Likit Fondöten",
+    "Kompakt Fondöten",
+    "BB ve CC Krem",
+    "Stick Fondöten"
+   ],
+   "Kapatıcı": [],
+   "Pudra": [],
+   "Allık": [],
+   "Rimel": [],
+   "Göz Kalemi": [],
+   "Far": [],
+   "Ruj": [
+    "Mat Ruj",
+    "Likit Ruj",
+    "Nemlendirici Ruj",
+    "Dudak Kalemi"
+   ],
+   "Dudak Parlatıcısı": [],
+   "Oje": [],
+   "Makyaj Fırçası": [],
+   "Makyaj Seti": []
+  },
+  "Cilt Bakımı": {
+   "Yüz Kremi": [],
+   "Nemlendirici": [],
+   "Serum": [
+    "Hyaluronik Asit Serum",
+    "C Vitamini Serum",
+    "Niasinamid Serum",
+    "Retinol Serum"
+   ],
+   "Yüz Temizleyici": [],
+   "Tonik": [],
+   "Yüz Maskesi": [],
+   "Göz Kremi": [],
+   "Güneş Kremi": [
+    "Yüz Güneş Kremi",
+    "Vücut Güneş Kremi",
+    "Çocuk Güneş Kremi",
+    "Bronzlaştırıcı"
+   ],
+   "Peeling": []
+  },
+  "Saç Bakımı": [
+   "Şampuan",
+   "Saç Kremi",
+   "Saç Maskesi",
+   "Saç Serumu",
+   "Saç Boyası",
+   "Saç Şekillendirici"
+  ],
+  "Parfüm ve Deodorant": {
+   "Kadın Parfüm": [
+    "Eau de Parfum",
+    "Eau de Toilette",
+    "Parfüm Seti",
+    "Mini Parfüm"
+   ],
+   "Erkek Parfüm": [
+    "Eau de Parfum",
+    "Eau de Toilette",
+    "Parfüm Seti",
+    "Mini Parfüm"
+   ],
+   "Unisex Parfüm": [],
+   "Deodorant": [],
+   "Vücut Spreyi": []
+  },
+  "Ağız Bakımı": [
+   "Diş Macunu",
+   "Diş Fırçası",
+   "Elektrikli Diş Fırçası",
+   "Ağız Gargarası"
+  ],
+  "Erkek Bakım": [
+   "Tıraş Köpüğü",
+   "Tıraş Losyonu",
+   "Sakal Bakımı",
+   "Tıraş Bıçağı"
+  ],
+  "Kişisel Bakım Aletleri": {
+   "Saç Kurutma Makinesi": [],
+   "Saç Düzleştirici": [],
+   "Saç Maşası": [],
+   "Tıraş Makinesi": [
+    "Sakal Kesme Makinesi",
+    "Folyolu Tıraş Makinesi",
+    "Döner Başlıklı Tıraş Makinesi",
+    "Saç Kesme Makinesi",
+    "Çok Amaçlı Bakım Seti"
+   ],
+   "Epilatör": [],
+   "Tartı": []
+  },
+  "Vücut Bakımı": [
+   "Vücut Losyonu",
+   "El Kremi",
+   "Duş Jeli",
+   "Vücut Peelingi"
+  ]
+ },
+ "Ayakkabı & Çanta": {
+  "Kadın Ayakkabı": [
+   "Sneaker",
+   "Topuklu Ayakkabı",
+   "Babet",
+   "Sandalet",
+   "Bot",
+   "Çizme",
+   "Terlik"
+  ],
+  "Erkek Ayakkabı": [
+   "Sneaker",
+   "Klasik Ayakkabı",
+   "Bot",
+   "Sandalet",
+   "Terlik"
+  ],
+  "Çocuk Ayakkabı": [
+   "Spor Ayakkabı",
+   "Sandalet",
+   "Bot"
+  ],
+  "Kadın Çanta": [
+   "Omuz Çantası",
+   "Sırt Çantası",
+   "El Çantası",
+   "Cüzdan"
+  ],
+  "Erkek Çanta": [
+   "Sırt Çantası",
+   "Laptop Çantası",
+   "Cüzdan"
+  ],
+  "Valiz ve Bavul": [
+   "Kabin Boy Valiz",
+   "Orta Boy Valiz",
+   "Büyük Boy Valiz",
+   "Valiz Seti"
+  ]
+ },
+ "Saat & Aksesuar": {
+  "Saat": {
+   "Kadın Kol Saati": [
+    "Analog Kadın Saati",
+    "Dijital Kadın Saati",
+    "Çelik Kordon Kadın Saati",
+    "Deri Kordon Kadın Saati"
+   ],
+   "Erkek Kol Saati": [
+    "Analog Erkek Saati",
+    "Dijital Erkek Saati",
+    "Kronograf Saat",
+    "Çelik Kordon Erkek Saati",
+    "Deri Kordon Erkek Saati"
+   ],
+   "Çocuk Saati": [],
+   "Akıllı Saat": []
+  },
+  "Takı": [
+   "Kolye",
+   "Küpe",
+   "Bileklik",
+   "Yüzük",
+   "Halhal",
+   "Gümüş Takı",
+   "Altın Takı"
+  ],
+  "Gözlük": [
+   "Güneş Gözlüğü",
+   "Optik Çerçeve",
+   "Mavi Işık Gözlüğü"
+  ],
+  "Aksesuar": [
+   "Şapka",
+   "Bere",
+   "Şal",
+   "Kemer",
+   "Eldiven",
+   "Anahtarlık",
+   "Saç Aksesuarı"
+  ]
+ },
+ "Elektronik": {
+  "Telefon": {
+   "Cep Telefonu": [
+    "Android Telefon",
+    "iOS Telefon",
+    "Tuşlu Telefon",
+    "Yenilenmiş Telefon"
+   ],
+   "Telefon Kılıfı": [
+    "Silikon Kılıf",
+    "Cüzdanlı Kılıf",
+    "Darbe Emici Kılıf",
+    "Magsafe Uyumlu Kılıf"
+   ],
+   "Ekran Koruyucu": [],
+   "Şarj Cihazı": [],
+   "Şarj Kablosu": [],
+   "Powerbank": [],
+   "Araç Tutucu": [],
+   "Telefon Aksesuarları": []
+  },
+  "Bilgisayar": {
+   "Dizüstü Bilgisayar": [
+    "Oyuncu Dizüstü Bilgisayar",
+    "İş ve Ofis Dizüstü Bilgisayar",
+    "Ultrabook",
+    "2’si 1 Arada Bilgisayar",
+    "Yenilenmiş Dizüstü Bilgisayar"
+   ],
+   "Masaüstü Bilgisayar": [],
+   "Tablet": [
+    "Android Tablet",
+    "iPadOS Tablet",
+    "Çocuk Tableti",
+    "Grafik Tablet"
+   ],
+   "Monitör": [
+    "Oyuncu Monitörü",
+    "Ofis Monitörü",
+    "Kavisli Monitör",
+    "4K Monitör"
+   ],
+   "Klavye": [],
+   "Mouse": [],
+   "Yazıcı": [],
+   "Harici Disk": [],
+   "USB Bellek": [],
+   "Hafıza Kartı": [],
+   "Bilgisayar Bileşenleri": [
+    "İşlemci",
+    "Ekran Kartı",
+    "Anakart",
+    "RAM",
+    "SSD",
+    "Güç Kaynağı",
+    "Bilgisayar Kasası",
+    "İşlemci Soğutucu"
+   ],
+   "Modem ve Ağ Ürünleri": [],
+   "Laptop Çantası": [],
+   "Tablet Kılıfı": [],
+   "Kablo ve Dönüştürücü": []
+  },
+  "TV ve Görüntü": {
+   "Televizyon": [
+    "Smart TV",
+    "4K Ultra HD TV",
+    "OLED TV",
+    "QLED TV",
+    "Full HD TV"
+   ],
+   "Projeksiyon": [],
+   "Uydu Alıcısı": [],
+   "TV Askı Aparatı": [],
+   "Medya Oynatıcı": []
+  },
+  "Ses Sistemleri": {
+   "Kulaklık": [],
+   "Bluetooth Kulaklık": [
+    "Kulak İçi Kablosuz Kulaklık",
+    "Kulak Üstü Bluetooth Kulaklık",
+    "Boyun Bantlı Kulaklık",
+    "Gürültü Engelleyici Kulaklık"
+   ],
+   "Bluetooth Hoparlör": [],
+   "Hoparlör": [],
+   "Soundbar": [],
+   "Mikrofon": [],
+   "Ev Sinema Sistemi": []
+  },
+  "Giyilebilir Teknoloji": [
+   "Akıllı Saat",
+   "Akıllı Bileklik"
+  ],
+  "Beyaz Eşya": {
+   "Buzdolabı": [
+    "No Frost Buzdolabı",
+    "Gardırop Tipi Buzdolabı",
+    "Mini Buzdolabı",
+    "Ankastre Buzdolabı"
+   ],
+   "Çamaşır Makinesi": [
+    "Önden Yüklemeli",
+    "Kurutmalı Çamaşır Makinesi",
+    "Ankastre Çamaşır Makinesi"
+   ],
+   "Bulaşık Makinesi": [],
+   "Kurutma Makinesi": [],
+   "Fırın": [],
+   "Ocak": [],
+   "Derin Dondurucu": [],
+   "Ankastre Set": []
+  },
+  "Elektrikli Ev Aletleri": {
+   "Süpürge": [
+    "Toz Torbalı Süpürge",
+    "Toz Torbasız Süpürge",
+    "Islak Kuru Süpürge",
+    "El Süpürgesi",
+    "Süpürge Yedek Parça"
+   ],
+   "Robot Süpürge": [
+    "Moplu Robot Süpürge",
+    "Haritalamalı Robot Süpürge",
+    "İstasyonlu Robot Süpürge",
+    "Robot Süpürge Yedek Parça"
+   ],
+   "Dikey Süpürge": [],
+   "Ütü": [],
+   "Buharlı Ütü": [],
+   "Klima": [
+    "Duvar Tipi Klima",
+    "Salon Tipi Klima",
+    "Portatif Klima",
+    "Inverter Klima"
+   ],
+   "Isıtıcı": [],
+   "Vantilatör": [],
+   "Hava Temizleyici": [],
+   "Su Arıtma": []
+  },
+  "Küçük Mutfak Aletleri": {
+   "Kahve Makinesi": [
+    "Espresso Makinesi",
+    "Filtre Kahve Makinesi",
+    "Türk Kahve Makinesi",
+    "Kapsüllü Kahve Makinesi",
+    "Kahve Öğütücü"
+   ],
+   "Çay Makinesi": [],
+   "Su Isıtıcı": [],
+   "Airfryer": [],
+   "Blender": [],
+   "Mikser": [],
+   "Mutfak Robotu": [],
+   "Tost Makinesi": [],
+   "Ekmek Kızartma Makinesi": [],
+   "Doğrayıcı": [],
+   "Mikrodalga Fırın": [],
+   "Mini Fırın": []
+  },
+  "Foto ve Kamera": {
+   "Fotoğraf Makinesi": [],
+   "Aksiyon Kamerası": [],
+   "Güvenlik Kamerası": [
+    "Wi-Fi Güvenlik Kamerası",
+    "Dış Mekan Kamerası",
+    "Bebek Kamerası",
+    "Kamera Sistemi (NVR/DVR)"
+   ],
+   "Drone": [],
+   "Tripod": [],
+   "Objektif": []
+  },
+  "Oyun ve Oyun Konsolları": {
+   "Oyun Konsolu": [],
+   "Oyun": [
+    "PlayStation Oyunları",
+    "Xbox Oyunları",
+    "Nintendo Oyunları",
+    "PC Oyunları",
+    "Dijital Oyun Kodu"
+   ],
+   "Oyun Kolu": [],
+   "Oyuncu Kulaklığı": [],
+   "Oyuncu Klavyesi": [],
+   "Oyuncu Mouse": []
+  },
+  "Akıllı Ev": [
+   "Akıllı Priz",
+   "Akıllı Ampul",
+   "Akıllı Kilit"
+  ]
+ },
+ "Spor & Outdoor": {
+  "Spor Giyim": [
+   "Spor Tişört",
+   "Spor Tayt",
+   "Eşofman Takımı",
+   "Spor Sütyeni",
+   "Spor Şort",
+   "Yağmurluk"
+  ],
+  "Spor Ayakkabı": [
+   "Koşu Ayakkabısı",
+   "Yürüyüş Ayakkabısı",
+   "Futbol Ayakkabısı",
+   "Basketbol Ayakkabısı",
+   "Outdoor Ayakkabı"
+  ],
+  "Fitness ve Kondisyon": {
+   "Koşu Bandı": [],
+   "Kondisyon Bisikleti": [],
+   "Dambıl": [],
+   "Ağırlık Seti": [
+    "Ayarlanabilir Dambıl",
+    "Halter Seti",
+    "Kettlebell",
+    "Ağırlık Plakası"
+   ],
+   "Pilates Topu": [],
+   "Yoga Matı": [],
+   "Direnç Bandı": []
+  },
+  "Kamp ve Outdoor": {
+   "Çadır": [
+    "2 Kişilik Çadır",
+    "4 Kişilik Çadır",
+    "Aile Çadırı",
+    "Otomatik Çadır"
+   ],
+   "Uyku Tulumu": [],
+   "Kamp Sandalyesi": [],
+   "Kamp Ocağı": [],
+   "Termos": [],
+   "Fener": [],
+   "Outdoor Çanta": []
+  },
+  "Bisiklet ve Scooter": {
+   "Bisiklet": [
+    "Dağ Bisikleti",
+    "Şehir Bisikleti",
+    "Yol Bisikleti",
+    "Çocuk Bisikleti",
+    "Katlanır Bisiklet",
+    "Elektrikli Bisiklet"
+   ],
+   "Elektrikli Scooter": [],
+   "Kask": [],
+   "Bisiklet Aksesuarları": []
+  },
+  "Takım Sporları": [
+   "Futbol Topu",
+   "Basketbol Topu",
+   "Voleybol Topu",
+   "Forma"
+  ],
+  "Su Sporları": [
+   "Yüzme Gözlüğü",
+   "Mayo",
+   "Bone",
+   "Şişme Ürünler"
+  ],
+  "Avcılık ve Balıkçılık": [
+   "Olta Takımı",
+   "Olta Makinesi",
+   "Balıkçılık Aksesuarları"
+  ]
+ },
+ "Kitap, Kırtasiye & Hobi": {
+  "Kitap": {
+   "Roman": [
+    "Türk Edebiyatı",
+    "Dünya Edebiyatı",
+    "Polisiye",
+    "Fantastik",
+    "Bilim Kurgu",
+    "Tarihi Roman"
+   ],
+   "Çocuk Kitapları": [
+    "0-3 Yaş",
+    "4-6 Yaş",
+    "7-10 Yaş",
+    "Gençlik Kitapları",
+    "Boyama Kitapları"
+   ],
+   "Eğitim ve Sınav Kitapları": [
+    "LGS",
+    "YKS (TYT-AYT)",
+    "KPSS",
+    "ALES",
+    "DGS",
+    "YDS ve Dil Sınavları",
+    "İlkokul Yardımcı Kitaplar"
+   ],
+   "Kişisel Gelişim": [],
+   "Tarih": [],
+   "Din ve Mitoloji": [],
+   "Bilim": [],
+   "Çizgi Roman": [],
+   "Yabancı Dil Kitapları": [],
+   "Felsefe": [],
+   "Biyografi": [],
+   "Şiir": []
+  },
+  "Kırtasiye": {
+   "Defter": [],
+   "Ajanda": [],
+   "Kalem": [
+    "Tükenmez Kalem",
+    "Kurşun Kalem",
+    "Keçeli Kalem",
+    "Fosforlu Kalem",
+    "Dolma Kalem"
+   ],
+   "Kalem Kutusu": [],
+   "Okul Çantası": [],
+   "Boya ve Resim Malzemeleri": [],
+   "Dosya ve Klasör": [],
+   "Yapıştırıcı": []
+  },
+  "Ofis Malzemeleri": [
+   "Fotokopi Kağıdı",
+   "Zımba",
+   "Etiket",
+   "Hesap Makinesi"
+  ],
+  "Hobi": [
+   "Puzzle",
+   "Maket",
+   "Örgü ve Dikiş",
+   "Takı Tasarım",
+   "Koleksiyon"
+  ],
+  "Müzik Aletleri": [
+   "Gitar",
+   "Klavye ve Piyano",
+   "Bağlama",
+   "Davul",
+   "Keman",
+   "Müzik Aleti Aksesuarları"
+  ],
+  "Parti Malzemeleri": [
+   "Balon",
+   "Doğum Günü Süsleri",
+   "Parti Seti"
+  ]
+ },
+ "Oto, Bahçe & Yapı Market": {
+  "Oto Aksesuar": [
+   "Oto Paspas",
+   "Oto Koltuk Kılıfı",
+   "Araç Kamerası",
+   "Araç İçi Telefon Tutucu",
+   "Oto Kokusu",
+   "Araç Şarj Cihazı"
+  ],
+  "Oto Bakım": {
+   "Motor Yağı": [
+    "Benzinli Motor Yağı",
+    "Dizel Motor Yağı",
+    "Şanzıman Yağı",
+    "Antifriz"
+   ],
+   "Oto Temizlik Ürünleri": [],
+   "Oto Lastik": [
+    "Yaz Lastiği",
+    "Kış Lastiği",
+    "Dört Mevsim Lastik",
+    "Jant"
+   ],
+   "Akü": [],
+   "Silecek": []
+  },
+  "Motosiklet": [
+   "Motosiklet Kaskı",
+   "Motosiklet Aksesuarları"
+  ],
+  "Bahçe": [
+   "Çim Biçme Makinesi",
+   "Bahçe Hortumu",
+   "Saksı",
+   "Tohum ve Fide",
+   "Toprak ve Gübre",
+   "Bahçe Aletleri",
+   "Mangal",
+   "Barbekü"
+  ],
+  "Yapı Market": {
+   "Elektrikli El Aletleri": [
+    "Akülü Vidalama",
+    "Darbeli Matkap",
+    "Kırıcı Delici",
+    "Avuç Taşlama",
+    "Dekupaj Testere",
+    "Zımpara Makinesi"
+   ],
+   "Matkap": [],
+   "El Aletleri": [
+    "Tornavida Seti",
+    "Pense",
+    "Anahtar Seti",
+    "Çekiç",
+    "Şerit Metre"
+   ],
+   "Takım Çantası": [],
+   "Hırdavat": [],
+   "Boya": [],
+   "Elektrik Malzemeleri": [],
+   "Banyo Armatürü": [],
+   "Mutfak Armatürü": [],
+   "İş Güvenliği": []
+  }
+ },
+ "Pet Shop": {
+  "Kedi": {
+   "Kedi Maması": [
+    "Kuru Kedi Maması",
+    "Yaş Kedi Maması",
+    "Yavru Kedi Maması",
+    "Kısırlaştırılmış Kedi Maması",
+    "Tahılsız Kedi Maması"
+   ],
+   "Kedi Kumu": [
+    "Bentonit Kum",
+    "Silika Kum",
+    "Topaklanan Kum",
+    "Kedi Tuvaleti"
+   ],
+   "Kedi Oyuncağı": [],
+   "Kedi Tırmalama": [],
+   "Kedi Yatağı": [],
+   "Kedi Ödül Maması": []
+  },
+  "Köpek": {
+   "Köpek Maması": [
+    "Kuru Köpek Maması",
+    "Yaş Köpek Maması",
+    "Yavru Köpek Maması",
+    "Küçük Irk Köpek Maması",
+    "Büyük Irk Köpek Maması"
+   ],
+   "Köpek Tasması": [],
+   "Köpek Oyuncağı": [],
+   "Köpek Yatağı": [],
+   "Köpek Ödül Maması": []
+  },
+  "Kuş": [
+   "Kuş Yemi",
+   "Kuş Kafesi"
+  ],
+  "Akvaryum": [
+   "Akvaryum",
+   "Balık Yemi",
+   "Akvaryum Aksesuarları"
+  ],
+  "Evcil Hayvan Bakım": [
+   "Taşıma Çantası",
+   "Mama ve Su Kabı",
+   "Evcil Hayvan Şampuanı"
+  ]
+ },
+ "Sağlık & Medikal": {
+  "Medikal Cihazlar": {
+   "Tansiyon Aleti": [
+    "Koldan Ölçer",
+    "Bilekten Ölçer"
+   ],
+   "Ateş Ölçer": [],
+   "Şeker Ölçüm Cihazı": [],
+   "Nebulizatör": []
+  },
+  "Ortopedik Ürünler": [
+   "Ortopedik Yastık",
+   "Destek ve Korse",
+   "Ortopedik Tabanlık"
+  ],
+  "Cinsel Sağlık": [
+   "Prezervatif",
+   "Kayganlaştırıcı Jel"
+  ],
+  "İlk Yardım": [
+   "İlk Yardım Çantası",
+   "Yara Bandı",
+   "Maske",
+   "Dezenfektan"
+  ]
+ }
 }
