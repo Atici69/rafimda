@@ -66,6 +66,7 @@ final class Installer
         if (!$app->db()->value('SELECT COUNT(*) FROM users')) {
             $app->auth()->createUser($adminEmail, $adminPass, $adminName, ['admin']);
         }
+        $app->settings()->set('system.release', AutoUpgrade::release(SP_ROOT));   // kurulan sürüm: ilk istekte gereksiz güncelleme olmasın
     }
 
     /** Kod güncellendikten sonra: çekirdek + modül migration'ları. @return array<string, mixed> */

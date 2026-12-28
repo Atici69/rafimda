@@ -24,5 +24,10 @@ if (!$config->exists()) {
 }
 
 $app = new App($config);
+// Yeni sürüm dosyaları yüklendiyse veritabanı güncellemeleri ilk istekte kendiliğinden uygulanır (önce yedek alınır)
+if ($wait = \Sp\Core\Install\AutoUpgrade::run($app, __DIR__)) {
+    $wait->send();
+    exit;
+}
 $basePath = rtrim((string) parse_url((string) $config->get('app.url', ''), PHP_URL_PATH), '/');
 $app->handle(Request::fromGlobals($basePath))->send();
