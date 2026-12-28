@@ -212,7 +212,8 @@ class StoreController extends Controller
 
     public function faq(Request $r): Response
     {
-        return $this->maintenance() ?? $this->view('faq', ['title' => 'Sık sorulan sorular', 'canonical' => url('/sss')]);
+        return $this->maintenance() ?? $this->view('faq', ['title' => 'Yardım merkezi', 'canonical' => url('/yardim'),
+            'supportUrl' => $this->app->modules()->isEnabled('support') ? url('/destek') : '']);
     }
 
     public function newsletter(Request $r): Response

@@ -7,7 +7,7 @@ if (!$groups) {
 $ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => []];
 ?>
 <section class="container section">
-    <div class="section-head"><h2><?= e($section['title']) ?></h2><a class="more" href="<?= e(url('/sss')) ?>">Tüm sorular →</a></div>
+    <div class="section-head"><h2><?= e($section['title']) ?></h2><a class="more" href="<?= e(url('/yardim')) ?>">Tüm sorular →</a></div>
     <div class="faq">
         <?php foreach (array_slice($groups, 0, 2, true) as $grp => $items): ?>
             <div><h3><?= e($grp) ?></h3>
