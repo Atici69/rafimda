@@ -75,7 +75,7 @@ final class OrdersController extends PanelController
         if ($status === 'cancelled' && trim($r->str('note')) === '') {
             return $this->redirect("/satici-paneli/siparisler/$id", 'İptal sebebini yazın; müşteriye ve Rafımda\'ya bildirilir.', 'error');
         }
-        $err = $this->app->container->get('vendor.split')->setStatus($id, $status, ['tracking_number' => $r->str('tracking_number'), 'note' => $r->str('note')]);
+        $err = $this->app->container->get('vendor.split')->setStatus($id, $status, ['tracking_number' => $r->str('tracking_number'), 'note' => $r->str('note'), 'by' => 'seller']);
         if ($err) {
             return $this->redirect("/satici-paneli/siparisler/$id", $err, 'error');
         }

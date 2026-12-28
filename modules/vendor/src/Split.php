@@ -243,6 +243,7 @@ final class Split
         }
         if (in_array($status, self::FINAL, true)) {
             $upd['cancelled_at'] = $db->now();
+            $upd['cancelled_by'] = in_array($extra['by'] ?? '', ['customer', 'seller', 'admin', 'system'], true) ? $extra['by'] : 'admin';
         }
         $db->update('vendor_orders', $upd, ['id' => $voId]);
         $vo = $this->find($voId);
