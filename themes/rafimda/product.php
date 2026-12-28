@@ -96,6 +96,7 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
                 <span data-stock class="stock <?= $inStock ? ($store->lowStockLimit() > 0 && $p['track_stock'] && (int) $p['stock'] <= $store->lowStockLimit() && !$p['allow_backorder'] ? 'low' : 'in') : 'out' ?>">
                     <?= $inStock ? ($p['track_stock'] && (int) $p['stock'] <= 3 && !$p['allow_backorder'] ? 'Son ' . (int) $p['stock'] . ' ürün' : 'Stokta') : 'Tükendi' ?>
                 </span>
+                <?php if ($inStock && (int) ($p['max_qty'] ?? 0) > 0): ?><span class="muted" style="margin-left:12px;font-size:13.5px">Bir siparişte en fazla <?= (int) $p['max_qty'] ?> adet</span><?php endif; ?>
                 <?php if ($inStock && ($d = setting('store.dispatch_text'))): ?><span class="muted" style="margin-left:12px;font-size:13.5px"><?= ic('truck', 16) ?> <?= e($d) ?></span><?php endif; ?>
             </div>
 
@@ -168,9 +169,10 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
         <div class="tab-panel is-active" id="t-desc" role="tabpanel">
             <?= trim(strip_tags((string) $p['description'])) !== '' ? clean_html((string) $p['description']) : '<p class="muted">Bu ürün için ayrıntılı açıklama hazırlanıyor. Sorunuzu WhatsApp hattımıza yazabilirsiniz.</p>' ?>
         </div>
-        <?php if ($p['specs']): ?>
+        <?php if ($p['specs'] || trim((string) ($p['barcode'] ?? '')) !== ''): ?>
             <div class="tab-panel" id="t-specs" role="tabpanel">
-                <table class="specs"><tbody><?php foreach ($p['specs'] as $s): ?><tr><th><?= e($s['k']) ?></th><td><?= e($s['v']) ?></td></tr><?php endforeach; ?></tbody></table>
+                <table class="specs"><tbody><?php foreach ($p['specs'] as $s): ?><tr><th><?= e($s['k']) ?></th><td><?= e($s['v']) ?></td></tr><?php endforeach; ?>
+                    <?php if (trim((string) ($p['barcode'] ?? '')) !== ''): ?><tr><th>Barkod</th><td><?= e((string) $p['barcode']) ?></td></tr><?php endif; ?></tbody></table>
             </div>
         <?php endif; ?>
         <div class="tab-panel" id="t-ship" role="tabpanel">

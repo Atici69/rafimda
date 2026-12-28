@@ -63,6 +63,7 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => '']; }
         <label>Desi<input name="desi" value="<?= e($p ? $num('desi') : $val('desi')) ?>" inputmode="decimal"></label>
         <label>Ağırlık (kg)<input name="weight" value="<?= e($p ? $num('weight') : $val('weight')) ?>" inputmode="decimal"></label>
         <label>Garanti (ay)<input name="warranty_months" value="<?= e($val('warranty_months', '24')) ?>" inputmode="numeric"></label>
+        <label>Bir siparişte en fazla (adet)<input name="max_qty" value="<?= (int) $val('max_qty', '0') ?: '' ?>" inputmode="numeric" placeholder="Sınır yok" style="max-width:110px"></label>
         <label>Paket içeriği (birim fiyat için)<span style="display:flex;gap:6px"><input name="unit_amount" value="<?= e((float) $val('unit_amount', '0') > 0 ? rtrim(rtrim(number_format((float) $val('unit_amount', '0'), 3, ',', ''), '0'), ',') : '') ?>" inputmode="decimal" placeholder="ör. 12" style="max-width:110px"><select name="unit_type"><option value="">Seçin</option><?php foreach (\Sp\Modules\Catalog\Catalog::UNIT_TYPES as $uk => $ul): ?><option value="<?= e($uk) ?>" <?= $val('unit_type') === $uk ? 'selected' : '' ?>><?= e($ul) ?></option><?php endforeach; ?></select></span></label>
         <label>Kargoya veriliş (iş günü)<input name="ship_days" value="<?= e($val('ship_days') === '0' ? '' : $val('ship_days')) ?>" inputmode="numeric" placeholder="Mağaza varsayılanı"></label>
     </div>

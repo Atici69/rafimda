@@ -129,6 +129,7 @@ while (count($options) < 2) { $options[] = ['name' => '', 'values' => []]; }
                 <label>veya yeni marka<input name="new_brand" placeholder="Marka adı"></label>
                 <label>Kondisyon<select name="item_condition"><?php foreach ($conditions as $k => $l): ?><option value="<?= e($k) ?>" <?= $v('item_condition', 'new') === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
                 <label>Garanti (ay)<input name="warranty_months" value="<?= e($v('warranty_months', '24')) ?>"></label>
+                <label>Bir siparişte en fazla (adet)<input name="max_qty" value="<?= (int) $v('max_qty', '0') ?: '' ?>" inputmode="numeric" placeholder="Sınır yok" style="max-width:110px"></label>
                 <label>Paket içeriği (birim fiyat için)<span style="display:flex;gap:6px"><input name="unit_amount" value="<?= e((float) $v('unit_amount', '0') > 0 ? rtrim(rtrim(number_format((float) $v('unit_amount', '0'), 3, ',', ''), '0'), ',') : '') ?>" inputmode="decimal" placeholder="ör. 12" style="max-width:110px"><select name="unit_type"><option value="">Seçin</option><?php foreach (\Sp\Modules\Catalog\Catalog::UNIT_TYPES as $uk => $ul): ?><option value="<?= e($uk) ?>" <?= $v('unit_type') === $uk ? 'selected' : '' ?>><?= e($ul) ?></option><?php endforeach; ?></select></span></label>
             </section>
             <?php foreach ((array) app()->events()->filter('catalog.product_form.panels', [], ['product' => $p]) as $panel): ?><?= $panel /* modül panelleri kendi içeriğini kaçışlar */ ?><?php endforeach; ?>

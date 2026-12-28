@@ -102,6 +102,13 @@ final class Cart
                 array_merge([$row['id'], $productId, $variantId], $customJson === null ? [] : [$customJson]))
             : $db->first('SELECT id, qty FROM cart_items WHERE cart_id = ? AND product_id = ? AND variant_id = ?', [$row['id'], $productId, $variantId]);
         $newQty = $qty + (int) ($existing['qty'] ?? 0);
+        // satıcının adet sınırı: sepetteki bütün seçenekleri birlikte sayılır
+        if (($max = (int) ($p['max_qty'] ?? 0)) > 0) {
+            $inCart = (int) $db->value('SELECT COALESCE(SUM(qty), 0) FROM cart_items WHERE cart_id = ? AND product_id = ?', [$row['id'], $productId]);
+            if ($inCart + $qty > $max) {
+                return "Bu üründen bir siparişte en fazla $max adet alabilirsiniz.";
+            }
+        }
         if (!Catalog::inStock($p, $variant, $newQty)) {
             $have = $variant ? (int) $variant['stock'] : (int) $p['stock'];
             return $have > 0 ? "Bu üründen en fazla $have adet alabilirsiniz." : 'Ürün stokta yok.';
@@ -134,6 +141,14 @@ final class Cart
         $p = $this->catalog()->find((int) $item['product_id']);
         $variant = $this->variant($p, (int) $item['variant_id']);
         $qty = min(99, $qty);
+        if ($p && ($max = (int) ($p['max_qty'] ?? 0)) > 0) {
+            $others = (int) $this->app->db()->value('SELECT COALESCE(SUM(qty), 0) FROM cart_items WHERE cart_id = ? AND product_id = ? AND id <> ?', [$row['id'], $item['product_id'], $itemId]);
+            if ($others + $qty > $max) {
+                $qty = max(1, $max - $others);
+                $this->app->db()->update('cart_items', ['qty' => $qty], ['id' => $itemId]);
+                return "Bu üründen bir siparişte en fazla $max adet alınabilir; adet güncellendi.";
+            }
+        }
         if ($p && !Catalog::inStock($p, $variant, $qty)) {
             $qty = max(1, $variant ? (int) $variant['stock'] : (int) $p['stock']);
             $this->app->db()->update('cart_items', ['qty' => $qty], ['id' => $itemId]);

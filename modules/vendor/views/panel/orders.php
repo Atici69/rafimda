@@ -5,6 +5,9 @@ $f = fn(string $k) => is_scalar($filters[$k] ?? null) ? (string) $filters[$k] : 
 <div class="tabs">
     <a href="<?= e(url('/satici-paneli/siparisler')) ?>" class="<?= $f('durum') === '' ? 'is-on' : '' ?>">Tümü (<?= array_sum($counts) ?>)</a>
     <a href="<?= e(url('/satici-paneli/siparisler?fatura=eksik')) ?>" class="<?= $f('fatura') === 'eksik' ? 'is-on' : '' ?>">Faturası eksik (<?= (int) ($missingInvoices ?? 0) ?>)</a>
+    <a href="<?= e(url('/satici-paneli/siparisler?durum=pending')) ?>" class="<?= $f('durum') === 'pending' ? 'is-on' : '' ?>" title="Ödeme onayı bekleniyor; ödeme gelince hazırlanacaklara düşer">Ödemesi beklenen (<?= (int) ($extra['pending'] ?? 0) ?>)</a>
+    <a href="<?= e(url('/satici-paneli/siparisler?durum=geciken')) ?>" class="<?= $f('durum') === 'geciken' ? 'is-on' : '' ?>">Geciken (<?= (int) ($extra['late'] ?? 0) ?>)</a>
+    <a href="<?= e(url('/satici-paneli/siparisler?durum=teslim-edilemedi')) ?>" class="<?= $f('durum') === 'teslim-edilemedi' ? 'is-on' : '' ?>">Teslim edilemeyen (<?= (int) ($extra['undelivered'] ?? 0) ?>)</a>
     <?php foreach (Split::STATUSES as $k => $l): if ($k === 'pending') { continue; } ?><a href="<?= e(url('/satici-paneli/siparisler?durum=' . $k)) ?>" class="<?= $f('durum') === $k ? 'is-on' : '' ?>"><?= e($l) ?> (<?= (int) ($counts[$k] ?? 0) ?>)</a><?php endforeach; ?>
 </div>
 <form class="filters" method="get"><?php if ($f('durum') !== ''): ?><input type="hidden" name="durum" value="<?= e($f('durum')) ?>"><?php endif; ?>

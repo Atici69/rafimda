@@ -14,6 +14,7 @@ if (!$v) { return; } ?>
             <?php if (!empty($rating['count'])): ?><span class="muted small"> · <?= e(str_replace('.', ',', (string) $rating['avg'])) ?> / 5 (<?= (int) $rating['count'] ?>)</span><?php endif; ?></span>
         <a class="btn btn-light" href="<?= e(url('/magaza/' . $v['slug'])) ?>">Mağazaya git</a>
     </div>
+    <?php if (trim((string) ($v['ship_note'] ?? '')) !== ''): ?><p class="small" style="margin:0"><strong>Satıcının notu:</strong> <?= e((string) $v['ship_note']) ?></p><?php endif; ?>
     <details class="small"><summary>Satıcı bilgileri</summary><?= $this->insert('vendor::store/seller-identity', ['v' => $v]) ?></details>
     <?php if (!empty($p) && (($p['origin'] ?? '') !== '' || ($p['manufacturer'] ?? '') !== '' || ($p['importer_info'] ?? '') !== '' || trim((string) ($p['safety_info'] ?? '')) !== '')): ?>
     <details class="small"><summary>Ürün güvenliği bilgileri</summary><dl class="seller-identity small" style="display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:6px 0">

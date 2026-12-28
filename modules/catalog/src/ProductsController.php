@@ -324,6 +324,7 @@ final class ProductsController extends AdminController
             'stock' => $r->int('stock'), 'track_stock' => $r->input('track_stock') ? 1 : 0, 'allow_backorder' => $r->input('allow_backorder') ? 1 : 0,
             'item_condition' => $r->str('item_condition', 'new'), 'warranty_months' => max(0, $r->int('warranty_months', 24)),
             'weight' => self::decimal($r->input('weight')), 'desi' => self::decimal($r->input('desi')),
+            'max_qty' => max(0, min(999, (int) $r->input('max_qty'))),
             'unit_amount' => max(0, min(100000, self::decimal($r->input('unit_amount')))), 'unit_type' => isset(Catalog::UNIT_TYPES[$r->str('unit_type')]) ? $r->str('unit_type') : '',
             'active' => $r->input('active') ? 1 : 0, 'featured' => $r->input('featured') ? 1 : 0, 'sort' => $r->int('sort'),
             'seo_title' => mb_substr($r->str('seo_title'), 0, 190), 'seo_description' => mb_substr($r->str('seo_description'), 0, 320),
