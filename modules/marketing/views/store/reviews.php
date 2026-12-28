@@ -27,6 +27,7 @@ $distTotal = max(1, array_sum($dist)); ?>
                 <?php endforeach; ?></div>
             <?php endif; ?>
             <p class="muted small"><?= e(mb_substr($rv['name'], 0, 1) . str_repeat('*', max(2, mb_strlen($rv['name']) - 1))) ?> · <?= e(date('d.m.Y', strtotime((string) $rv['created_at']))) ?><?= $rv['verified'] ? ' · <span class="verified">✓ Bu ürünü satın aldı</span>' : '' ?></p>
+            <?php if (trim((string) ($rv['seller_reply'] ?? '')) !== ''): ?><div class="rv-reply"><strong>Satıcının yanıtı:</strong> <?= nl2br(e((string) $rv['seller_reply'])) ?></div><?php endif; ?>
             <?php if ($rv['reply'] !== ''): ?><div class="rv-reply"><strong><?= e(setting('site.name', 'Rafımda')) ?>:</strong> <?= nl2br(e($rv['reply'])) ?></div><?php endif; ?>
             <details class="rv-report small"><summary>Yorumu bildir</summary>
                 <form method="post" action="<?= e(url('/yorum/' . $rv['id'] . '/bildir')) ?>" class="inline-form"><?= csrf_field() ?>

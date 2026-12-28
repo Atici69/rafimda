@@ -28,6 +28,7 @@ foreach ($groups as $items) {
         <section class="box" style="margin-top:20px">
             <h2 style="font-size:1.1rem">Aradığınızı bulamadınız mı?</h2>
             <p><?php if ($supportUrl !== ''): ?><a class="btn btn-primary" href="<?= e($supportUrl) ?>">Destek talebi açın</a> <?php endif; ?><a class="btn" href="<?= e(url('/siparis-takip')) ?>">Siparişimi takip et</a></p>
+            <?php if ($ph = setting('site.phone')): ?><p class="small">Müşteri hizmetleri: <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $ph)) ?>"><?= e($ph) ?></a></p><?php endif; ?>
             <p class="small muted">Satıcı mısınız? Satıcı yardım konuları <a href="<?= e(url('/satici-paneli/yardim')) ?>">satıcı panelinizde</a>.</p>
         </section>
     </div>

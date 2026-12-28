@@ -9,6 +9,9 @@
 </section>
 <?php endforeach; ?>
 <?php if (!$groups): ?><section class="card muted">Henüz yardım konusu yok.</section><?php endif; ?>
+<?php if ($wa = setting('vendor.support_whatsapp')): $digits = preg_replace('/\D+/', '', $wa); $digits = str_starts_with($digits, '0') ? '9' . $digits : $digits; ?>
+<section class="card"><p>Satıcı destek hattı: <a class="btn" href="https://wa.me/<?= e($digits) ?>" target="_blank" rel="noopener">WhatsApp: <?= e($wa) ?></a></p></section>
+<?php endif; ?>
 <section class="card"><p>Aradığınızı bulamadıysanız<?php if ($supportUrl !== ''): ?> <a class="btn btn-primary" href="<?= e($supportUrl) ?>">destek talebi açın</a><?php else: ?> Rafımda'ya e-postayla yazın<?php endif; ?>.</p></section>
 <script>
 (function () {
