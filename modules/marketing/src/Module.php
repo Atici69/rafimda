@@ -99,6 +99,15 @@ final class Module extends BaseModule
                     'customer' => $app->container->get('customers')->current()])];
             return $tabs;
         });
+        // başlık altında fotoğraflı yorum sayısı
+        $ev->on('storefront.product_summary', function (array $items, array $ctx) use ($app) {
+            $n = (int) $app->db()->value("SELECT COUNT(*) FROM product_reviews WHERE product_id = ? AND status = 'approved' AND photos IS NOT NULL AND photos <> '' AND photos <> '[]'",
+                [(int) $ctx['product']['id']]);
+            if ($n > 0) {
+                $items[] = '<a href="#t-reviews" data-tab-link="t-reviews">' . $n . ' fotoğraflı yorum</a>';
+            }
+            return $items;
+        });
         $ev->on('storefront.product_ld', function (array $ld, array $ctx) {
             $p = $ctx['product'];
             if ((int) $p['review_count'] > 0 && (float) $p['rating'] > 0) {

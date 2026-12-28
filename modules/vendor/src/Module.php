@@ -474,6 +474,8 @@ final class Module extends BaseModule
                 ['key' => 'vendor.ship_reminder_hours', 'label' => 'Kargo hatırlatması (son kargolama saatinden kaç saat önce)', 'type' => 'number', 'help' => 'Varsayılan: 6'],
                 ['key' => 'vendor.ship_reminder_sms', 'label' => 'Kargo hatırlatmasını SMS ile de gönder', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
                 ['key' => 'vendor.first_late_grace', 'label' => 'Satıcının ilk gecikmesi puana yazılmasın, yalnızca uyarı gitsin', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
+                ['key' => 'vendor.cutoff_hour', 'label' => 'Günlük son sipariş saati', 'type' => 'number', 'help' => 'Bu saatten sonra verilen sipariş tahmini teslimde ertesi günden sayılır; ürün sayfasında geri sayım çıkar. Varsayılan: 15'],
+                ['key' => 'vendor.support_whatsapp', 'label' => 'Satıcı destek WhatsApp numarası', 'type' => 'text', 'help' => 'Satıcı panelindeki Yardım sayfasında görünür. ör. 0850 000 00 00'],
                 ['key' => 'vendor.top_score', 'label' => 'Başarılı satıcı rozeti: en az satıcı puanı', 'type' => 'number', 'help' => '10 üzerinden. Varsayılan: 9'],
                 ['key' => 'vendor.top_min_orders', 'label' => 'Başarılı satıcı rozeti: en az teslim edilen paket', 'type' => 'number', 'help' => 'Varsayılan: 20'],
                 ['key' => 'vendor.brand_approval', 'label' => 'Satıcının yazdığı yeni marka onaydan sonra açılsın', 'type' => 'bool', 'default' => '1', 'help' => 'Açıkken listede olmayan marka Pazaryeri › Marka talepleri ekranında bekler; ürün bu sırada markasız görünür.'],
@@ -565,6 +567,8 @@ final class Module extends BaseModule
             $r->get('/{id:int}', [PanelComplaintsController::class, 'show']);
             $r->post('/{id:int}', [PanelComplaintsController::class, 'respond']);
         });
+        $r->get('/satici-paneli/urun-yorumlari', [\Sp\Modules\Vendor\Panel\ProductReviewsController::class, 'index'])->middleware('vendor', 'vendorperm:products');
+        $r->post('/satici-paneli/urun-yorumlari/{id:int}', [\Sp\Modules\Vendor\Panel\ProductReviewsController::class, 'reply'])->middleware('vendor', 'vendorperm:products', 'throttle:60,600');
         $r->get('/satici-paneli/yardim', [\Sp\Modules\Vendor\Panel\HelpController::class, 'index'])->middleware('vendor');
         $r->group('/satici-paneli/sorular', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [PanelQuestionsController::class, 'index']);

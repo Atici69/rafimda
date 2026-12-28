@@ -109,14 +109,14 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 |---|---|---|---|---|
 | Kategori yolu (breadcrumb), görsel galerisi, küçük resimler | İkisi | Var | — | — |
 | Ürün videosu | İkisi | Yok | Küçük | Sonra |
-| Başlık altında puan, yorum sayısı, soru sayısı, fotoğraflı yorum işareti | İkisi | Kısmen ✓ (PR #13: puan, yorum ve soru sayısı, sekmeye götürür) | Küçük | Açılış |
+| Başlık altında puan, yorum sayısı, soru sayısı, fotoğraflı yorum işareti | İkisi | ✓ Var (PR #13 puan, yorum ve soru sayısı; PR #PR #35 fotoğraflı yorum sayısı) | Küçük | Açılış |
 | Liste fiyatı, üstü çizili fiyat, sepette fiyat ayrımı | İkisi | Kısmen (indirimli fiyat var, “sepette” fiyatı yok) | Orta | Sonra |
 | Üyelik fiyatı gösterimi | Trendyol | Yok | Küçük | İleride |
 | Kampanya rozetleri ve geri sayım (sepette indirim, 2+ ürüne indirim) | Trendyol | Yok | Orta | Sonra |
 | Kupon kutusu: alt limit, son tarih, “Kazan” düğmesi, alındı durumu | Trendyol | Yok (kupon kodu var, toplanabilir kupon yok) | Orta | Sonra |
 | Taksit bilgisi ve banka banka taksit tablosu | İkisi | ✓ Var (PR #23: yöneticinin girdiği oranlarla "Taksit seçenekleri" sekmesi) | Küçük | Açılış |
 | Ücretsiz kargo eşiği bilgisi | İkisi | ✓ Var (PR #23: satıcının kendi sınırı ya da genel sınır, kartta ve ürün sayfasında) | Küçük | Açılış |
-| Teslimat adresi seçici, geri sayım (“X saat içinde al, yarın kargoda”) ve tahmini teslim tarihi | İkisi | Kısmen ✓ (PR #3: tahmini teslim tarihi var; adres seçici ve geri sayım yok) | Orta | Açılış |
+| Teslimat adresi seçici, geri sayım (“X saat içinde al, yarın kargoda”) ve tahmini teslim tarihi | İkisi | Kısmen ✓ (PR #3 tahmini teslim; PR #PR #35 son sipariş saatine geri sayım, saat ayarda; adres seçici yok) | Orta | Açılış |
 | “Şimdi al” (sepete uğramadan ödeme) ve “Sepete ekle” | Trendyol | Kısmen (sepete ekle var) | Küçük | Sonra |
 | Öne çıkan özellikler özeti ve kategori özellik tablosu | İkisi | ✓ Var (PR #2: özellik değerleri ürün özellik tablosuna yazılıyor) | Orta | Açılış |
 | Açıklamada satıcının kargo notu, stok uyarısı, adet sınırı, barkod, iade koşulları | İkisi | ✓ Var (PR #PR #32: satıcının kargo notu, bir siparişte en fazla adet, barkod; stok uyarısı ve iade metni vardı) | Küçük | Açılış |
@@ -290,7 +290,7 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | Teslim edildi bilgisinin kargodan otomatik gelmesi | İkisi | ✓ Var (kargo API'si açıkken saatlik takip; PR #26 ile paket başına teslim ve teslim edilemedi) | Orta | Açılış |
 | Sipariş detayından fatura indirme | İkisi | ✓ Var (PR #9: satıcı faturası paket başına; Rafımda faturası yalnızca kendi ürünleri için) | Orta | Açılış |
 | “Tekrar satın al” | İkisi (doğrulanmadı) | Yok | Küçük | Sonra |
-| Sipariş detayından ürün ve satıcı değerlendirme | Trendyol | Kısmen ✓ (PR #8: satıcı değerlendirmesi sipariş sayfasında; ürün yorumu ürün sayfasında) | Küçük | Açılış |
+| Sipariş detayından ürün ve satıcı değerlendirme | Trendyol | ✓ Var (PR #8 satıcı değerlendirmesi; PR #PR #35 teslim edilen her ürün için "Ürünü değerlendir") | Küçük | Açılış |
 
 ### İptal
 
@@ -363,7 +363,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Yardım merkezi: konu konu sık sorulan sorular | İkisi | ✓ Var (PR #PR #30: /yardim, konu konu, arama, FAQ şeması, destek talebine geçiş) | Küçük | Açılış |
 | 7/24 sohbet asistanı (sipariş, kargo, iade sorularını kendisi çözer) | İkisi (Trendyol Asistan, Hepsiburada Çözüm Merkezi) | Yok (Rafi planda) | Orta | Sonra |
 | Canlı temsilciye aktarma, destek talebi açma ve takip | İkisi | Kısmen ✓ (PR #16: destek talebi açma ve takip; canlı sohbet yok) | Orta | Açılış |
-| Çağrı merkezi numarası | İkisi | Kısmen (ayar) | — | Açılış |
+| Çağrı merkezi numarası | İkisi | ✓ Var (ayar; altbilgide ve PR #PR #35 ile yardım merkezinde) | — | Açılış |
 | Şikâyet oluşturma (ekran görüntüsüyle) | Trendyol | ✓ Var (PR #16: destek talebinde "Şikâyet" konusu ve ek) | Küçük | Açılış |
 
 ### Mobil uygulama
@@ -490,7 +490,7 @@ Satıcının satışını büyüteceği araçların hiçbiri Rafımda satıcı p
 | Tarih aralıklı satış ve operasyon raporları (ürün, marka, kategori kırılımı) | İkisi | ✓ Var (PR #18: gün, ürün, kategori, marka) | Orta | Sonra |
 | Ürün bazlı görüntülenme, favori ve sepete ekleme sayıları | İkisi | Yok (ziyaretçi analizi yönetimde var) | Orta | Sonra |
 | Kampanya ve indirim raporu | Trendyol | Yok | Küçük | Sonra |
-| Değerlendirmelerim: ürün ve sipariş yorumları | İkisi | Kısmen ✓ (PR #8: satıcı panelinde mağaza değerlendirmeleri ve cevap; ürün yorumları yönetimde) | Küçük | Açılış |
+| Değerlendirmelerim: ürün ve sipariş yorumları | İkisi | ✓ Var (PR #8 mağaza değerlendirmeleri; PR #PR #35 satıcı panelinde ürün yorumları ve satıcı yanıtı) | Küçük | Açılış |
 | En çok görüntülenen ürünler | Hepsiburada | Yok | Küçük | Sonra |
 | Raporları Excel olarak indirme | İkisi | ✓ Var (PR #18) | Küçük | Sonra |
 

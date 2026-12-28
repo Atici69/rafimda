@@ -39,7 +39,16 @@ $reasons = ['Açıklamaya uymuyor', 'Yanlış ürün geldi', 'Hasarlı / kusurlu
     <section class="box">
         <h2>Ürünler</h2>
         <ul class="mini-items">
-            <?php foreach ($o['items'] as $i): ?><li><span><?php if ($i['image']): ?><img src="<?= e($store->img($i['image'], 'thumb')) ?>" alt="" width="44" height="44"><?php endif; ?><?= e($i['name']) ?><?= $i['variant_label'] ? ' · ' . e($i['variant_label']) : '' ?><?php foreach ((array) json_decode((string) ($i['custom'] ?? ''), true) as $cf): ?> · <?= e((string) ($cf['label'] ?? '')) ?>: <?= e((string) ($cf['value'] ?? '')) ?><?php endforeach; ?> × <?= (int) $i['qty'] ?></span><b><?= e(money((float) $i['line_total'])) ?></b></li><?php endforeach; ?>
+            <?php
+            // teslim edilen ürün için "Değerlendir": pazaryerinde paketin teslimi, değilse siparişin teslimi
+            $db = app()->db();
+            $deliveredPkgs = $db->tableExists('vendor_orders') ? array_flip(array_map('intval', array_column($db->all("SELECT id FROM vendor_orders WHERE order_id = ? AND status = 'delivered'", [$o['id']]), 'id'))) : [];
+            $orderDelivered = in_array($o['status'], ['delivered', 'completed'], true);
+            $slugs = [];
+            foreach ($db->all('SELECT id, slug FROM products WHERE id IN (' . implode(',', array_map(fn($x) => (int) $x['product_id'], $o['items']) ?: [0]) . ')') as $sp) { $slugs[(int) $sp['id']] = $sp['slug']; }
+            ?>
+            <?php foreach ($o['items'] as $i):
+                $canRate = empty($i['cancelled']) && isset($slugs[(int) $i['product_id']]) && ($orderDelivered || isset($deliveredPkgs[(int) ($i['vendor_order_id'] ?? 0)])); ?><li><span><?php if ($i['image']): ?><img src="<?= e($store->img($i['image'], 'thumb')) ?>" alt="" width="44" height="44"><?php endif; ?><?= e($i['name']) ?><?= $i['variant_label'] ? ' · ' . e($i['variant_label']) : '' ?><?php foreach ((array) json_decode((string) ($i['custom'] ?? ''), true) as $cf): ?> · <?= e((string) ($cf['label'] ?? '')) ?>: <?= e((string) ($cf['value'] ?? '')) ?><?php endforeach; ?> × <?= (int) $i['qty'] ?><?php if ($canRate): ?> · <a href="<?= e(\Sp\Modules\Catalog\Catalog::productUrl(['id' => (int) $i['product_id'], 'slug' => $slugs[(int) $i['product_id']]]) . '#t-reviews') ?>">Ürünü değerlendir</a><?php endif; ?></span><b><?= e(money((float) $i['line_total'])) ?></b></li><?php endforeach; ?>
         </ul>
         <dl class="totals">
             <div><dt>Ürünler</dt><dd><?= e(money((float) $o['subtotal'])) ?></dd></div>

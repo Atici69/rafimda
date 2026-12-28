@@ -38,9 +38,26 @@ final class Delivery
     }
 
     /** Siparişin başlangıç anı: 15.00'ten sonraysa ertesi gün sayılır. */
+    /** Bu saatten sonra verilen sipariş ertesi günden sayılır (Ayarlar › Pazaryeri, varsayılan 15). */
+    public static function cutoffHour(): int
+    {
+        return max(0, min(23, (int) (setting('vendor.cutoff_hour', '15') ?: 15)));
+    }
+
     private static function start(int $now): int
     {
-        return (int) date('G', $now) >= 15 ? $now + 86400 : $now;
+        return (int) date('G', $now) >= self::cutoffHour() ? $now + 86400 : $now;
+    }
+
+    /** Bugünkü son sipariş saati (iş günü ve saat geçmediyse), yoksa null. */
+    public static function orderDeadline(?int $now = null): ?int
+    {
+        $now ??= time();
+        if ((int) date('N', $now) >= 6) {
+            return null;
+        }
+        $deadline = (int) strtotime(date('Y-m-d', $now) . ' ' . self::cutoffHour() . ':00:00');
+        return $deadline > $now ? $deadline : null;
     }
 
     /** @return array{ship: int, from: int, to: int} zaman damgaları */

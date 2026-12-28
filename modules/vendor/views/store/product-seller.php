@@ -6,7 +6,8 @@ if (!$v) { return; } ?>
 <div class="pd-seller" style="border:1px solid #e3e9f1;border-radius:12px;padding:12px 14px;margin:14px 0;display:flex;flex-direction:column;gap:8px">
     <?php if ($estimate): ?>
         <div class="pd-delivery"><strong>Tahmini teslim: <?= e(Delivery::range($estimate['from'], $estimate['to'])) ?></strong>
-            <span class="muted small"> · <?= e(Delivery::day($estimate['ship'])) ?> tarihine kadar kargoda</span></div>
+            <span class="muted small"> · <?= e(Delivery::day($estimate['ship'])) ?> tarihine kadar kargoda</span>
+            <?php if ($dl = Delivery::orderDeadline()): ?><div class="small order-by">Siparişi <span class="countdown" data-end="<?= e(date('c', $dl)) ?>" aria-label="Kalan süre"><span>--</span>:<span>--</span>:<span>--</span></span> içinde verirseniz bu tarih geçerli.</div><?php endif; ?></div>
     <?php endif; ?>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <span>Satıcı: <a href="<?= e(url('/magaza/' . $v['slug'])) ?>"><strong><?= e($v['name']) ?></strong></a>
