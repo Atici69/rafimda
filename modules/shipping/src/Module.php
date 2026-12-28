@@ -44,7 +44,8 @@ final class Module extends BaseModule
         // Ödeme alınınca, API'si açık firmada gönderi kendiliğinden oluşturulur
         $ev->on('order.paid', function (array $p) use ($app) {
             $sh = $app->container->get('shipments');
-            if (setting('shipping.auto_create') === '1' && $sh->defaultCarrier() !== '') {
+            if (setting('shipping.auto_create') === '1' && $sh->defaultCarrier() !== ''
+                && !$app->events()->filter('shipping.order_by_packages', false, ['order_id' => (int) $p['id']])) {
                 $sh->queueCreate((int) $p['id']);
             }
         });

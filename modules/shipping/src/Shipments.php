@@ -95,6 +95,10 @@ final class Shipments
         if ($o['tracking_number'] !== '') {
             return 'Siparişin zaten takip numarası var.';
         }
+        // pazaryeri siparişi: her satıcı kendi paketini gönderir, tek gönderi açılmaz
+        if ($this->app->events()->filter('shipping.order_by_packages', false, ['order_id' => $orderId])) {
+            return 'Bu sipariş satıcı paketleriyle gönderilir; gönderiyi her paket için ayrı oluşturun.';
+        }
         $carrier = $carrier !== '' ? $carrier : $this->defaultCarrier();
         $p = $carrier !== '' ? $this->provider($carrier) : null;
         if (!$p || !$this->active($carrier)) {
@@ -132,6 +136,47 @@ final class Shipments
         return null;
     }
 
+    /**
+     * Pazaryeri paketi için gönderi: paketin kalemleri, alıcının adresi, gönderen satıcı (adı ve adresi), Rafımda'nın kargo anlaşması.
+     * @param array{order: array, number: string, items: list<array>, sender: array} $pkg  satıcı modülünün hazırladığı paket bilgisi
+     * @return array{error: ?string, shipment?: array}
+     */
+    public function createForPackage(int $vendorOrderId, array $pkg, string $carrier = ''): array
+    {
+        $carrier = $carrier !== '' ? $carrier : $this->defaultCarrier();
+        $p = $carrier !== '' ? $this->provider($carrier) : null;
+        if (!$p || !$this->active($carrier)) {
+            return ['error' => 'Rafımda\'nın kargo firması bağlantısı henüz açık değil; takip numarasını elle girebilirsiniz.'];
+        }
+        $db = $this->app->db();
+        if ($db->value("SELECT id FROM shipments WHERE vendor_order_id = ? AND status NOT IN ('failed', 'cancelled')", [$vendorOrderId])) {
+            return ['error' => 'Bu paketin gönderisi zaten oluşturuldu.'];
+        }
+        $now = $db->now();
+        $sid = $db->insert('shipments', ['order_id' => (int) $pkg['order']['id'], 'vendor_order_id' => $vendorOrderId, 'carrier' => $carrier, 'status' => 'pending', 'tracking_number' => '',
+            'reference' => '', 'label_url' => '', 'last_event' => '', 'error' => '', 'attempts' => 1, 'created_at' => $now, 'updated_at' => $now]);
+        // firmaya giden sipariş: ana siparişin alıcı bilgisi, paketin numarası ve kalemleri, gönderen satıcı
+        $order = ['number' => $pkg['number'], 'items' => $pkg['items'], '_sender' => $pkg['sender']] + $pkg['order'];
+        try {
+            $r = $p->createShipment($this->app, $order, $this->config($carrier));
+        } catch (\Throwable $e) {
+            $r = ['ok' => false, 'message' => $e->getMessage()];
+        }
+        if (empty($r['ok']) || trim((string) ($r['tracking_number'] ?? '')) === '') {
+            $msg = (string) ($r['message'] ?? 'Kargo firması gönderiyi oluşturmadı.');
+            $db->update('shipments', ['status' => 'failed', 'error' => mb_substr($msg, 0, 1000), 'updated_at' => $db->now()], ['id' => $sid]);
+            $this->app->logger()->log('warning', 'Paket gönderisi oluşturulamadı: ' . $msg, ['package' => $pkg['number'], 'carrier' => $carrier], 'shipping');
+            return ['error' => $msg];
+        }
+        $label = mb_substr((string) ($r['label_url'] ?? ''), 0, 500);
+        if (!empty($r['label']['content']) && in_array($r['label']['format'] ?? '', ['pdf', 'zpl', 'png'], true)) {
+            $label = $this->saveLabel((string) $pkg['number'], (string) $r['label']['format'], (string) $r['label']['content']) ?? $label;
+        }
+        $db->update('shipments', ['status' => 'created', 'tracking_number' => mb_substr((string) $r['tracking_number'], 0, 80),
+            'reference' => mb_substr((string) ($r['reference'] ?? ''), 0, 120), 'label_url' => $label, 'updated_at' => $db->now()], ['id' => $sid]);
+        return ['error' => null, 'shipment' => $db->first('SELECT * FROM shipments WHERE id = ?', [$sid])];
+    }
+
     public function createJob(array $payload): JobResult
     {
         $err = $this->create((int) ($payload['order_id'] ?? 0));
@@ -158,14 +203,21 @@ final class Shipments
             $upd = ['last_checked_at' => $db->now(), 'updated_at' => $db->now()];
             // firma gönderiyi işleyince müşterinin sorgulayacağı numara değişebilir (Yurtiçi gönderi kodu, Aras takip no)
             $newNo = trim((string) ($r['tracking_number'] ?? ''));
+            $package = (int) ($s['vendor_order_id'] ?? 0);
             if (!empty($r['ok']) && $newNo !== '' && $newNo !== (string) $s['tracking_number']) {
                 $upd['tracking_number'] = mb_substr($newNo, 0, 80);
-                $db->update('orders', ['tracking_number' => $upd['tracking_number'], 'updated_at' => $db->now()], ['id' => $s['order_id']]);
+                if (!$package) {
+                    $db->update('orders', ['tracking_number' => $upd['tracking_number'], 'updated_at' => $db->now()], ['id' => $s['order_id']]);
+                }
             }
             if (!empty($r['ok']) && in_array($r['status'] ?? '', ['in_transit', 'delivered', 'returned'], true)) {
                 $upd['status'] = $r['status'];
                 $upd['last_event'] = mb_substr((string) ($r['event'] ?? ''), 0, 255);
-                if ($r['status'] === 'delivered') {
+                if ($package) {
+                    // satıcı paketi: durumu satıcı modülü işler (teslim, teslim edilemedi ve satıcıya geri dönüş)
+                    $this->app->events()->dispatch('shipment.package_status', ['vendor_order_id' => $package, 'status' => $r['status'], 'event' => $upd['last_event'],
+                        'tracking_number' => $upd['tracking_number'] ?? (string) $s['tracking_number']]);
+                } elseif ($r['status'] === 'delivered') {
                     $this->app->container->get('orders')->setStatus((int) $s['order_id'], 'delivered', 'Kargo firması teslim edildi bildirdi.' .
                         ($upd['last_event'] !== '' ? ' ' . $upd['last_event'] : ''));
                 }
