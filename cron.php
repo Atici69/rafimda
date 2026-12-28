@@ -26,6 +26,9 @@ $app = new App(Config::load());
 if (!$app->installed()) {
     exit(0);
 }
+if (\Sp\Core\Install\AutoUpgrade::run($app, __DIR__)) {
+    exit(0);   // başka bir istek güncellemeyi uyguluyor
+}
 $app->boot();
 $ran = $app->scheduler()->runDue();
 $stats = $app->queue()->work((int) ($argv[1] ?? 240));
