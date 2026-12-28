@@ -72,3 +72,25 @@ document.querySelectorAll('.adm-group').forEach((g) => {
     document.querySelectorAll('.adm-group[open]').forEach((o) => { if (o !== g) o.open = false; });
   });
 });
+
+// Erişilebilirlik: etiketi olmayan filtre kutuları ilk seçeneğin adıyla, satır seçim kutuları satır adıyla okunur
+(function () {
+  function label() {
+    document.querySelectorAll('select:not([aria-label]):not([aria-labelledby])').forEach(function (s) {
+      if (s.id && document.querySelector('label[for="' + s.id + '"]')) return;
+      if (s.closest('label')) return;
+      var first = s.options[0];
+      if (first && first.text.trim()) s.setAttribute('aria-label', first.text.trim());
+    });
+    document.querySelectorAll('input[type=checkbox].row-check:not([aria-label])').forEach(function (c) {
+      var row = c.closest('tr');
+      var name = row ? (row.querySelector('a, strong, td:nth-child(2)') || {}).textContent : '';
+      c.setAttribute('aria-label', 'Seç' + (name ? ': ' + name.trim().slice(0, 60) : ''));
+    });
+    // yana kayan tablolar klavyeyle de kaydırılabilsin
+    document.querySelectorAll('.table-wrap, .card').forEach(function (el) {
+      if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Kaydırılabilir tablo'); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label); else label();
+})();
