@@ -19,11 +19,14 @@ final class CategoriesController extends AdminController
 
     public function index(Request $r): Response
     {
+        // yayında olan ürün sayısı (onay bekleyen, taslak ve kapalı ürünler sayılmaz) ve toplam
         $counts = [];
-        foreach ($this->app->db()->all('SELECT category_id, COUNT(*) AS n FROM products GROUP BY category_id') as $row) {
-            $counts[(int) $row['category_id']] = (int) $row['n'];
+        $totals = [];
+        foreach ($this->app->db()->all('SELECT category_id, SUM(CASE WHEN active = 1 THEN 1 ELSE 0 END) AS live, COUNT(*) AS n FROM products GROUP BY category_id') as $row) {
+            $counts[(int) $row['category_id']] = (int) $row['live'];
+            $totals[(int) $row['category_id']] = (int) $row['n'];
         }
-        return $this->page('catalog::admin/categories', 'Kategoriler', ['all' => $this->catalog()->categories(), 'options' => $this->catalog()->categoryOptions(), 'counts' => $counts]);
+        return $this->page('catalog::admin/categories', 'Kategoriler', ['all' => $this->catalog()->categories(), 'options' => $this->catalog()->categoryOptions(), 'counts' => $counts, 'totals' => $totals]);
     }
 
     public function form(Request $r): Response

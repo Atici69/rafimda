@@ -24,7 +24,7 @@ final class SeoTest extends TestCase
         $this->assertSame('Roborock S7 Robot Süpürge Uyumlu Yan Fırça | Rafımda', Seo::productTitle($part));
         $this->assertContains('Hızlı kargo, güvenli ödeme, kolay iade', Seo::productDescription($part));
         $kw = Seo::productKeywords($part, 'Roborock Robot Süpürge Yedek Parçaları');
-        $this->assertTrue(in_array('Roborock S7 yedek parça', $kw, true), implode(' / ', $kw));
+        $this->assertTrue(in_array('Roborock S7 Robot Süpürge uyumlu', $kw, true), implode(' / ', $kw));
         $this->assertTrue(in_array('Rafımda', $kw, true));
 
         $this->assertSame('Elle yazılmış', Seo::productTitle($part + ['seo_title' => 'Elle yazılmış']));

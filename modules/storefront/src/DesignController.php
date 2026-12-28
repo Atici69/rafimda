@@ -24,6 +24,7 @@ final class DesignController extends AdminController
         'hero' => 'Ana slider (büyük kampanya görselleri + yan bannerlar)',
         'trust' => 'Hizmet şeridi (kargo, değişim, garanti, destek)',
         'categories' => 'Kategori vitrini',
+        'catstrip' => 'Yuvarlak kategori şeridi (ana kategoriler, kaydırmalı)',
         'products' => 'Ürün vitrini (sekmeli veya tek liste)',
         'banners' => 'Kampanya bannerları',
         'brands' => 'Marka şeridi',

@@ -104,8 +104,8 @@ final class Seo
         if ($brand !== '' && mb_strtolower($brand) !== mb_strtolower($site)) {
             $kw[] = $brand;
         }
-        if (preg_match('/^(.*?)\s+(?:Robot Süpürge|Şarjlı|Dikey|Islak|Kablolu|Kablosuz)?\s*(?:Uyumlu|ile Uyumlu)/u', $name, $m) && trim($m[1]) !== '') {
-            $kw[] = trim($m[1]) . ' yedek parça';
+        if (preg_match('/^(.*?)\s+(?:ile\s+)?Uyumlu\b/u', $name, $m) && trim($m[1]) !== '') {
+            $kw[] = trim($m[1]) . ' uyumlu';
         }
         if ($category !== '') {
             $kw[] = $category;

@@ -129,6 +129,7 @@ final class ProductCheckTest extends TestCase
         $this->assertTrue((int) $db->value('SELECT COUNT(*) FROM categories WHERE id = ?', [$ev]) === 1, 'kategori silinmez');
 
         // ana sayfadaki iki büyük kart
+        $app->settings()->set('catalog.layout_applied', '1');   // büyük süpürge kartları yalnızca eski düzende
         $big = $app->container->get('storefront')->bigCategories();
         $this->assertSame(['Robot Süpürgeler', 'Dikey Süpürgeler'], array_column($big, 'name'));
         $this->assertSame(3, $big[1]['product_count']);

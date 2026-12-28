@@ -207,6 +207,14 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Taksit seçenekleri**: Ayarlar › Mağaza › Taksit tablosu alanına kart programları ve vade farkı oranları yazılırsa ürün sayfasında banka banka aylık tutarlar gösterilir. Oranları ödeme kuruluşunuzun oranlarıyla aynı girmeniz gerekir; boşken sekme çıkmaz.
 - **Fotoğraflı yorum işareti**: onaylı fotoğraflı yorumu olan üründe kartta "Fotoğraflı yorum" etiketi.
 
+## Pazaryeri ana sayfası ve Süpürgeci kalıntılarının temizliği (28 Aralık 2026)
+
+- **Ana sayfa sırası** (ilk kurulumda ve hiç değiştirilmemiş ana sayfada): slider, yuvarlak kategori şeridi, günün fırsatı, ürün sekmeleri, popüler markalar ve kategoriler, öne çıkan mağazalar, kampanya alanı, kategori vitrini, markalar, hizmet şeridi, e-bülten. "Neden Rafımda?" ve SSS kapatılır, silinmez. Yönetici ana sayfayı değiştirdiyse dokunulmaz.
+- **Yuvarlak kategori şeridi**: ana kategoriler, kaydırmalı; görsel kategorinin kendi görseli ya da kategorideki fotoğraflı bir ürün.
+- **Hizmet şeridi**: pazaryeri yazıları (iade günü ayardan, onaylı satıcılar, güvenli ödeme, destek).
+- **Hiç onaylanmamış satıcı ürünü** (onay bekleyen, taslak, reddedilen) yayında işaretli olsa bile vitrinde listelenmez ve kategori sayılarına katılmaz. Yönetimdeki kategori listesinde yayındaki ürün sayısının yanında onay bekleyen/kapalı ürünler "+N" olarak ayrı görünür.
+- **Eski tek mağaza (süpürge) kuralları** yalnızca o düzen uygulanmışsa (`catalog.layout_applied`) çalışır: süpürge büyük kartları, robot/dikey vitrin karışımı, marka sayfasındaki robot/dikey/parça bölümleri ve marka adlı kategoriden marka sayfasına yönlendirme. Ürün anahtar kelimesi "X yedek parça" yerine "X uyumlu".
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.

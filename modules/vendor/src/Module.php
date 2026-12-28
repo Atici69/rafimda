@@ -228,6 +228,10 @@ final class Module extends BaseModule
             if (!empty($f['vendors'])) {
                 $where[] = 'p.vendor_id IN (' . implode(',', array_map('intval', (array) $f['vendors'])) . ')';
             }
+            // vitrin: hiç onaylanmamış (onay bekleyen, taslak, reddedilen) satıcı ürünü yayında olsa bile listelenmez ve sayılmaz
+            if (!array_key_exists('active', $f) || $f['active'] === true) {
+                $where[] = "(p.approval_status = 'approved' OR p.approved_at IS NOT NULL)";
+            }
             if (!empty($f['max_ship_days'])) {
                 $where[] = '(CASE WHEN p.ship_days > 0 THEN p.ship_days ELSE COALESCE((SELECT sv.ship_days FROM vendors sv WHERE sv.id = p.vendor_id), 2) END) <= :msd';
                 $p['msd'] = max(1, (int) $f['max_ship_days']);

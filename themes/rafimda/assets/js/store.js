@@ -85,7 +85,7 @@
             const all = document.createElement('a'); all.className = 'all'; all.href = form.action + '?q=' + encodeURIComponent(q);
             all.textContent = `Tüm sonuçlar (${d.total})`; box.append(all);
           }
-          if (!d.items.length && !(d.categories || []).length && !(d.brands || []).length && !(d.stores || []).length) { const n = document.createElement('div'); n.className = 'all'; n.textContent = 'Sonuç yok. Model adını yazmayı deneyin.'; box.append(n); }
+          if (!d.items.length && !(d.categories || []).length && !(d.brands || []).length && !(d.stores || []).length) { const n = document.createElement('div'); n.className = 'all'; n.textContent = 'Sonuç yok. Başka bir kelimeyle aramayı deneyin.'; box.append(n); }
           box.classList.add('is-open');
         } catch (_) { /* iptal */ }
       }, 220);
