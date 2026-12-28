@@ -664,6 +664,7 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .card-rating{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted,#5b6472)}.card-rating .stars{color:#f59e0b;letter-spacing:1px}
 .badge.b-fast{background:#e8f5ee;color:#13723f}
 .pd-summary{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;margin:4px 0 8px}.pd-summary .stars{color:#f59e0b;letter-spacing:1px}.pd-summary a{color:var(--action)}
+.unit-price{display:block;font-size:12px;color:var(--muted);font-weight:400}.pd-price .unit-price{display:inline;margin-left:8px;font-size:13px}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}.chip-row .chip{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;background:#fff}.chip-row .chip:hover{border-color:var(--action);color:var(--action)}
 .store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.store-card{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .store-card img,.store-card .ph{width:52px;height:52px;border-radius:12px;object-fit:contain;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:700;color:var(--action)}

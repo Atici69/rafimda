@@ -26,6 +26,16 @@ final class Module extends BaseModule
         $c->set('shop.mail', fn() => new ShopMail($app));
         $c->set('refunds', fn() => new Refunds($app));
 
+        // ---- ürün sayfasında taksit tablosu: yöneticinin girdiği banka banka taksit oranlarıyla (oran girilmemişse sekme yok)
+        $app->events()->on('storefront.product_tabs', function (array $tabs, array $ctx) use ($app) {
+            $rows = Installments::parse(setting('shop.installment_table'));
+            if ($rows && (float) ($ctx['product']['price'] ?? 0) > 0) {
+                $tabs[] = ['id' => 't-installments', 'label' => 'Taksit seçenekleri',
+                    'html' => $app->view()->render('shop::store/installments', ['table' => Installments::table($rows, (float) $ctx['product']['price'])])];
+            }
+            return $tabs;
+        });
+
         // ---- ön bilgilendirme ve mesafeli satış sözleşmesi: sipariş anındaki metin saklanır (satıcı bölme kancalarından sonra çalışsın diye kuyruğun sonunda)
         $app->events()->on('order.created', function (array $p) use ($app) {
             try {

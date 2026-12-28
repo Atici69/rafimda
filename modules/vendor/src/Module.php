@@ -289,6 +289,13 @@ final class Module extends BaseModule
             }
             return $badges;
         });
+        // ürün sayfası ve kartta ücretsiz kargo sınırı: satıcının kendi sınırı varsa o
+        $limits = null;
+        $ev->on('storefront.product_free_limit', function (float $limit, array $ctx) use ($app, &$limits) {
+            $limits ??= array_column($app->db()->all('SELECT id, free_shipping_limit FROM vendors WHERE free_shipping_limit > 0'), 'free_shipping_limit', 'id');
+            $vid = (int) ($ctx['product']['vendor_id'] ?? 0);
+            return isset($limits[$vid]) ? (float) $limits[$vid] : $limit;
+        });
         // vitrin: öne çıkan mağazalar bölümü ve aramada mağaza önerisi
         $ev->on('storefront.section_types', function (array $types) {
             $types['stores'] = 'Öne çıkan mağazalar (yöneticinin seçtikleri, yoksa puanı yüksekler)';

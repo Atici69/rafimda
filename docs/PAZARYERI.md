@@ -199,6 +199,14 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Mağazalar sayfası** (`/magazalar`): ürünü olan onaylı mağazalar, arama kutusuyla.
 - Eski tek mağaza (süpürge) menü düzeni yalnızca o düzen uygulanmışsa (`catalog.layout_applied`) çalışır; pazaryeri ağacında ana kategoriler olduğu gibi kalır.
 
+## Ürün sayfası ve kart eklemeleri (28 Aralık 2026)
+
+- **Birim fiyat**: ürün formunda (yönetim ve satıcı paneli) "Paket içeriği" alanı: sayı ve birim (adet, gram, kilogram, mililitre, litre, metre). Kartta ve ürün sayfasında "25,00 TL / adet", "80,00 TL / kg" gibi gösterilir; gram ve mililitre kilogram ve litreye çevrilir.
+- **Ücretsiz kargo**: satıcının kendi ücretsiz kargo sınırı varsa kartta ve ürün sayfasında o sınır kullanılır.
+- **Kargo, iptal ve iade sekmesi**: kargoya verilene kadar iptal; cayma hakkı olmayan kategoride (hijyen, kişiye özel) bunu açıkça yazar.
+- **Taksit seçenekleri**: Ayarlar › Mağaza › Taksit tablosu alanına kart programları ve vade farkı oranları yazılırsa ürün sayfasında banka banka aylık tutarlar gösterilir. Oranları ödeme kuruluşunuzun oranlarıyla aynı girmeniz gerekir; boşken sekme çıkmaz.
+- **Fotoğraflı yorum işareti**: onaylı fotoğraflı yorumu olan üründe kartta "Fotoğraflı yorum" etiketi.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.
