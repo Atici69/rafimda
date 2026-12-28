@@ -40,7 +40,7 @@ Rafımda’da bugün anlık arama önerisi, marka-fiyat-stok filtresi ve 5 sıra
 | “Öne çıkan mağazalar” bölümü | — (eski Rafımda) | ✓ Var (PR #22: yönetimden seçilir, mağaza listesi /magazalar) | Küçük | Açılış |
 | Kampanya ve butik sayfaları (bir kampanyaya ait ürün listesi, kendi adresiyle) | İkisi | Kısmen (koleksiyon ve fırsat sayfası var) | Orta | Sonra |
 | Günün fırsatı / “Süper fiyat, süper teklif” sayfası | Hepsiburada | Kısmen (saatlik fırsat var) | Küçük | Sonra |
-| Ekran okuyucu ve erişilebilirlik araç çubuğu | İkisi | Yok | Küçük | İleride |
+| Ekran okuyucu ve erişilebilirlik araç çubuğu | İkisi | Kısmen ✓ (PR #41: WCAG AA otomatik taramada vitrin ve panellerde ciddi bulgu yok; araç çubuğu yok, ekran okuyucuyla elle denenmedi) | Küçük | İleride |
 
 ### Arama
 
@@ -374,7 +374,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Mağaza sayfası, mağaza takibi, satıcıya soru | İkisi | ✓ Var (PR #8) | Orta | Sonra |
 | Uygulamada filtreler, kategori ağacı, kupon ve kampanyalar | İkisi | Kısmen | Orta | Sonra |
 | İade ve iptal uygulamadan | İkisi | Yok | Küçük | Sonra |
-| Erişilebilirlik (ekran okuyucu, büyük yazı) | Hepsiburada | Doğrulanmalı | Küçük | Sonra |
+| Erişilebilirlik (ekran okuyucu, büyük yazı) | Hepsiburada | Kısmen ✓ (PR #41: renk karşıtlığı, bağlantı ve kutu adları, klavyeyle kaydırma; ekran okuyucuyla elle denenmedi) | Küçük | Sonra |
 | Hesap silme uygulamadan (App Store ve Google Play kuralı) | İkisi | ✓ Var (PR #20: mobil API /me/delete) | Küçük | Açılış |
 | Ayrı hizmetler: market, yemek, yurt dışından alışveriş | İkisi (Trendyol Go, HepsiGlobal) | Yok | Büyük | İleride |
 
@@ -662,6 +662,19 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Yardım merkezi içerik yönetimi (alıcı ve satıcı ayrı) | İkisi | ✓ Var (PR #PR #30: yönetimde alıcı ve satıcı sekmeleri, satıcı panelinde Yardım, metinde güncel komisyon ve hakediş günü) | Küçük | Açılış |
 | Toplu duyuru (satıcılara panel bildirimi ve e-posta) | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
 | Yedekleme, sistem sağlığı, günlükler | — | Var | — | — |
+
+## Teknik açılış hazırlığı (geliştirme talebi #6)
+
+| Özellik | Kimde | Rafımda | Boyut | Aşama |
+|---|---|---|---|---|
+| Paylaşımlı hostingde kapalı PHP işlevlerine dayanıklılık | — | ✓ Var (PR #36) | Küçük | Açılış |
+| Kurulumda taslak yasal sayfalar ve satıcı sözleşmesi taslağı | — | ✓ Var (PR #37; avukat kontrolü gerekir) | Küçük | Açılış |
+| Kurulum sihirbazında dosya yükleme ve fileinfo denetimi | — | ✓ Var (PR #38) | Küçük | Açılış |
+| Yeni sürüm yüklenince yedek alıp kendiliğinden güncelleme, geri alma yolu | — | ✓ Var (PR #39) | Küçük | Açılış |
+| Güvenlik denetimi testleri (yalıtım, CSRF, XSS, SQLi, yükleme, SSRF, istek sınırı, tekrar eden bildirim) | — | ✓ Var (PR #40) | Orta | Açılış |
+| 360 / 768 / 1366 px ekran denetimi | — | ✓ Var (PR #40) | Küçük | Açılış |
+| Tek dağıtım paketi, SHA-256, kurulum ve güncelleme belgeleri | — | ✓ Var (PR #37, son paket) | Küçük | Açılış |
+| Natro sunucusunun kendisinde kurulum denemesi | — | Yok (Natro benzeri temiz sunucuda denendi) | Küçük | Açılış |
 
 ## Onları geçmek için
 
