@@ -321,11 +321,23 @@ class StoreController extends Controller
     /** @param array<string, mixed> $f @return list<array<string, mixed>> */
     private function brandFacet(array $rows): array
     {
-        $ids = array_unique(array_filter(array_map(fn($p) => (int) $p['brand_id'], $rows)));
-        if (!$ids) {
+        $count = [];
+        foreach ($rows as $p) {
+            if ((int) $p['brand_id'] > 0) {
+                $count[(int) $p['brand_id']] = ($count[(int) $p['brand_id']] ?? 0) + 1;
+            }
+        }
+        if (!$count) {
             return [];
         }
-        return $this->app->db()->all('SELECT id, name FROM brands WHERE active = 1 AND id IN (' . implode(',', $ids) . ') ORDER BY name');
+        // en çok ürünü olan markalar üstte, sonra alfabetik
+        $list = $this->app->db()->all('SELECT id, name FROM brands WHERE active = 1 AND id IN (' . implode(',', array_keys($count)) . ') ORDER BY name');
+        foreach ($list as &$b) {
+            $b['n'] = $count[(int) $b['id']] ?? 0;
+        }
+        unset($b);
+        usort($list, fn($a, $b) => [$b['n'], tr_lower((string) $a['name'])] <=> [$a['n'], tr_lower((string) $b['name'])]);
+        return $list;
     }
 
     /**

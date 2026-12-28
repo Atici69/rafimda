@@ -12,8 +12,13 @@ if (!$v) { return; } ?>
         <span>Satıcı: <a href="<?= e(url('/magaza/' . $v['slug'])) ?>"><strong><?= e($v['name']) ?></strong></a>
             <?php if (!$v['is_platform']): ?><span class="badge small" title="Zamanında kargo, iptal oranı, soru cevaplama ve müşteri puanından hesaplanır">Satıcı puanı <?= e(\Sp\Modules\Vendor\Scores::format($v['score'] === null ? null : (float) $v['score'])) ?></span><?php endif; ?>
             <?php if (!empty($rating['count'])): ?><span class="muted small"> · <?= e(str_replace('.', ',', (string) $rating['avg'])) ?> / 5 (<?= (int) $rating['count'] ?>)</span><?php endif; ?></span>
-        <a class="btn btn-light" href="<?= e(url('/magaza/' . $v['slug'])) ?>">Mağazaya git</a>
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <?php if (!$v['is_platform']): ?><form method="post" action="<?= e(url('/magaza/' . $v['slug'] . '/takip')) ?>"><?= csrf_field() ?><input type="hidden" name="geri" value="urun">
+                <button class="btn btn-light"><?= !empty($following) ? 'Takiptesin' : 'Takip et' ?><?= (int) ($v['follower_count'] ?? 0) > 0 ? ' · ' . (int) $v['follower_count'] : '' ?></button></form><?php endif; ?>
+            <a class="btn btn-light" href="<?= e(url('/magaza/' . $v['slug'])) ?>">Mağazaya git</a>
+        </span>
     </div>
+    <?php if (!empty($badges)): ?><div class="seller-badges"><?php foreach ($badges as $bd): ?><span class="badge badge-ok" title="<?= e($bd['hint']) ?>"><?= e($bd['label']) ?></span> <?php endforeach; ?></div><?php endif; ?>
     <?php if (trim((string) ($v['ship_note'] ?? '')) !== ''): ?><p class="small" style="margin:0"><strong>Satıcının notu:</strong> <?= e((string) $v['ship_note']) ?></p><?php endif; ?>
     <details class="small"><summary>Satıcı bilgileri</summary><?= $this->insert('vendor::store/seller-identity', ['v' => $v]) ?></details>
     <?php if (!empty($p) && (($p['origin'] ?? '') !== '' || ($p['manufacturer'] ?? '') !== '' || ($p['importer_info'] ?? '') !== '' || trim((string) ($p['safety_info'] ?? '')) !== '')): ?>

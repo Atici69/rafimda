@@ -30,7 +30,7 @@ $pageUrl = function (int $n) use ($query) {
                 <section class="facet-brand"><h3>Marka</h3>
                     <?php if (count($brandFacet) > 8): ?><input type="search" class="facet-search" placeholder="Marka ara" aria-label="Marka ara" data-facet-search><?php endif; ?>
                     <div class="facet-list">
-                    <?php foreach ($brandFacet as $b): ?><label data-facet-item="<?= e(tr_lower((string) $b['name'])) ?>"><input type="checkbox" name="marka[]" value="<?= (int) $b['id'] ?>" <?= in_array((int) $b['id'], $selectedBrands, true) ? 'checked' : '' ?>> <?= e($b['name']) ?></label><?php endforeach; ?>
+                    <?php foreach ($brandFacet as $b): ?><label data-facet-item="<?= e(tr_lower((string) $b['name'])) ?>"><input type="checkbox" name="marka[]" value="<?= (int) $b['id'] ?>" <?= in_array((int) $b['id'], $selectedBrands, true) ? 'checked' : '' ?>> <?= e($b['name']) ?><?= !empty($b['n']) ? ' <span class="muted">(' . (int) $b['n'] . ')</span>' : '' ?></label><?php endforeach; ?>
                     </div>
                 </section>
             <?php endif; ?>
