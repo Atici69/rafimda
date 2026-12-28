@@ -109,6 +109,8 @@ final class Installer
             ['OpenSSL eklentisi', extension_loaded('openssl'), 'Gizli ayarların şifrelenmesi için'],
             ['XMLReader eklentisi', extension_loaded('xmlreader'), 'Büyük XML dosyalarını akışla okumak için'],
             ['Zip eklentisi', extension_loaded('zip'), 'Excel (xlsx) içe aktarma ve yedekler için'],
+            ['fileinfo eklentisi', extension_loaded('fileinfo'), 'Yüklenen belge ve görsellerin türünü doğrulamak için'],
+            ['Dosya yükleme', \Sp\Core\Support\Env::uploadsWork(), 'file_uploads açık olmalı; open_basedir varsa geçici klasör (upload_tmp_dir, genelde /tmp) bu listede olmalı. cPanel › Select PHP Version › Options'],
             ['config/ yazılabilir', is_writable($root . '/config'), ''],
             ['storage/ yazılabilir', is_writable($root . '/storage'), ''],
         ];

@@ -10,6 +10,7 @@
 .DS_Store
 /vendor/
 /storage/private/*
+!/storage/private/.htaccess
 /storage/imports/*
 /storage/labels/*
 !/storage/labels/.htaccess
