@@ -35,7 +35,12 @@ final class CatalogTest extends TestCase
         $dir = dirname(__DIR__) . '/modules/catalog';
         (new \Sp\Modules\Catalog\Module(\Sp\Core\Module\Manifest::fromFile($dir . '/module.json'), $dir))->install($app);
         $total = (int) $db->value('SELECT COUNT(*) FROM categories');
-        $this->assertSame(727, $total, 'Rafımda ağacındaki 727 kategori');
+        $this->assertSame(1112, $total, 'Rafımda ağacındaki 1112 kategori (4 seviye)');
+        $leaf = $db->first("SELECT c4.id, c4.name FROM categories c4 JOIN categories c3 ON c3.id = c4.parent_id JOIN categories c2 ON c2.id = c3.parent_id
+            JOIN categories c1 ON c1.id = c2.parent_id WHERE c1.parent_id = 0 AND c1.name = 'Elektronik' AND c3.name = 'Robot Süpürge' AND c4.name = 'Moplu Robot Süpürge'");
+        $this->assertTrue((bool) $leaf, '4. seviye: Elektronik › Elektrikli Ev Aletleri › Robot Süpürge › Moplu Robot Süpürge');
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM categories c5 JOIN categories c4 ON c4.id = c5.parent_id JOIN categories c3 ON c3.id = c4.parent_id
+            JOIN categories c2 ON c2.id = c3.parent_id WHERE c2.parent_id > 0'), 'en çok 4 seviye');
         $this->assertSame($total, (int) $db->value('SELECT COUNT(DISTINCT slug) FROM categories'), 'adresler benzersiz');
         $this->assertSame(15, (int) $db->value('SELECT COUNT(*) FROM categories WHERE parent_id = 0'));
         $this->assertSame(0, (int) $db->value("SELECT COUNT(*) FROM categories WHERE name = 'İkinci El Robotlar'"), 'Süpürgeci kategori iskeleti gelmez');
