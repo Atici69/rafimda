@@ -1,0 +1,8 @@
+{
+    "slug": "support",
+    "name": "Destek ve duyurular",
+    "version": "1.0.0",
+    "description": "Müşteri ve satıcı destek talepleri (siparişe bağlı, ekran görüntüsü ekli, yanıt süresi hedefli, atanabilir), üye olmayan müşteri için gizli bağlantılı talep takibi, satıcılara panel duyurusu ve e-posta.",
+    "requires": { "core": ">=0.1.0", "modules": { "shop": ">=1.0.0" } },
+    "permissions": { "support.manage": "Destek taleplerini yanıtla, duyuru yayınla" }
+}

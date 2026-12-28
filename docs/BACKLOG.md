@@ -148,14 +148,14 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Yıldız ve yazılı yorum, yönetim onayı | İkisi | Var | — | — |
-| Yalnızca satın alan yorum yapabilir | İkisi | ✓ Var (PR #14: ayarla, varsayılan açık) | Küçük | Açılış |
-| Fotoğraf ve video ekleme | İkisi | Kısmen ✓ (PR #14: en çok 3 fotoğraf, onaydan geçer; video yok) | Küçük-Orta | Açılış |
-| Yıldız dağılımı (5’ten 1’e adetler) | İkisi | ✓ Var (PR #14) | Küçük | Açılış |
+| Yalnızca satın alan yorum yapabilir | İkisi | ✓ Var (PR #15: ayarla, varsayılan açık) | Küçük | Açılış |
+| Fotoğraf ve video ekleme | İkisi | Kısmen ✓ (PR #15: en çok 3 fotoğraf, onaydan geçer; video yok) | Küçük-Orta | Açılış |
+| Yıldız dağılımı (5’ten 1’e adetler) | İkisi | ✓ Var (PR #15) | Küçük | Açılış |
 | Yapay zekâ yorum özeti ve “özet faydalı mı” sorusu | İkisi | Yok (yapay zekâ yazıcı modülü var) | Küçük | Sonra |
 | Filtreler: fotoğraflı-videolu, puan, satıcı, ürün özelliği (varyant) | Hepsiburada | Yok | Küçük | Sonra |
 | Sıralama (varsayılan, en yeni, en faydalı) | İkisi | Yok | Küçük | Sonra |
 | “Bu değerlendirme faydalı mı?” oyları | İkisi | Yok | Küçük | Sonra |
-| Yorumu bildir | Hepsiburada | ✓ Var (PR #14: sebepli, kişi başı bir kez, 3 bildirimde yönetim yeniden inceler) | Küçük | Açılış |
+| Yorumu bildir | Hepsiburada | ✓ Var (PR #15: sebepli, kişi başı bir kez, 3 bildirimde yönetim yeniden inceler) | Küçük | Açılış |
 | Yorumda hangi satıcıdan alındığı | Trendyol | Gerek yok (her satıcının ürün sayfası ayrı; yorum o satıcının sayfasında) | Küçük | Açılış |
 | Ayrı satıcı değerlendirmesi (sipariş detayından “Satıcıyı değerlendir”) | İkisi | ✓ Var (PR #8: teslim edilen paket başına, yorumlu olan yönetim onayıyla, satıcı bir kez cevaplar) | Orta | Açılış |
 | Satıcının yoruma cevabı | Trendyol (doğrulanmadı) | Yok | Küçük | Sonra |
@@ -362,9 +362,9 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 |---|---|---|---|---|
 | Yardım merkezi: konu konu sık sorulan sorular | İkisi | Kısmen (SSS sayfası var) | Küçük | Açılış |
 | 7/24 sohbet asistanı (sipariş, kargo, iade sorularını kendisi çözer) | İkisi (Trendyol Asistan, Hepsiburada Çözüm Merkezi) | Yok (Rafi planda) | Orta | Sonra |
-| Canlı temsilciye aktarma, destek talebi açma ve takip | İkisi | Yok (WhatsApp bağlantısı var) | Orta | Açılış |
+| Canlı temsilciye aktarma, destek talebi açma ve takip | İkisi | Kısmen ✓ (PR #16: destek talebi açma ve takip; canlı sohbet yok) | Orta | Açılış |
 | Çağrı merkezi numarası | İkisi | Kısmen (ayar) | — | Açılış |
-| Şikâyet oluşturma (ekran görüntüsüyle) | Trendyol | Yok | Küçük | Açılış |
+| Şikâyet oluşturma (ekran görüntüsüyle) | Trendyol | ✓ Var (PR #16: destek talebinde "Şikâyet" konusu ve ek) | Küçük | Açılış |
 
 ### Mobil uygulama
 
@@ -403,7 +403,7 @@ Satıcı başvurusu, onay, panel ve personel rolleri Rafımda’da hazır; eksik
 | Mağaza tasarımı: logo, kapak, slider, öne çıkan ürünler | Trendyol | Kısmen (logo ve tanıtım) | Orta | Sonra |
 | Mağaza sekmeleri: mağaza, avantajlı ürünler, tüm ürünler, satıcı profili | Hepsiburada | Kısmen | Küçük | Sonra |
 | Satıcı akademisi: eğitim, webinar, yazılı belgeler | İkisi | Yok (yardım videoları planda) | Orta | Sonra |
-| Satıcı duyuruları ve mesaj kutusu | İkisi | Yok | Küçük | Açılış |
+| Satıcı duyuruları ve mesaj kutusu | İkisi | ✓ Var (PR #16: duyurular ve destek talepleri) | Küçük | Açılış |
 | Satıcı mobil uygulaması | Hepsiburada | Yok | Büyük | İleride |
 
 ## Satıcı: ürün yükleme, eşleştirme, toplu işlemler, fiyat ve stok
@@ -617,7 +617,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Görsel kalite kontrolü (beyaz zemin, çözünürlük, filigran) | İkisi | Kısmen (filigran modülü var) | Küçük | Sonra |
 | Kategori ve özellik yönetimi (özellik, değer, zorunlu, varyant, filtre) | İkisi | Kısmen ✓ (PR #2: özellik, değer, zorunlu, filtre; varyant bağlantısı yok) | Büyük | Açılış |
 | Marka yönetimi, marka sahibi ve yetkili satıcı kaydı | İkisi | Kısmen (marka var) | Küçük | Açılış |
-| Yorum ve soru moderasyonu, bildirilen içerik | İkisi | Kısmen ✓ (PR #14: bildirilen yorumlar sekmesi; soruda bildirme yok) | Küçük | Açılış |
+| Yorum ve soru moderasyonu, bildirilen içerik | İkisi | Kısmen ✓ (PR #15: bildirilen yorumlar sekmesi; soruda bildirme yok) | Küçük | Açılış |
 | Fiyat denetimi: aşırı fiyat, sahte indirim (önce yükseltip indirim gösterme) | İkisi | Kısmen (fiyat denetimi kodu Süpürgeci’ye özel) | Orta | Sonra |
 
 ### Şikâyet ve uyuşmazlık
@@ -627,8 +627,8 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Hukuka aykırı içerik ve fikri mülkiyet şikâyeti formu, zorunlu alan kontrolü | İkisi (yönetmelik) | ✓ Var (PR #3) | Orta | Açılış |
 | İçeriği kaldırma, satıcıya gerekçeli bildirim, belgeyle itiraz, yeniden yayın | İkisi (yönetmelik) | Kısmen ✓ (PR #3: kaldırma ve gerekçeli bildirim var; itiraz ve yeniden yayın yok) | (üstteki işe dahil) | Açılış |
 | İade itirazında Rafımda’nın hakemliği | İkisi | Yok | Orta | Sonra |
-| Müşteri destek kuyruğu: talep, sipariş üzerinden işlem, süre hedefi, öncelikli müşteri | İkisi | Yok | Orta | Açılış |
-| Satıcı destek talepleri | İkisi | Yok | Küçük | Açılış |
+| Müşteri destek kuyruğu: talep, sipariş üzerinden işlem, süre hedefi, öncelikli müşteri | İkisi | ✓ Var (PR #16: siparişe bağlı talep, ilk yanıt hedefi, süresi geçenler, öncelik, atama, iç not) | Orta | Açılış |
+| Satıcı destek talepleri | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
 | Tüm kararların doğrulanabilir kaydı (kim, ne zaman, neden) | İkisi (yönetmelik) | Kısmen (genel işlem günlüğü var) | Küçük | Açılış |
 
 ### Dolandırıcılık ve risk
@@ -660,7 +660,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Ziyaretçi analizi, GA4 | İkisi | Var | — | — |
 | Sayfa, SSS, slider, kampanya sayfası, popup yönetimi | İkisi | Var | — | — |
 | Yardım merkezi içerik yönetimi (alıcı ve satıcı ayrı) | İkisi | Kısmen | Küçük | Açılış |
-| Toplu duyuru (satıcılara panel bildirimi ve e-posta) | İkisi | Yok | Küçük | Açılış |
+| Toplu duyuru (satıcılara panel bildirimi ve e-posta) | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
 | Yedekleme, sistem sağlığı, günlükler | — | Var | — | — |
 
 ## Onları geçmek için
