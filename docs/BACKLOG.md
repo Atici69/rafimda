@@ -428,7 +428,7 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 | Ürün onayı ve kalite kontrol durumu, ret sebebi, düzeltip yeniden gönderme | İkisi | Var | — | — |
 | Onaylı ürün düzenlenince yeniden onay | İkisi | ✓ Var (PR #5: ürün onay sırasında satışta kalır; ayarla kapatılabilir) | Küçük | Açılış |
 | Arşive alma, silme | İkisi | ✓ Var (PR #5: satılmış ürün silinmez, arşive alınır) | Küçük | Açılış |
-| Kilitli ürünler: kilidi açma talebi, silme, Rafımda’ya bildirme | İkisi | ✓ Var (PR #PRNO: kilitli ürün düzenlenemez; satıcı belgeyle talep gönderir, arşive alır ya da siler) | Küçük-Orta | Açılış |
+| Kilitli ürünler: kilidi açma talebi, silme, Rafımda’ya bildirme | İkisi | ✓ Var (PR #PR #27: kilitli ürün düzenlenemez; satıcı belgeyle talep gönderir, arşive alır ya da siler) | Küçük-Orta | Açılış |
 | Toplu işlem sonucu takibi (yükleme raporu, hatalı satırlar) | İkisi | ✓ Var (PR #5) | Küçük | Açılış |
 | Satıcının Excel şablonuyla toplu ürün yüklemesi (kategoriye özel şablon) | İkisi | ✓ Var (PR #5: aynı model kodlu satırlar varyant olur) | Orta | Açılış |
 | Satıcının XML ile otomatik ürün ve stok aktarımı (iki yönlü: siteden Rafımda'ya, Rafımda'dan siteye) | — (eski Rafımda) | ✓ Var ([URUN-AKTARMA.md](URUN-AKTARMA.md)) | Orta | Açılış |
@@ -625,7 +625,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Hukuka aykırı içerik ve fikri mülkiyet şikâyeti formu, zorunlu alan kontrolü | İkisi (yönetmelik) | ✓ Var (PR #3) | Orta | Açılış |
-| İçeriği kaldırma, satıcıya gerekçeli bildirim, belgeyle itiraz, yeniden yayın | İkisi (yönetmelik) | ✓ Var (PR #3 kaldırma ve bildirim; PR #PRNO belgeyle itiraz, gerekçeli ret, kabulde yeniden yayın, karar kaydı) | (üstteki işe dahil) | Açılış |
+| İçeriği kaldırma, satıcıya gerekçeli bildirim, belgeyle itiraz, yeniden yayın | İkisi (yönetmelik) | ✓ Var (PR #3 kaldırma ve bildirim; PR #PR #27 belgeyle itiraz, gerekçeli ret, kabulde yeniden yayın, karar kaydı) | (üstteki işe dahil) | Açılış |
 | İade itirazında Rafımda’nın hakemliği | İkisi | Yok | Orta | Sonra |
 | Müşteri destek kuyruğu: talep, sipariş üzerinden işlem, süre hedefi, öncelikli müşteri | İkisi | ✓ Var (PR #16: siparişe bağlı talep, ilk yanıt hedefi, süresi geçenler, öncelik, atama, iç not) | Orta | Açılış |
 | Satıcı destek talepleri | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
