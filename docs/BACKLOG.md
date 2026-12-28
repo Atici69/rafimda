@@ -288,7 +288,7 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | Kargo takip numarası ve kargo firması sayfasına bağlantı | İkisi | Var | — | — |
 | Kargo hareketlerinin sitede adım adım görünmesi (kargo API’sinden) | İkisi | Yok | Orta | Sonra |
 | Teslim edildi bilgisinin kargodan otomatik gelmesi | İkisi | Yok (satıcı veya yönetim işaretliyor) | Orta | Açılış |
-| Sipariş detayından fatura indirme | İkisi | Kısmen (e-fatura modülü var, satıcı faturası yok) | Orta | Açılış |
+| Sipariş detayından fatura indirme | İkisi | ✓ Var (PR #9: satıcı faturası paket başına; Rafımda faturası yalnızca kendi ürünleri için) | Orta | Açılış |
 | “Tekrar satın al” | İkisi (doğrulanmadı) | Yok | Küçük | Sonra |
 | Sipariş detayından ürün ve satıcı değerlendirme | Trendyol | Kısmen ✓ (PR #8: satıcı değerlendirmesi sipariş sayfasında; ürün yorumu ürün sayfasında) | Küçük | Açılış |
 
@@ -514,7 +514,7 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 | Kargoya verme süresi (ürün başına) ve gecikme uyarısı | İkisi | ✓ Var (PR #3: ürün ve mağaza bazlı süre, son kargo tarihi, gecikme uyarısı) | Küçük | Açılış |
 | Kendi kargosuyla gönderen satıcı ve dijital ürün için “yolda” işaretleme | Hepsiburada | Yok (herkes Rafımda kodu kullanıyor, karar) | — | — |
 | Test siparişi oluşturma (entegrasyon denemesi) | Trendyol | Yok | Küçük | Sonra |
-| Faturayı pakete ekleme (bağlantı veya dosya), faturası eksik paketler listesi | İkisi | Yok | Küçük | Açılış |
+| Faturayı pakete ekleme (bağlantı veya dosya), faturası eksik paketler listesi | İkisi | ✓ Var (PR #9) | Küçük | Açılış |
 | Rafımda deposu (satıcının ürününü Rafımda depolayıp gönderir) ve maliyet hesaplayıcı | Hepsiburada (HepsiLojistik) | Yok | Büyük | İleride |
 | Aynı gün veya ertesi gün teslimat ağı | İkisi (HepsiJet, Trendyol Express) | Yok | Büyük (operasyon) | İleride |
 
@@ -551,10 +551,10 @@ Hakediş defteri, 15 günlük bekleme, toplu ödeme listesi ve mutabakat Rafımd
 |---|---|---|---|---|
 | Bakiye: bekleyen, ödenebilir, ödenen | İkisi | Var | — | — |
 | Hesap hareketleri: satış, komisyon, kargo, iade, ceza satır satır | İkisi | Var (defter) | — | — |
-| Haftalık cari hesap ekstresi, Excel indirme | İkisi | Yok | Küçük | Açılış |
-| Ödeme takvimi ve geçmiş ödemeler (Trendyol pazartesi ve perşembe öder) | İkisi | Kısmen (ödeme kaydı var, takvim yok) | Küçük | Açılış |
-| Rafımda’nın satıcıya komisyon ve kargo faturası (e-fatura) | İkisi | Yok | Orta | Açılış |
-| Fatura listesi ve indirme | İkisi | Yok | Küçük | Açılış |
+| Haftalık cari hesap ekstresi, Excel indirme | İkisi | ✓ Var (PR #9: tarih aralığı, açılış ve kapanış bakiyesi, yürüyen bakiye, Excel) | Küçük | Açılış |
+| Ödeme takvimi ve geçmiş ödemeler (Trendyol pazartesi ve perşembe öder) | İkisi | ✓ Var (PR #9: ödeme günleri ayarı, varsayılan pazartesi ve perşembe) | Küçük | Açılış |
+| Rafımda’nın satıcıya komisyon ve kargo faturası (e-fatura) | İkisi | ✓ Var (PR #9: aylık, entegratör açıksa kendiliğinden; değilse elle kesildi işareti) | Orta | Açılış |
+| Fatura listesi ve indirme | İkisi | ✓ Var (PR #9) | Küçük | Açılış |
 | Platform içinde müşteriye fatura kesme (e-arşiv) | Trendyol (Trendyol Faturam) | Yok | Orta | Sonra |
 | Erken ödeme: önceki 8 hakediş şartı, hizmet bedeli, başvuru ve durum takibi | Trendyol | Yok | Orta | İleride |
 | Ceza bakiyeden düşmezse kart veya havaleyle ödeme | Trendyol | Yok | Küçük | Sonra |

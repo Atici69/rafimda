@@ -81,6 +81,11 @@ final class Invoices
             return null;
         }
         $items = $this->app->db()->all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$orderId]);
+        // pazaryerinde Rafımda yalnızca kendi sattığı ürünlerin faturasını keser; satıcıların ürünlerini satıcı faturalar
+        [$o, $items] = $this->app->events()->filter('invoice.order_scope', [$o, $items]);
+        if (!$items) {
+            return null;
+        }
         return InvoiceData::fromOrder($o, $items, (int) setting('invoice.shipping_vat', '20'));
     }
 
@@ -108,6 +113,9 @@ final class Invoices
         }
         $db = $this->app->db();
         $data = $this->data($orderId);
+        if (!$data) {
+            return 'Bu siparişte Rafımda\'nın kendi sattığı ürün yok; ürünlerin faturasını satıcılar keser.';
+        }
         $now = $db->now();
         $id = $db->insert('invoices', ['order_id' => $orderId, 'provider' => $p->code(), 'kind' => $data['kind'] === 'e-arsiv' ? 'e-arsiv' : 'e-fatura',
             'status' => 'pending', 'number' => '', 'uuid' => '', 'pdf_path' => '', 'pdf_url' => '', 'total' => $data['grand_total'], 'currency' => $data['currency'],

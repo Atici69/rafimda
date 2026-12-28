@@ -28,6 +28,7 @@ use Sp\Modules\Vendor\Panel\BulkController;
 use Sp\Modules\Vendor\Panel\ReturnsController as PanelReturnsController;
 use Sp\Modules\Vendor\Admin\ReconciliationController;
 use Sp\Modules\Vendor\Admin\ReviewsController as AdminReviewsController;
+use Sp\Modules\Vendor\Admin\CommissionInvoicesController;
 use Sp\Modules\Vendor\Panel\QuestionsController as PanelQuestionsController;
 use Sp\Modules\Vendor\Panel\ReviewsController as PanelReviewsController;
 
@@ -52,6 +53,8 @@ final class Module extends BaseModule
         $c->set('vendor.reviews', fn() => new SellerReviews($app));
         $c->set('vendor.followers', fn() => new Followers($app));
         $c->set('vendor.scores', fn() => new Scores($app));
+        $c->set('vendor.finance', fn() => new Finance($app));
+        $c->set('vendor.commission_invoices', fn() => new CommissionInvoices($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
         $app->middleware('vendor', function (Request $r, callable $next) use ($app) {
@@ -164,12 +167,36 @@ final class Module extends BaseModule
             $cards[] = ['label' => 'Satıcı başvurusu', 'value' => (string) $apps, 'url' => '/yonetim/saticilar?durum=pending', 'tone' => $apps ? 'warn' : 'ok', 'hint' => $apps ? 'İnceleyin' : 'Bekleyen yok', 'order' => 5];
             $open = (int) $db->value("SELECT COUNT(*) FROM complaints WHERE status IN ('open','answered')");
             $cards[] = ['label' => 'Yanıt bekleyen şikâyet', 'value' => (string) $open, 'url' => '/yonetim/sikayetler', 'tone' => $open ? 'warn' : 'ok', 'order' => 7];
+            $noInv = (int) $db->value("SELECT COUNT(*) FROM vendor_orders vo JOIN vendors v ON v.id = vo.vendor_id WHERE vo.status IN ('shipped','delivered')
+                AND vo.invoice_path = '' AND vo.invoice_url = '' AND v.is_platform = 0 AND vo.shipped_at < ?", [date('Y-m-d H:i:s', time() - 3 * 86400)]);
+            if ($noInv) {
+                $cards[] = ['label' => '3 günü geçen faturasız satıcı paketi', 'value' => (string) $noInv, 'url' => '/yonetim/komisyon-faturalari', 'tone' => 'warn', 'order' => 9];
+            }
             $rv = (int) $db->value("SELECT COUNT(*) FROM vendor_reviews WHERE status = 'pending'");
             if ($rv) {
                 $cards[] = ['label' => 'Onay bekleyen satıcı yorumu', 'value' => (string) $rv, 'url' => '/yonetim/satici-degerlendirmeleri', 'tone' => 'warn', 'order' => 8];
             }
             $cards[] = ['label' => 'Onay bekleyen ürün', 'value' => (string) $prods, 'url' => '/yonetim/satici-urunleri?durum=pending', 'tone' => $prods ? 'warn' : 'ok', 'order' => 6];
             return $cards;
+        });
+        // ayın başında önceki ayın komisyon faturaları (her gün denenir, aynı dönem ikinci kez oluşmaz)
+        $app->scheduler()->every('vendor.commission_invoices', 1440, fn() => $app->container->get('vendor.commission_invoices')->monthly());
+        // pazaryerinde Rafımda'nın müşteri faturası yalnızca kendi sattığı ürünleri ve kendi paketinin kargosunu kapsar
+        $ev->on('invoice.order_scope', function (array $pair) use ($app) {
+            [$o, $items] = $pair;
+            $platform = $app->container->get('vendors')->platformId();
+            $mine = array_values(array_filter($items, fn($i) => in_array((int) ($i['vendor_id'] ?? 0), [0, $platform], true) && (int) ($i['cancelled'] ?? 0) === 0));
+            if (count($mine) === count($items)) {
+                return $pair;
+            }
+            $gross = array_sum(array_map(fn($i) => (float) $i['line_total'], $items));
+            $own = array_sum(array_map(fn($i) => (float) $i['line_total'], $mine));
+            $share = $gross > 0 ? $own / $gross : 0.0;
+            $o['discount_total'] = round(((float) $o['discount_total'] + (int) ($o['points_used'] ?? 0)) * $share, 2);
+            $o['points_used'] = 0;
+            $o['shipping_total'] = round((float) $app->db()->value('SELECT COALESCE(SUM(shipping_total), 0) FROM vendor_orders WHERE order_id = ? AND vendor_id = ?', [(int) $o['id'], $platform]), 2);
+            $o['grand_total'] = round($own - $o['discount_total'] + $o['shipping_total'] + (float) ($o['fee_total'] ?? 0), 2);
+            return [$o, $mine];
         });
         // satıcı puanı her gün yeniden hesaplanır
         $app->scheduler()->every('vendor.scores', 1440, fn() => $app->container->get('vendor.scores')->refreshAll());
@@ -199,6 +226,11 @@ final class Module extends BaseModule
             if ($items && !in_array($ctx['order']['status'], ['cancelled', 'refunded'], true)) {
                 $boxes[] = $app->view()->render('vendor::store/cancel-box', ['o' => $ctx['order'], 'items' => $items]);
             }
+            $inv = $app->db()->all("SELECT vo.id, vo.number, vo.invoice_number, v.name AS vendor_name FROM vendor_orders vo JOIN vendors v ON v.id = vo.vendor_id
+                WHERE vo.order_id = ? AND v.is_platform = 0 AND (vo.invoice_path <> '' OR vo.invoice_url <> '') ORDER BY vo.id", [(int) $ctx['order']['id']]);
+            if ($inv) {
+                $boxes[] = $app->view()->render('vendor::store/package-invoices', ['o' => $ctx['order'], 'packages' => $inv]);
+            }
             $packages = $app->container->get('vendor.reviews')->pendingFor((int) $ctx['order']['id']);
             if ($packages) {
                 $boxes[] = $app->view()->render('vendor::store/review-box', ['o' => $ctx['order'], 'packages' => $packages]);
@@ -223,6 +255,8 @@ final class Module extends BaseModule
                 ['key' => 'vendor.transit_min', 'label' => 'Kargo süresi en az (iş günü)', 'type' => 'number', 'help' => 'Ürün sayfasındaki tahmini teslim tarihi için. Varsayılan: 1'],
                 ['key' => 'vendor.transit_max', 'label' => 'Kargo süresi en çok (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
                 ['key' => 'vendor.return_auto_hours', 'label' => 'Satıcının iade talebine yanıt süresi (saat)', 'type' => 'number', 'help' => 'Süre dolunca talep kendiliğinden onaylanır. Varsayılan: 48'],
+                ['key' => 'vendor.payout_weekdays', 'label' => 'Satıcı ödeme günleri', 'type' => 'text', 'help' => 'Haftanın günleri, virgülle (1 Pazartesi … 7 Pazar). Satıcı panelindeki ödeme takvimi buna göre hesaplanır. Varsayılan: 1,4 (Pazartesi ve Perşembe)'],
+                ['key' => 'vendor.commission_invoice_auto', 'label' => 'Komisyon faturalarını e-fatura entegratöründen kendiliğinden kes', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) ve e-fatura entegratörü bağlıyken ayın ilk günü faturalar kesilip satıcıya gönderilir. Kapalıyken Pazaryeri › Komisyon faturaları ekranında bekler.'],
                 ['key' => 'vendor.review_moderation', 'label' => 'Yorumlu satıcı değerlendirmeleri yönetim onayından sonra yayınlansın', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) yorum Pazaryeri › Satıcı değerlendirmeleri ekranında bekler. Yorumsuz puan hemen sayılır.'],
                 ['key' => 'vendor.complaint_days', 'label' => 'Satıcının şikâyete yanıt süresi (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
                 ['key' => 'vendor.contract_version', 'label' => 'Satıcı sözleşmesi sürümü', 'type' => 'text', 'help' => 'Başvuruda onaylanan sözleşme sürümü olarak kaydedilir. Sözleşme metni: Sayfalar › satici-sozlesmesi'],
@@ -239,6 +273,7 @@ final class Module extends BaseModule
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
         $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
         $r->post('/siparis/{token}/iptal', [CustomerCancelController::class, 'cancel'])->middleware('throttle:10,600');
+        $r->get('/siparis/{token}/satici-fatura/{id:int}', [CustomerInvoiceController::class, 'show']);
         $r->post('/siparis/{token}/satici-degerlendir', [TrustController::class, 'review'])->middleware('throttle:10,600');
         $r->post('/magaza/{slug}/takip', [TrustController::class, 'follow'])->middleware('throttle:30,600');
 
@@ -278,6 +313,7 @@ final class Module extends BaseModule
             $r->get('/{id:int}', [OrdersController::class, 'show']);
             $r->post('/{id:int}', [OrdersController::class, 'update']);
             $r->post('/{id:int}/kalem-iptal', [OrdersController::class, 'cancelItems']);
+            $r->post('/{id:int}/fatura', [OrdersController::class, 'invoice'])->middleware('throttle:30,600');
         });
         $r->group('/satici-paneli/iadeler', ['vendor', 'vendorperm:orders'], function (Router $r) {
             $r->get('', [PanelReturnsController::class, 'index']);
@@ -286,6 +322,9 @@ final class Module extends BaseModule
         });
         $r->group('/satici-paneli/finans', ['vendor', 'vendorperm:finance'], function (Router $r) {
             $r->get('', [FinanceController::class, 'index']);
+            $r->get('/ekstre', [FinanceController::class, 'statement']);
+            $r->get('/faturalar', [FinanceController::class, 'invoices']);
+            $r->get('/faturalar/{id:int}', [FinanceController::class, 'invoice']);
         });
         $r->post('/satici-paneli/finans/iban', [PanelSecurityController::class, 'iban'])->middleware('vendor', 'vendorperm:store', 'throttle:5,600');
         $r->group('/satici-paneli/magaza', ['vendor', 'vendorperm:store'], function (Router $r) {
@@ -360,6 +399,14 @@ final class Module extends BaseModule
             $r->get('/satici/{id:int}', [PayoutsController::class, 'vendor']);
             $r->post('/satici/{id:int}/ode', [PayoutsController::class, 'pay']);
             $r->post('/satici/{id:int}/duzeltme', [PayoutsController::class, 'adjust']);
+            $r->get('/satici/{id:int}/ekstre', [CommissionInvoicesController::class, 'statement']);
+        });
+        $r->group('/yonetim/komisyon-faturalari', ['auth', 'perm:vendor.payouts'], function (Router $r) {
+            $r->get('', [CommissionInvoicesController::class, 'index']);
+            $r->post('/hazirla', [CommissionInvoicesController::class, 'generate']);
+            $r->get('/{id:int}', [CommissionInvoicesController::class, 'show']);
+            $r->post('/{id:int}/kes', [CommissionInvoicesController::class, 'issue']);
+            $r->post('/{id:int}/isaretle', [CommissionInvoicesController::class, 'mark']);
         });
         $r->post('/yonetim/paketler/{id:int}', [SubOrdersController::class, 'update'])->middleware('auth', 'perm:shop.orders');
     }
@@ -406,6 +453,7 @@ final class Module extends BaseModule
             ['label' => 'Ürün onayı', 'url' => '/yonetim/satici-urunleri', 'icon' => 'box', 'permission' => 'vendor.products', 'order' => 21, 'group' => 'Pazaryeri'],
             ['label' => 'Komisyon oranları', 'url' => '/yonetim/komisyon', 'icon' => 'percent', 'permission' => 'vendor.commission', 'order' => 22, 'group' => 'Pazaryeri'],
             ['label' => 'Hakediş ve ödemeler', 'url' => '/yonetim/hakedisler', 'icon' => 'card', 'permission' => 'vendor.payouts', 'order' => 23, 'group' => 'Pazaryeri'],
+            ['label' => 'Komisyon faturaları', 'url' => '/yonetim/komisyon-faturalari', 'icon' => 'file', 'permission' => 'vendor.payouts', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Günlük mutabakat', 'url' => '/yonetim/mutabakat', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Kargo desi tablosu', 'url' => '/yonetim/desi-tablosu', 'icon' => 'truck', 'permission' => 'vendor.payouts', 'order' => 25, 'group' => 'Pazaryeri'],
         ];

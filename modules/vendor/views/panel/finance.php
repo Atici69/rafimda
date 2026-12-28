@@ -1,11 +1,22 @@
-<?php /** @var array $rows @var int $page @var int $pages @var array $balance @var array $payouts @var int $holdDays @var array $vendor @var array|null $ibanRequest @var bool $canChange */
+<?php /** @var array $rows @var int $page @var int $pages @var array $balance @var array $payouts @var int $holdDays @var array $vendor @var array|null $ibanRequest @var bool $canChange @var array $calendar */
+use Sp\Modules\Vendor\Finance;
 use Sp\Modules\Vendor\Ledger;
 ?>
+<p class="small"><a href="<?= e(url('/satici-paneli/finans/ekstre')) ?>">Hesap ekstresi</a> · <a href="<?= e(url('/satici-paneli/finans/faturalar')) ?>">Rafımda'nın komisyon faturaları</a></p>
 <div class="stat-grid">
     <div class="stat tone-0"><span class="stat-label">Ödenebilir bakiye</span><span class="stat-value"><?= e(money($balance['available'])) ?></span></div>
     <div class="stat tone-1"><span class="stat-label">Bekleme süresinde</span><span class="stat-value"><?= e(money($balance['pending'])) ?></span><span class="stat-hint">Teslimden <?= $holdDays ?> gün sonra ödenebilir olur</span></div>
     <div class="stat tone-2"><span class="stat-label">Teslim bekleyen paketler</span><span class="stat-value"><?= e(money($balance['open'])) ?></span><span class="stat-hint">Tahmini, teslimde kesinleşir</span></div>
 </div>
+<section class="card">
+    <h2>Ödeme takvimi</h2>
+    <p class="muted small">Ödeme günleri: <?= e(implode(', ', array_map(fn($d) => Finance::DAY_NAMES[$d], Finance::payoutWeekdays()))) ?>. Ödenebilir bakiye ilk ödeme gününde, bekleme süresindeki tutarlar ödenebilir oldukları günden sonraki ilk ödeme gününde hesabınıza gönderilir. Tarihler tahminidir; banka tatillerinde bir sonraki iş gününe kayar.</p>
+    <?php if ($calendar): ?>
+    <table class="table"><thead><tr><th>Tahmini ödeme günü</th><th class="right">Tutar</th></tr></thead><tbody>
+        <?php foreach ($calendar as $c): ?><tr><td><?= e(date('d.m.Y', strtotime($c['date']))) ?> <?= e(Finance::DAY_NAMES[(int) date('N', strtotime($c['date']))]) ?></td><td class="right"><?= e(money($c['amount'])) ?></td></tr><?php endforeach; ?>
+    </tbody></table>
+    <?php else: ?><p class="muted">Yakında ödenecek tutar yok.</p><?php endif; ?>
+</section>
 <section class="card">
     <h2>Hakediş hesabı</h2>
     <p>Ödemeler Rafımda tarafından bu hesaba yapılır: <strong><?= e($vendor['iban']) ?></strong> · <?= e($vendor['iban_holder']) ?></p>
