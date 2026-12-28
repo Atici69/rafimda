@@ -1,0 +1,386 @@
+<?php
+declare(strict_types=1);
+
+namespace Sp\Modules\Vendor;
+
+use Sp\Core\App;
+use Sp\Core\Support\Activity;
+
+/**
+ * Satıcılar: başvuru, belge, onay, ret, askı ve Rafımda'nın kendi mağazası.
+ * Satıcı bir şirket ya da şahıs şirketidir; her başvuru yönetici tarafından elle onaylanır.
+ */
+final class Vendors
+{
+    public const STATUSES = ['pending' => 'Onay bekliyor', 'approved' => 'Onaylı', 'rejected' => 'Reddedildi', 'suspended' => 'Askıda'];
+    public const TYPES = ['company' => 'Şirket (Ltd. Şti., A.Ş.)', 'sole' => 'Şahıs şirketi'];
+    public const DOCUMENTS = [
+        'tax_plate' => 'Vergi levhası',
+        'signature' => 'İmza sirküleri / imza beyannamesi',
+        'trade_registry' => 'Ticaret sicil gazetesi',
+        'id_card' => 'Yetkili kimlik fotokopisi',
+        'other' => 'Diğer belge',
+    ];
+    /** Başvuruda zorunlu belgeler */
+    public const REQUIRED_DOCUMENTS = ['tax_plate', 'signature'];
+    private const DOC_MIMES = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
+    private const DOC_MAX = 5 * 1024 * 1024;
+
+    private ?array $platform = null;
+
+    public function __construct(private App $app)
+    {
+    }
+
+    /** @return array<string, mixed>|null */
+    public function find(int $id): ?array
+    {
+        return $id > 0 ? $this->app->db()->first('SELECT * FROM vendors WHERE id = ?', [$id]) : null;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function findBySlug(string $slug): ?array
+    {
+        return $this->app->db()->first('SELECT * FROM vendors WHERE slug = ?', [$slug]);
+    }
+
+    /** Rafımda'nın kendi mağazası (Bezos ve yönetimden eklenen ürünler). Yoksa oluşturulur. @return array<string, mixed> */
+    public function platform(): array
+    {
+        if ($this->platform !== null) {
+            return $this->platform;
+        }
+        $db = $this->app->db();
+        $row = $db->first('SELECT * FROM vendors WHERE is_platform = 1 ORDER BY id LIMIT 1');
+        if (!$row) {
+            $name = setting('site.name', 'Rafımda') ?: 'Rafımda';
+            $id = $db->insert('vendors', [
+                'slug' => $this->uniqueSlug(slugify($name, 'rafimda')), 'name' => $name, 'type' => 'company', 'legal_name' => $name,
+                'tax_office' => '', 'tax_number' => '', 'mersis' => '', 'kep' => '', 'iban' => '', 'iban_holder' => '', 'contact_name' => '',
+                'email' => setting('site.email'), 'phone' => '', 'city' => '', 'district' => '', 'address' => '', 'main_category_id' => 0, 'logo_id' => 0,
+                'about' => '', 'status' => 'approved', 'status_reason' => '', 'free_shipping_limit' => 0, 'is_platform' => 1,
+                'contract_version' => '', 'contract_ip' => '', 'approved_at' => $db->now(), 'approved_by' => 0,
+                'invite_code' => $this->app->container->get('vendor.invites')->newCode(), 'invited_by' => 0,
+                'created_at' => $db->now(), 'updated_at' => $db->now(),
+            ]);
+            $row = $this->find($id);
+        }
+        return $this->platform = $row;
+    }
+
+    public function platformId(): int
+    {
+        return (int) $this->platform()['id'];
+    }
+
+    /** Satıcının vitrinde görünüp görünmediği. @param array<string, mixed>|null $v */
+    public static function visible(?array $v): bool
+    {
+        return $v !== null && $v['status'] === 'approved';
+    }
+
+    public function uniqueSlug(string $slug, int $exceptId = 0): string
+    {
+        $base = $slug !== '' ? $slug : 'magaza';
+        $try = $base;
+        $n = 2;
+        while ($this->app->db()->value('SELECT id FROM vendors WHERE slug = ? AND id != ?', [$try, $exceptId])) {
+            $try = $base . '-' . $n++;
+        }
+        return $try;
+    }
+
+    /* ------------------------------------------------------------ doğrulama */
+
+    /** TR IBAN: TR + 24 hane, mod-97 doğrulaması. Boşluksuz büyük harf döndürür ya da null. */
+    public static function normalizeIban(string $iban): ?string
+    {
+        $iban = strtoupper(preg_replace('/\s+/', '', $iban) ?? '');
+        if (!preg_match('/^TR\d{24}$/', $iban)) {
+            return null;
+        }
+        $moved = substr($iban, 4) . substr($iban, 0, 4);
+        $digits = '';
+        foreach (str_split($moved) as $ch) {
+            $digits .= ctype_alpha($ch) ? (string) (ord($ch) - 55) : $ch;
+        }
+        $mod = 0;
+        foreach (str_split($digits, 7) as $part) {
+            $mod = (int) ((string) $mod . $part) % 97;
+        }
+        return $mod === 1 ? $iban : null;
+    }
+
+    /** Vergi numarası (10 hane) ya da şahıs şirketlerinde TC kimlik numarası (11 hane). */
+    public static function validTaxNumber(string $n): bool
+    {
+        return (bool) preg_match('/^\d{10,11}$/', $n);
+    }
+
+    /**
+     * Başvuru verisini denetle. @param array<string, mixed> $in @param array<string, mixed> $files
+     * @return array<string, string> alan => hata
+     */
+    public function validateApplication(array $in, array $files): array
+    {
+        $err = [];
+        $req = ['name' => 'Mağaza adı', 'legal_name' => 'Ticari ünvan', 'tax_office' => 'Vergi dairesi', 'tax_number' => 'Vergi numarası',
+            'contact_name' => 'Yetkili adı soyadı', 'email' => 'E-posta', 'phone' => 'Telefon', 'city' => 'İl', 'district' => 'İlçe', 'address' => 'Adres',
+            'iban' => 'IBAN', 'iban_holder' => 'IBAN sahibi'];
+        foreach ($req as $k => $label) {
+            if (trim((string) ($in[$k] ?? '')) === '') {
+                $err[$k] = "$label zorunlu.";
+            }
+        }
+        if (!isset(self::TYPES[(string) ($in['type'] ?? '')])) {
+            $err['type'] = 'Şirket türünü seçin.';
+        }
+        $email = mb_strtolower(trim((string) ($in['email'] ?? '')));
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $err['email'] = 'Geçerli bir e-posta girin.';
+        } elseif ($email !== '' && $this->app->db()->value('SELECT id FROM vendor_users WHERE email = ?', [$email])) {
+            $err['email'] = 'Bu e-posta ile bir satıcı hesabı zaten var. Satıcı paneline giriş yapın.';
+        }
+        $tax = preg_replace('/\D/', '', (string) ($in['tax_number'] ?? '')) ?? '';
+        if (!isset($err['tax_number']) && !self::validTaxNumber($tax)) {
+            $err['tax_number'] = 'Vergi numarası 10 hane (şahıs şirketinde TC kimlik no 11 hane) olmalı.';
+        } elseif (!isset($err['tax_number']) && $this->app->db()->value("SELECT id FROM vendors WHERE tax_number = ? AND status IN ('pending','approved','suspended')", [$tax])) {
+            $err['tax_number'] = 'Bu vergi numarasıyla açılmış ya da incelenen bir başvuru var.';
+        }
+        if (!isset($err['iban']) && self::normalizeIban((string) $in['iban']) === null) {
+            $err['iban'] = 'IBAN geçersiz. TR ile başlayan 26 karakterli IBAN girin.';
+        }
+        $pass = (string) ($in['password'] ?? '');
+        if (mb_strlen($pass) < 10) {
+            $err['password'] = 'Şifre en az 10 karakter olmalı.';
+        } elseif ($pass !== (string) ($in['password_confirm'] ?? '')) {
+            $err['password_confirm'] = 'Şifreler aynı değil.';
+        }
+        if (trim((string) ($in['invite'] ?? '')) !== '' && !$this->app->container->get('vendor.invites')->inviterByCode((string) $in['invite'])) {
+            $err['invite'] = 'Davet kodu geçersiz. Kodu kontrol edin ya da boş bırakın.';
+        }
+        if (empty($in['accept_contract'])) {
+            $err['accept_contract'] = 'Satıcı sözleşmesini onaylamanız gerekiyor.';
+        }
+        if (empty($in['accept_kvkk'])) {
+            $err['accept_kvkk'] = 'Aydınlatma metnini okuduğunuzu onaylayın.';
+        }
+        foreach (self::DOCUMENTS as $kind => $label) {
+            $f = $files[$kind] ?? null;
+            $has = is_array($f) && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+            if (!$has) {
+                if (in_array($kind, self::REQUIRED_DOCUMENTS, true)) {
+                    $err['doc_' . $kind] = "$label zorunlu.";
+                }
+                continue;
+            }
+            if ($msg = $this->checkDocument($f)) {
+                $err['doc_' . $kind] = "$label: $msg";
+            }
+        }
+        return $err;
+    }
+
+    /** @param array<string, mixed> $f */
+    private function checkDocument(array $f): ?string
+    {
+        if (($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_file((string) ($f['tmp_name'] ?? ''))) {
+            return 'Dosya yüklenemedi.';
+        }
+        if ((int) ($f['size'] ?? 0) > self::DOC_MAX || filesize((string) $f['tmp_name']) > self::DOC_MAX) {
+            return 'Dosya en fazla 5 MB olabilir.';
+        }
+        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file((string) $f['tmp_name']);
+        return isset(self::DOC_MIMES[$mime]) ? null : 'Yalnızca PDF, JPG ya da PNG yükleyin.';
+    }
+
+    /**
+     * Başvuruyu kaydet: satıcı (onay bekliyor), mağaza sahibi kullanıcı, belgeler, sözleşme onayı.
+     * @param array<string, mixed> $in @param array<string, mixed> $files
+     * @return int satıcı id
+     */
+    public function apply(array $in, array $files, string $ip): int
+    {
+        $db = $this->app->db();
+        $email = mb_strtolower(trim((string) $in['email']));
+        $invites = $this->app->container->get('vendor.invites');
+        $inviter = $invites->inviterByCode((string) ($in['invite'] ?? ''));
+        $id = $db->transaction(function () use ($db, $in, $files, $ip, $email, $invites, $inviter) {
+            $name = mb_substr(trim((string) $in['name']), 0, 190);
+            $vid = $db->insert('vendors', [
+                'slug' => $this->uniqueSlug(slugify($name, 'magaza')), 'name' => $name, 'type' => (string) $in['type'],
+                'legal_name' => mb_substr(trim((string) $in['legal_name']), 0, 255), 'tax_office' => mb_substr(trim((string) $in['tax_office']), 0, 120),
+                'tax_number' => preg_replace('/\D/', '', (string) $in['tax_number']), 'mersis' => mb_substr(preg_replace('/\D/', '', (string) ($in['mersis'] ?? '')) ?? '', 0, 20),
+                'kep' => mb_substr(trim((string) ($in['kep'] ?? '')), 0, 190), 'iban' => (string) self::normalizeIban((string) $in['iban']),
+                'iban_holder' => mb_substr(trim((string) $in['iban_holder']), 0, 255), 'contact_name' => mb_substr(trim((string) $in['contact_name']), 0, 160),
+                'email' => $email, 'phone' => mb_substr(trim((string) $in['phone']), 0, 30), 'city' => mb_substr(trim((string) $in['city']), 0, 60),
+                'district' => mb_substr(trim((string) $in['district']), 0, 80), 'address' => mb_substr(trim((string) $in['address']), 0, 1000),
+                'main_category_id' => (int) ($in['main_category_id'] ?? 0), 'logo_id' => 0, 'about' => '', 'status' => 'pending', 'status_reason' => '',
+                'free_shipping_limit' => 0, 'is_platform' => 0, 'contract_version' => setting('vendor.contract_version', '1') ?: '1',
+                'contract_accepted_at' => $db->now(), 'contract_ip' => mb_substr($ip, 0, 45), 'approved_by' => 0,
+                'invite_code' => $invites->newCode(), 'invited_by' => (int) ($inviter['id'] ?? 0),
+                'created_at' => $db->now(), 'updated_at' => $db->now(),
+            ]);
+            $db->insert('vendor_users', ['vendor_id' => $vid, 'email' => $email, 'password' => password_hash((string) $in['password'], PASSWORD_DEFAULT),
+                'name' => mb_substr(trim((string) $in['contact_name']), 0, 120), 'role' => 'owner', 'active' => 1, 'reset_token_hash' => '',
+                'created_at' => $db->now(), 'updated_at' => $db->now()]);
+            foreach (array_keys(self::DOCUMENTS) as $kind) {
+                $f = $files[$kind] ?? null;
+                if (is_array($f) && ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                    $this->storeDocument($vid, $kind, $f);
+                }
+            }
+            return $vid;
+        });
+        Activity::log('vendor.applied', 'vendor', $id);
+        $this->app->events()->dispatch('vendor.applied', ['id' => $id]);
+        $v = $this->find($id);
+        $mail = $this->app->container->get('vendor.mail');
+        $mail->send($email, 'Satıcı başvurunuz alındı', 'applied', ['v' => $v]);
+        if ($admin = setting('mail.admin_to') ?: setting('site.email')) {
+            $mail->send($admin, 'Yeni satıcı başvurusu: ' . $v['name'], 'admin-applied', ['v' => $v]);
+        }
+        return $id;
+    }
+
+    /** @param array<string, mixed> $f */
+    public function storeDocument(int $vendorId, string $kind, array $f): ?int
+    {
+        if ($this->checkDocument($f) !== null || !isset(self::DOCUMENTS[$kind])) {
+            return null;
+        }
+        $tmp = (string) $f['tmp_name'];
+        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
+        $dir = $this->docDir() . '/' . date('Y/m');
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return null;
+        }
+        $name = bin2hex(random_bytes(16)) . '.' . self::DOC_MIMES[$mime];
+        $ok = is_uploaded_file($tmp) ? move_uploaded_file($tmp, $dir . '/' . $name) : copy($tmp, $dir . '/' . $name);
+        if (!$ok) {
+            return null;
+        }
+        $db = $this->app->db();
+        return $db->insert('vendor_documents', ['vendor_id' => $vendorId, 'kind' => $kind, 'original_name' => mb_substr(basename((string) ($f['name'] ?? 'belge')), 0, 190),
+            'path' => date('Y/m') . '/' . $name, 'mime' => $mime, 'size' => (int) filesize($dir . '/' . $name), 'created_at' => $db->now()]);
+    }
+
+    public function docDir(): string
+    {
+        return (string) ($this->app->config->get('paths.private') ?: $this->app->path('storage/private')) . '/vendor-docs';
+    }
+
+    /** Belgenin tam yolu (yalnızca yönetim panelinden indirme için). */
+    public function documentPath(array $doc): ?string
+    {
+        if (!preg_match('~^\d{4}/\d{2}/[a-f0-9]{32}\.(pdf|jpg|png)$~', (string) $doc['path'])) {
+            return null;
+        }
+        $p = $this->docDir() . '/' . $doc['path'];
+        return is_file($p) ? $p : null;
+    }
+
+    /* ------------------------------------------------------------ durum */
+
+    public function approve(int $id, int $userId): ?string
+    {
+        $v = $this->find($id);
+        if (!$v || $v['is_platform']) {
+            return 'Satıcı bulunamadı.';
+        }
+        if ($v['status'] === 'approved') {
+            return null;
+        }
+        $db = $this->app->db();
+        $db->update('vendors', ['status' => 'approved', 'status_reason' => '', 'approved_at' => $v['approved_at'] ?: $db->now(), 'approved_by' => $userId, 'updated_at' => $db->now()], ['id' => $id]);
+        if ($v['status'] === 'suspended') {
+            $this->resumeProducts($id);
+        }
+        Activity::log('vendor.approved', 'vendor', $id);
+        $this->app->events()->dispatch('vendor.approved', ['id' => $id]);
+        $this->app->container->get('vendor.mail')->send((string) $v['email'], $v['status'] === 'suspended' ? 'Mağazanız yeniden açıldı' : 'Satıcı başvurunuz onaylandı', 'approved',
+            ['v' => $this->find($id), 'reopened' => $v['status'] === 'suspended']);
+        return null;
+    }
+
+    public function reject(int $id, string $reason, int $userId): ?string
+    {
+        $v = $this->find($id);
+        if (!$v || $v['is_platform']) {
+            return 'Satıcı bulunamadı.';
+        }
+        if (trim($reason) === '') {
+            return 'Ret sebebini yazın; satıcıya gönderilir.';
+        }
+        if ($v['status'] !== 'pending') {
+            return 'Yalnızca onay bekleyen başvurular reddedilebilir. Açık mağazayı askıya alın.';
+        }
+        $db = $this->app->db();
+        $db->update('vendors', ['status' => 'rejected', 'status_reason' => mb_substr(trim($reason), 0, 2000), 'updated_at' => $db->now()], ['id' => $id]);
+        Activity::log('vendor.rejected', 'vendor', $id, ['reason' => $reason]);
+        $this->app->container->get('vendor.mail')->send((string) $v['email'], 'Satıcı başvurunuz hakkında', 'rejected', ['v' => $this->find($id)]);
+        return null;
+    }
+
+    /** Mağazayı askıya al: ürünleri vitrinden kalkar (geri açılınca yalnızca bu yüzden kapananlar döner). */
+    public function suspend(int $id, string $reason, int $userId): ?string
+    {
+        $v = $this->find($id);
+        if (!$v || $v['is_platform']) {
+            return 'Satıcı bulunamadı.';
+        }
+        if ($v['status'] !== 'approved') {
+            return 'Yalnızca açık mağazalar askıya alınabilir.';
+        }
+        if (trim($reason) === '') {
+            return 'Askı sebebini yazın; satıcıya gönderilir.';
+        }
+        $db = $this->app->db();
+        $db->update('vendors', ['status' => 'suspended', 'status_reason' => mb_substr(trim($reason), 0, 2000), 'updated_at' => $db->now()], ['id' => $id]);
+        $db->query('UPDATE products SET vendor_paused = 1, active = 0, updated_at = ? WHERE vendor_id = ? AND active = 1', [$db->now(), $id]);
+        $this->app->container->get('catalog')->flush();
+        Activity::log('vendor.suspended', 'vendor', $id, ['reason' => $reason]);
+        $this->app->container->get('vendor.mail')->send((string) $v['email'], 'Mağazanız askıya alındı', 'suspended', ['v' => $this->find($id)]);
+        return null;
+    }
+
+    private function resumeProducts(int $id): void
+    {
+        $db = $this->app->db();
+        $db->query("UPDATE products SET active = 1, vendor_paused = 0, updated_at = ? WHERE vendor_id = ? AND vendor_paused = 1 AND approval_status = 'approved'", [$db->now(), $id]);
+        $db->query('UPDATE products SET vendor_paused = 0 WHERE vendor_id = ?', [$id]);
+        $this->app->container->get('catalog')->flush();
+    }
+
+    /** Mağaza bilgileri (satıcı panelinden). IBAN ve vergi bilgisi buradan değişmez. @param array<string, mixed> $in */
+    public function updateStore(int $id, array $in): void
+    {
+        $db = $this->app->db();
+        $row = ['updated_at' => $db->now()];
+        if (isset($in['about'])) {
+            $row['about'] = mb_substr(trim(strip_tags((string) $in['about'])), 0, 2000);
+        }
+        foreach (['phone' => 30, 'city' => 60, 'district' => 80, 'address' => 1000] as $k => $max) {
+            if (isset($in[$k])) {
+                $row[$k] = mb_substr(trim((string) $in[$k]), 0, $max);
+            }
+        }
+        if (isset($in['free_shipping_limit'])) {
+            $row['free_shipping_limit'] = max(0.0, (float) $in['free_shipping_limit']);
+        }
+        if (isset($in['logo_id'])) {
+            $row['logo_id'] = (int) $in['logo_id'];
+        }
+        $db->update('vendors', $row, ['id' => $id]);
+    }
+
+    /** @return array<string, int> durum => adet */
+    public function counts(): array
+    {
+        $out = array_fill_keys(array_keys(self::STATUSES), 0);
+        foreach ($this->app->db()->all('SELECT status, COUNT(*) AS n FROM vendors WHERE is_platform = 0 GROUP BY status') as $r) {
+            $out[$r['status']] = (int) $r['n'];
+        }
+        return $out;
+    }
+}

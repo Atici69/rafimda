@@ -1,6 +1,6 @@
 # Rafımda planı
 
-Son güncelleme: 28 Aralık 2026
+Son güncelleme: 28 Aralık 2026 (satıcı katmanı eklendi)
 
 ## Amaç
 
@@ -27,6 +27,13 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - **Depo:** bu yeni depo (Atici69/rafimda). Eski rafimda-platform deposu, her şey buraya geçtikten sonra
   Yakup'un onayıyla silinecek.
 - **Kapsam:** Süpürgeci'den daha ileri, tam bir pazaryeri.
+- **Aynı ürün:** her satıcının kendi ürün sayfası; ürün sayfasında "Bu ürün diğer satıcılarda" kutusu (aynı barkod).
+- **Komisyon:** kategoriye göre, varsayılan %10 (yönetimden değişir), ürüne özel oran; kargo ücretine varsayılan olarak komisyon yok.
+- **Kargo:** bütün satıcılar Rafımda'nın kargo anlaşma koduyla gönderir; kargo bedeli satıcı bakiyesinden düşülür.
+- **Hakediş:** teslimden 15 gün sonra ödenebilir.
+- **Satıcı kabulü:** şirketler ve şahıs şirketleri, her başvuru elle onaylanır.
+- **Davet:** davet eden satıcı, davet ettiği satıcının ilk 12 ayındaki satışlarından %2 pay alır (Rafımda'nın komisyonundan);
+  davetle gelen satıcının komisyonu ilk 12 ay 2 puan indirimli. İkisi de ayar.
 
 ## Bu depoda şu an ne var
 
@@ -36,7 +43,10 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - Tema: `themes/rafimda` (lacivert/turuncu renkler). Logo dosyaları geçici çizimdir, gerçek Rafımda logosuyla değiştirilmeli.
 - Kategori ağacı: eski Rafımda'nın Trendyol tarzı ağacı (15 ana kategori, toplam 727 kategori, 3 seviye) veri olarak
   `modules/catalog/data/kategori-agaci.json` dosyasında; boş kurulumda otomatik yüklenir.
-- Testler: 178 test geçiyor (SQLite). Canlı ya da MySQL ile denenmedi.
+- **Satıcı katmanı** (`modules/vendor`, ayrıntı: [PAZARYERI.md](PAZARYERI.md)): başvuru ve onay, satıcı paneli ve roller,
+  ürün onayı, mağaza sayfası, diğer satıcılar kutusu, sipariş bölme ve paket başına kargo, kategori bazlı komisyon,
+  hakediş defteri, 15 günlük bekleme, ödeme listesi ve mutabakat, davet sistemi.
+- Testler: 189 test geçiyor (SQLite). Canlı ya da MySQL ile denenmedi.
 
 ### Bilinen artıklar (sıradaki işte temizlenecek)
 
@@ -60,35 +70,54 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
 
 ### Açılış için şart
 
-1. **Satıcı başvurusu ve hesabı:** form, vergi ve IBAN bilgisi, belge yükleme, sözleşme onayı, yönetici onayı. (Orta)
-2. **Satıcı paneli:** ayrı giriş, personel rolleri, yönetim paneliyle aynı görünüm. (Büyük)
-3. **Çok satıcılı ürün:** tek ürün sayfasında birden çok satıcının teklifi, barkoda göre aynı ürünü birleştirme, "diğer satıcılar" listesi. (Büyük, en önemli veri modeli kararı)
-4. **Satıcılar arası buybox:** fiyat, satıcı puanı, kargo hızı ve stoka göre öne çıkan teklif. (Orta)
-5. **Ürün onayı ve katalog düzeni:** onay kuyruğu, ret sebebi, yasaklı kelime, kopya ürün birleştirme. (Orta)
-6. **Satıcı ürün yükleme:** her satıcı kendi panelinden XML ve Excel çalıştırır, öğrenen kategori eşleme tablosu. (Büyük)
-7. **Sipariş bölme:** tek sepet, birden çok satıcı; satıcı başına ayrı sipariş, kargo, kargo ücreti ve ücretsiz kargo eşiği. (Büyük)
-8. **Satıcı sipariş ve kargo ekranı:** hazırlanıyor, kargoya ver, etiket, takip numarası, gecikme uyarısı. (Orta)
-9. **Komisyon motoru:** varsayılan %7, kategori ve ürün bazlı oranlar, kalem bazlı hesap. (Orta)
-10. **Cüzdan, hakediş ve ödeme:** yalnızca eklenen (silinmeyen) cüzdan defteri, teslimden sonra bekleme süresi, iade ve iptalde ters kayıt, ödeme listesi. (Büyük)
-11. **Mağaza sayfası:** logo, kapak, puan, takipçi, ürünler. (Orta)
-12. **Yönetici pazaryeri ekranları:** satıcı listesi, askıya alma, ceza, komisyon ve satıcı performans raporu. (Orta)
+✓ = satıcı katmanında yazıldı (28 Aralık 2026).
+
+1. ✓ **Satıcı başvurusu ve hesabı:** form, vergi ve IBAN bilgisi, belge yükleme, sözleşme onayı, yönetici onayı.
+2. ✓ **Satıcı paneli:** ayrı giriş, personel rolleri, yönetim paneliyle aynı görünüm.
+3. ✓ **Satıcıya ait ürün:** her ürün bir satıcının; her satıcının kendi ürün sayfası, ürün sayfasında satıcı adı ve
+   aynı barkodlu ürün için "Bu ürün diğer satıcılarda" kutusu. (Tek sayfada teklif birleştirme yapılmayacak.)
+4. **Satıcılar arası sıralama:** aynı ürünü satanlar arasında hangisinin önce çıkacağı (fiyat, satıcı puanı, kargo hızı, stok);
+   şimdilik diğer satıcılar kutusu fiyata göre sıralı. Sıralama kuralları yazılı olarak açıklanmalı. (Orta)
+5. Kısmen ✓ **Ürün onayı ve katalog düzeni:** onay kuyruğu ve ret sebebi var; yasaklı kelime ve kopya ürün denetimi yok. (Orta)
+6. **Satıcı ürün yükleme:** her satıcı kendi panelinden XML ve Excel çalıştırır, öğrenen kategori eşleme tablosu; satıcı formunda varyant. (Büyük)
+7. ✓ **Sipariş bölme:** tek sepet, satıcı başına alt sipariş, paket başına kargo ücreti ve ücretsiz kargo sınırı.
+8. Kısmen ✓ **Satıcı sipariş ve kargo ekranı:** hazırlanacak, kargoya ver (Rafımda kargo kodu), takip numarası, teslim, iptal,
+   2 günü geçen paket uyarısı var; kargo etiketi ve kargo API'sinden otomatik teslim bilgisi yok. (Orta)
+9. ✓ **Komisyon motoru:** varsayılan %10, kategori ve ürün bazlı oranlar, kalem bazlı hesap.
+10. ✓ **Cüzdan, hakediş ve ödeme:** yalnızca eklenen defter, teslimden 15 gün sonra ödenebilir, iade ve iptalde ters kayıt,
+    ödeme listesi (CSV), tahsilat ve hakediş mutabakatı.
+11. Kısmen ✓ **Mağaza sayfası:** logo, tanıtım, puan ortalaması, ürünler; kapak görseli ve takipçi yok. (Küçük)
+12. Kısmen ✓ **Yönetici pazaryeri ekranları:** satıcı listesi, askıya alma, düzeltme kaydı (ceza); satıcı performans raporu yok. (Orta)
+13. ✓ **Davet sistemi:** satıcıya ve Rafımda'ya özel bağlantı ve kod, davet payı, davetli indirimi, davet raporu.
+
+### Açılış öncesi eksikler (karşılaştırma raporundan, 28 Aralık 2026)
+
+14. **Kategori özellikleri ve özellik filtreleri** (beden, renk, hafıza gibi; kategoriye göre zorunlu alanlar). (Büyük)
+15. **4 seviyeli kategori ağacı**, ürün yalnızca en alt kategoriye eklenebilir. (Orta)
+16. ✓ **Ürün sayfasında satıcı adı.**
+17. **Ürünü/satıcıyı şikâyet et** düğmesi ve yönetim ekranı. (Küçük)
+18. **Sıralama kuralları** yazılı olarak (vitrin ve arama nasıl sıralanıyor). (Küçük)
+19. **Tahmini teslim tarihi** (satıcının kargoya veriş süresi + kargo süresi). (Orta)
+20. **Desi tablosu:** Rafımda kargo anlaşmasına göre desiye göre kargo bedeli (şimdilik paket başına tek tutar). (Küçük-Orta)
+21. **Satıcı girişinde SMS ile iki adımlı doğrulama.** (Orta)
+22. ✓ **Tahsilat ve hakediş mutabakatı** (hakediş ekranında); ödeme kuruluşu kesintileri ve banka hareketiyle eşleştirme sonraki iş.
 
 ### Açılıştan kısa süre sonra
 
-13. İade ve iptalin satıcıya düşmesi; itiraz Rafımda'ya gelir. (Orta)
-14. Satıcı puanı: sipariş sonrası değerlendirme, kargo hızı, iptal oranı. (Orta)
-15. Ürün sorularının satıcıya gitmesi, müşteri ile satıcı mesajlaşması. (Küçük-Orta)
-16. Faturalar: satıcının müşteriye kestiği fatura, Rafımda'nın satıcıya kestiği komisyon faturası. (Orta)
-17. Bildirimler ve destek talepleri (e-posta, SMS, panel bildirimi). (Küçük-Orta)
+- Kısmen ✓ İade ve iptalin satıcıya düşmesi (defterde ters kayıt var); itiraz akışı yok. (Orta)
+- Satıcı puanı: sipariş sonrası değerlendirme, kargo hızı, iptal oranı. (Orta)
+- Ürün sorularının satıcıya gitmesi, müşteri ile satıcı mesajlaşması. (Küçük-Orta)
+- Faturalar: satıcının müşteriye kestiği fatura, Rafımda'nın satıcıya kestiği komisyon faturası. (Orta)
+- Bildirimler ve destek talepleri (e-posta, SMS, panel bildirimi). (Küçük-Orta)
 
 ### Daha sonra
 
-18. Satıcının kendi pazaryeri hesaplarını (Trendyol, Hepsiburada, N11…) bağlaması. (Orta)
-19. Reklam ve vitrin alanları, kampanyaya katılım (satıcı talep eder, yönetici onaylar). (Orta)
-20. Rafi yardım asistanı ve yeni yardım videoları (Excel yükleme, XML yükleme, ürün ekleme, kategori eşleştirme, Trendyol, fiyat-stok). (Küçük-Orta)
-21. Bayi altyapısı (pasif). (Orta)
+- Satıcının kendi pazaryeri hesaplarını (Trendyol, Hepsiburada, N11…) bağlaması. (Orta)
+- Reklam ve vitrin alanları, kampanyaya katılım (satıcı talep eder, yönetici onaylar). (Orta)
+- Rafi yardım asistanı ve yeni yardım videoları (Excel yükleme, XML yükleme, ürün ekleme, kategori eşleştirme, Trendyol, fiyat-stok). (Küçük-Orta)
+- Bayi altyapısı (pasif). (Orta)
 
-Öneri: Bezos ürünleri için Rafımda'nın kendisi sistemde bir satıcı (kendi mağazası) olsun; Bezos XML'i
+Bezos ürünleri Rafımda'nın kendi mağazasında (satıcı katmanında kuruldu; yönetimden ve XML'den eklenen ürünler oraya bağlanır). Bezos XML'i
 KDV dahil fiyatlarla ve kâr kuralıyla otomatik aktarılsın.
 
 ## Eski Rafımda'dan taşınacak içerik (kod değil)
@@ -111,17 +140,18 @@ Taşınmayacaklar: eski yazılımın çekirdeği, temaları ve onlardan türeyen
 
 ## Açık sorular (Yakup'un kararı bekleniyor)
 
-1. **Aynı ürün:** tek sayfada satıcı teklifleri mi (Trendyol gibi), her satıcıya ayrı ürün sayfası mı?
-2. **Hakediş bekleme süresi:** teslimden kaç gün sonra satıcının parası serbest kalsın? (Eski kodda 7 gün.)
-3. **Komisyon:** herkese tek %7 mi, kategoriye göre farklı mı? Kargo ücreti komisyona dahil mi?
-4. **Kargo:** satıcılar kendi kargo anlaşmasını mı kullanacak, Rafımda'nın anlaşmalı kargo kodunu mu?
-5. **Satıcı kabulü:** yalnızca şirketler mi, şahıslar da mı? Onay elle mi, otomatik mi?
-6. **Bezos fiyatı:** maliyetin üstüne %40 mı (maliyet × 1,40), satış fiyatının %40'ı kâr mı?
-7. **Kategori ikonları:** 106 ikonun kaynağı ne?
-8. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri ve sözleşmeler avukata kontrol ettirilecek mi?
+1. **Bezos fiyatı:** maliyetin üstüne %40 mı (maliyet × 1,40), satış fiyatının %40'ı kâr mı?
+2. **Kategori ikonları:** 106 ikonun kaynağı ne?
+3. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
+4. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
+
+Yanıtlananlar (28 Aralık 2026): aynı ürün (her satıcıya ayrı sayfa), hakediş (15 gün), komisyon (kategoriye göre, %10, kargoya yok),
+kargo (Rafımda kodu), satıcı kabulü (şirket ve şahıs şirketi, elle onay).
 
 ## Canlıya çıkmadan önce
 
 - Vitrindeki geçici metinler ("Rafımda güvencesi", "Kolay iade" gibi) hakediş ve iade kuralları kesinleşince gözden geçirilmeli.
+- Eski marka metni "Sadece %7 komisyon" artık geçerli değil: varsayılan komisyon %10.
+- Satıcı sözleşmesi sayfası (`/sayfa/satici-sozlesmesi`) yazılmalı; Ayarlar › Pazaryeri'de kargo firması, kargo anlaşma kodu ve paket kargo bedeli girilmeli.
 - Gerçek logo, iletişim bilgileri, hukuki metinler ve ödeme/kargo hesapları girilmeli.
 - MySQL üzerinde tam deneme ve test alt alan adında kurulum.

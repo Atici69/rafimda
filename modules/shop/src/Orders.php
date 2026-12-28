@@ -263,6 +263,10 @@ final class Orders
         }
         $catalog = $this->app->container->get('catalog');
         foreach ($o['items'] as $i) {
+            // ör. pazaryerinde tek satıcının paketi daha önce iptal edilip stoğu geri eklendiyse ikinci kez eklenmez
+            if (!$this->app->events()->filter('shop.restock_item', true, ['item' => $i, 'order' => $o])) {
+                continue;
+            }
             if ((int) $i['product_id'] && $this->app->db()->value('SELECT id FROM products WHERE id = ?', [$i['product_id']])) {
                 $catalog->adjustStock((int) $i['product_id'], (int) $i['qty'], ((int) $i['variant_id']) ?: null, 'İptal ' . $o['number']);
                 $this->app->db()->query('UPDATE products SET sold_count = CASE WHEN sold_count >= ? THEN sold_count - ? ELSE 0 END WHERE id = ?', [$i['qty'], $i['qty'], $i['product_id']]);

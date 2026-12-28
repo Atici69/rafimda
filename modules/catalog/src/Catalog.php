@@ -246,6 +246,10 @@ final class Catalog
             $where[] = 'p.updated_at >= :since';
             $p['since'] = date('Y-m-d H:i:s', (int) strtotime((string) $f['updated_since']));
         }
+        if (!empty($f['vendor'])) {   // pazaryeri: bir satıcının ürünleri (mağaza sayfası, satıcı paneli)
+            $where[] = 'p.vendor_id = :vendor';
+            $p['vendor'] = (int) $f['vendor'];
+        }
         if (!empty($f['supplier'])) {
             $where[] = 'p.supplier_id = :sup';
             $p['sup'] = (int) $f['supplier'];

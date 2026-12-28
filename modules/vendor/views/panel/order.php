@@ -1,0 +1,68 @@
+<?php /** @var array $vo @var array $o @var array $ship @var array $bill @var string $carrier @var string $carrierLabel @var string $cargoCode */
+use Sp\Modules\Vendor\Split;
+?>
+<div class="layout-2">
+<div>
+    <section class="card">
+        <div class="card-head"><h2><?= e($vo['number']) ?></h2><span class="badge"><?= e($vo['status_label']) ?></span></div>
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>Ürün</th><th class="right">Adet</th><th class="right">Tutar</th><th class="right">Komisyon</th></tr></thead>
+            <tbody>
+            <?php foreach ($vo['items'] as $i): ?>
+                <tr><td><?= e($i['name']) ?><?= $i['variant_label'] !== '' ? ' · ' . e($i['variant_label']) : '' ?><br><span class="muted small"><?= e($i['sku']) ?></span></td>
+                    <td class="right"><?= (int) $i['qty'] ?></td><td class="right"><?= e(money((float) $i['line_total'])) ?></td>
+                    <td class="right small">%<?= e(rtrim(rtrim(number_format((float) $i['commission_rate'], 2, ',', ''), '0'), ',')) ?> · <?= e(money((float) $i['commission_amount'])) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table></div>
+        <table class="table">
+            <tr><td>Ürün tutarı</td><td class="right"><?= e(money((float) $vo['items_total'])) ?></td></tr>
+            <tr><td>Müşterinin ödediği kargo</td><td class="right"><?= e(money((float) $vo['shipping_total'])) ?></td></tr>
+            <tr><td>Komisyon</td><td class="right">−<?= e(money((float) $vo['commission_total'])) ?></td></tr>
+            <tr><td>Rafımda kargo bedeli</td><td class="right">−<?= e(money((float) $vo['cargo_cost'])) ?></td></tr>
+            <tr><td><strong>Hakedişiniz</strong></td><td class="right"><strong><?= e(money((float) $vo['net_total'])) ?></strong></td></tr>
+        </table>
+        <?php if ($vo['payout_available_at']): ?><p class="muted small">Hakediş <?= e(date('d.m.Y', strtotime((string) $vo['payout_available_at']))) ?> tarihinde ödenebilir olur.</p><?php endif; ?>
+    </section>
+
+    <?php if ($vo['status'] === 'processing'): ?>
+        <section class="card">
+            <h2>Kargoya ver</h2>
+            <p>Gönderiyi <strong><?= e($carrierLabel ?: 'Rafımda anlaşmalı kargo') ?></strong> ile verin<?php if ($cargoCode !== ''): ?>; anlaşma kodu: <strong><?= e($cargoCode) ?></strong><?php endif; ?>. Kargo bedeli hakedişinizden düşülür.</p>
+            <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
+                <input type="hidden" name="action" value="ship">
+                <label>Takip numarası<input name="tracking_number" required maxlength="80"></label>
+                <button class="btn btn-primary">Kargoya verildi</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Paketi iptal et</h2>
+            <p class="muted small">Ürün stokta yoksa ya da gönderilemiyorsa iptal edin. Stok geri eklenir, müşteriye Rafımda iade yapar. Sık iptal mağaza puanınızı düşürür.</p>
+            <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
+                <input type="hidden" name="action" value="cancel">
+                <label>İptal sebebi<input name="note" required maxlength="255"></label>
+                <button class="btn btn-danger">Paketi iptal et</button>
+            </form>
+        </section>
+    <?php elseif ($vo['status'] === 'shipped'): ?>
+        <section class="card">
+            <h2>Kargoda</h2>
+            <p>Takip no: <strong><?= e($vo['tracking_number']) ?></strong> · Kargo kodu: <?= e($vo['cargo_code'] ?: '-') ?></p>
+            <form method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
+                <input type="hidden" name="action" value="deliver"><button class="btn">Teslim edildi olarak işaretle</button></form>
+        </section>
+    <?php endif; ?>
+</div>
+<aside>
+    <section class="card">
+        <h2>Teslimat adresi</h2>
+        <p><strong><?= e($ship['full_name'] ?? '') ?></strong><br><?= e($ship['phone'] ?? '') ?><br><?= nl2br(e($ship['address'] ?? '')) ?><br><?= e(($ship['district'] ?? '') . ' / ' . ($ship['city'] ?? '')) ?> <?= e($ship['postcode'] ?? '') ?></p>
+        <?php if ($o['customer_note'] !== ''): ?><p class="muted small">Müşteri notu: <?= e($o['customer_note']) ?></p><?php endif; ?>
+    </section>
+    <section class="card">
+        <h2>Fatura bilgisi</h2>
+        <p><?= e($bill['full_name'] ?? '') ?><?php if (($bill['invoice_type'] ?? '') === 'corporate'): ?><br><?= e($bill['company'] ?? '') ?><br><?= e(($bill['tax_office'] ?? '') . ' · ' . ($bill['tax_number'] ?? '')) ?><?php endif; ?><br><?= nl2br(e($bill['address'] ?? '')) ?><br><?= e(($bill['district'] ?? '') . ' / ' . ($bill['city'] ?? '')) ?></p>
+        <p class="muted small">Faturayı müşteriye siz kesersiniz.</p>
+    </section>
+</aside>
+</div>
