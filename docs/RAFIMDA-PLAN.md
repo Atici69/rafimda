@@ -95,7 +95,7 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
 14. ✓ **Kategori özellikleri ve özellik filtreleri:** Katalog › Kategori özellikleri; özellik alt kategorilere geçer; zorunlu, varyant oluşturan,
     filtrede görünen işaretleri; satıcı ve yönetim ürün formunda alanlar; ürün sayfasında teknik özellik; kategori sayfasında filtre (`?oz[renk][]=siyah`).
     Kalan: "varyant oluşturan" işaretinden satıcı formunda otomatik varyant (satıcı varyantları işiyle birlikte).
-15. Kısmen ✓ **Ürün yalnızca en alt kategoriye** eklenir (satıcı ve yönetim formu; ayar `catalog.leaf_only`). 4 seviyeli Trendyol ağacının verisi ayrıca hazırlanıyor.
+15. ✓ **Ürün yalnızca en alt kategoriye** eklenir (satıcı ve yönetim formu; ayar `catalog.leaf_only`). Ağaç 4 seviyeye kadar (1112 kategori, PR #10).
 16. ✓ **Ürün sayfasında satıcı adı.**
 17. ✓ **Ürünü/satıcıyı şikâyet et:** ürün sayfasında form, yönetimde Şikâyetler, satıcıya iletme, yanıt süresi, gerekçeli karar. Satıcı kimliği ürün ve mağaza sayfasında.
 18. ✓ **Sıralama kuralları** sayfası (`siralama-kurallari`). "Reklam" etiketi reklam alanlarıyla birlikte gelecek.
@@ -103,6 +103,12 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
 20. ✓ **Desi tablosu:** Pazaryeri › Kargo desi tablosu; satıcıdan düşülen kargo bedeli desiye göre.
 21. ✓ **Satıcı girişinde doğrulama kodu** (SMS firması bağlanınca SMS, o zamana kadar e-posta) ve onaylı IBAN değişikliği.
 22. ✓ **Tahsilat ve hakediş mutabakatı:** hakediş ekranında özet, Pazaryeri › Günlük mutabakat'ta gün gün yatan tutar ve kesinti eşleştirmesi.
+23. ✓ **Beş SMS firması** (Netgsm, İleti Merkezi, Mutlucell, JetSMS, Verimor) sıralı yedekle (PR #4) ve **satıcı ürün araçları** (varyant, Excel ile toplu yükleme ve fiyat-stok, tatil modu, arşiv, yeniden onay; PR #5).
+24. ✓ **İptal, iade ve para iadesi:** iyzico ve PayTR'de otomatik iade, müşteri ve satıcı kalem iptali, satıcı iade ekranı, iade fotoğrafı, iade edilemeyen kategoriler (PR #7).
+25. ✓ **Satıcıya güven:** satıcıya sor, satıcı değerlendirmesi, mağaza takibi, 0-10 satıcı puanı (PR #8).
+26. ✓ **Finans:** hesap ekstresi, ödeme takvimi, satıcının pakete müşteri faturası eklemesi, aylık komisyon faturası; Rafımda e-faturası yalnızca kendi ürünleri (PR #9).
+
+Ana şartname: Yakup'un geliştirme talebi (GitHub issue #6), depoda [GELISTIRME-TALEBI.md](GELISTIRME-TALEBI.md).
 
 Tam özellik listesi (Trendyol ve Hepsiburada'nın her özelliği, ~330 satır): [docs/BACKLOG.md](BACKLOG.md). Sıra: önce "Açılış" satırları, sonra "Sonra", sonra "İleride" ve "Onları geçmek için".
 
