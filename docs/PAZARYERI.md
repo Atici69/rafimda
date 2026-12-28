@@ -164,6 +164,13 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Belge süresi**: yönetici her belgeye geçerlilik tarihi girer. Süresi 30 gün içinde dolacak belge için satıcıya bir kez e-posta gider; süresi geçince satıcı yeni ürün açamaz (mevcut ürünler satışta kalır). Satıcı Belgeler ve markalar sayfasından güncel belgeyi yükleyince kısıt kalkar ve yöneticiye haber gider.
 - **Marka yetkisi**: korumalı markada yalnızca yetkisi onaylanan satıcı ürün ekler ya da düzenler. Satıcı marka sahibi ya da yetkili satıcı olarak belge yükler; yönetici Pazaryeri › Marka yetkileri ekranında onaylar ya da sebep yazarak reddeder, onayda markayı korumaya alabilir.
 
+## Raporlar (28 Aralık 2026)
+
+- **Pazaryeri raporları** (Pazaryeri › Pazaryeri raporları): seçilen tarih aralığında ciro, komisyon geliri ve ortalama komisyon oranı, sipariş ve paket sayısı, sepet ortalaması, satıcı hakedişi, kargo kesintisi, iptal ve iade tutarı; satıcılara ve ana kategorilere göre kırılım. Ödemesi alınmamış paketler sayılmaz; tarih paketin oluştuğu gündür.
+- **Satıcı performansı**: satıcı başına paket, zamanında kargo oranı, geç paket, satıcı iptali, iade oranı, ortalama kargolama süresi, şikâyet ve puan. Geç kargo %10'u, satıcı iptali %5'i ya da iade %15'i geçen satıcı "Dikkat" ile en üstte.
+- **Satıcının satış raporu** (satıcı paneli › Satış raporu, Muhasebe yetkisi): günlük satış, en çok satan ürünler ve güncel stokları, kategori ve marka kırılımı, kendi performansı. Satıcı yalnızca kendi satışlarını görür.
+- Bütün raporlar Excel olarak indirilir; aralık en çok bir yıldır.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.
