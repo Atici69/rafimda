@@ -204,7 +204,7 @@ final class BulkImport
         $vat = (int) self::num($first['KDV (%)'] ?? '20');
         $data = [
             'name' => $nameV, 'barcode' => $options ? '' : (preg_replace('/\s+/', '', $first['Barkod'] ?? '') ?? ''), 'category_id' => $categoryId, 'category_ids' => [$categoryId],
-            'brand_id' => $this->brandId($first['Marka'] ?? ''), 'model' => $model, 'short_description' => mb_substr($first['Kısa açıklama'] ?? '', 0, 500),
+            'brand_id' => $this->brandId($first['Marka'] ?? '', $vendorId), 'model' => $model, 'short_description' => mb_substr($first['Kısa açıklama'] ?? '', 0, 500),
             'description' => nl2br(e($first['Açıklama'] ?? '')), 'price' => $price, 'compare_price' => $compare > $price ? $compare : 0,
             'vat_rate' => in_array($vat, [0, 1, 10, 20], true) ? $vat : 20, 'stock' => max(0, (int) self::num($first['Stok'] ?? '0')), 'track_stock' => 1,
             'desi' => max(0, self::num($first['Desi'] ?? '0')), 'options' => $options, 'variants' => $variants,
@@ -266,7 +266,7 @@ final class BulkImport
         return ['created' => $created, 'error' => '', 'warnings' => $warnings];
     }
 
-    private function brandId(string $name): int
+    private function brandId(string $name, int $vendorId): int
     {
         $name = trim($name);
         if ($name === '') {
@@ -276,8 +276,8 @@ final class BulkImport
         $slug = slugify($name);
         $id = (int) $db->value('SELECT id FROM brands WHERE slug = ?', [$slug]);
         if (!$id) {
-            $id = (int) $db->insert('brands', ['name' => mb_substr($name, 0, 120), 'slug' => $slug, 'description' => '', 'active' => 1, 'created_at' => $db->now(), 'updated_at' => $db->now()]);
-            $this->app->events()->dispatch('brand.saved', ['id' => $id]);
+            // listede olmayan marka Rafımda onayına düşer; onaylanana kadar vitrinde marka olarak görünmez
+            $id = (int) $this->app->container->get('vendor.brands')->request($name, $vendorId);
         }
         return $id;
     }

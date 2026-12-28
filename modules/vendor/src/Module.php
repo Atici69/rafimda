@@ -49,6 +49,10 @@ final class Module extends BaseModule
         $c->set('vendor.mail', fn() => new VendorMail($app));
         $c->set('vendor.package_shipping', fn() => new PackageShipping($app));
         $c->set('vendor.locks', fn() => new ProductLocks($app));
+        $c->set('vendor.brands', fn() => new BrandRequests($app));
+        $c->set('vendor.alerts', fn() => new RiskAlerts($app));
+        $app->events()->on('product.price_changed', fn(array $p) => $app->container->get('vendor.alerts')->onPriceChanged($p));
+        $app->scheduler()->every('vendor.growth_alerts', 1440, fn() => $app->container->get('vendor.alerts')->scanGrowth());
         $c->set('vendor.invites', fn() => new Invites($app));
         $c->set('vendor.complaints', fn() => new Complaints($app));
         $c->set('vendor.security', fn() => new Security($app));
@@ -212,6 +216,14 @@ final class Module extends BaseModule
                 AND vo.invoice_path = '' AND vo.invoice_url = '' AND v.is_platform = 0 AND vo.shipped_at < ?", [date('Y-m-d H:i:s', time() - 3 * 86400)]);
             if ($noInv) {
                 $cards[] = ['label' => '3 günü geçen faturasız satıcı paketi', 'value' => (string) $noInv, 'url' => '/yonetim/komisyon-faturalari', 'tone' => 'warn', 'order' => 9];
+            }
+            $br = (int) $db->value('SELECT COUNT(*) FROM brands WHERE requested_by > 0 AND active = 0');
+            if ($br) {
+                $cards[] = ['label' => 'Marka talebi', 'value' => (string) $br, 'url' => '/yonetim/marka-talepleri', 'tone' => 'warn', 'order' => 8];
+            }
+            $al = (int) $db->value("SELECT COUNT(*) FROM vendor_alerts WHERE status = 'open'");
+            if ($al) {
+                $cards[] = ['label' => 'Risk uyarısı', 'value' => (string) $al, 'url' => '/yonetim/risk-uyarilari', 'tone' => 'warn', 'order' => 8];
             }
             $ba = (int) $db->value("SELECT COUNT(*) FROM brand_authorizations WHERE status = 'pending'");
             if ($ba) {
@@ -446,6 +458,9 @@ final class Module extends BaseModule
                 ['key' => 'vendor.ship_reminder_hours', 'label' => 'Kargo hatırlatması (son kargolama saatinden kaç saat önce)', 'type' => 'number', 'help' => 'Varsayılan: 6'],
                 ['key' => 'vendor.ship_reminder_sms', 'label' => 'Kargo hatırlatmasını SMS ile de gönder', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
                 ['key' => 'vendor.first_late_grace', 'label' => 'Satıcının ilk gecikmesi puana yazılmasın, yalnızca uyarı gitsin', 'type' => 'bool', 'help' => 'Varsayılan: açık'],
+                ['key' => 'vendor.brand_approval', 'label' => 'Satıcının yazdığı yeni marka onaydan sonra açılsın', 'type' => 'bool', 'default' => '1', 'help' => 'Açıkken listede olmayan marka Pazaryeri › Marka talepleri ekranında bekler; ürün bu sırada markasız görünür.'],
+                ['key' => 'vendor.alert_price_drop', 'label' => 'Ani fiyat düşüşü uyarısı (% düşüş)', 'type' => 'number', 'help' => 'Satıcı fiyatı bir seferde bu oranda ya da daha fazla düşürürse Risk uyarıları ekranına düşer. 0: kapalı. Varsayılan: 50'],
+                ['key' => 'vendor.alert_new_seller_sales', 'label' => 'Hızlı büyüyen yeni mağaza uyarısı (son 7 gün satış, TL)', 'type' => 'number', 'help' => 'Son 30 günde onaylanan mağaza 7 günde bu tutarı aşarsa uyarı. 0: kapalı. Varsayılan: 50000'],
                 ['key' => 'vendor.banned_words', 'label' => 'Yasaklı kelimeler (her satıra bir tane)', 'type' => 'textarea', 'help' => 'Satıcı ürün adında ya da açıklamasında geçerse ürün kaydedilmez (ör. replika, muadil, sahte). Onay listesinde de uyarı çıkar.'],
                 ['key' => 'vendor.review_moderation', 'label' => 'Yorumlu satıcı değerlendirmeleri yönetim onayından sonra yayınlansın', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) yorum Pazaryeri › Satıcı değerlendirmeleri ekranında bekler. Yorumsuz puan hemen sayılır.'],
                 ['key' => 'vendor.complaint_days', 'label' => 'Satıcının şikâyete yanıt süresi (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
@@ -565,6 +580,10 @@ final class Module extends BaseModule
         $r->get('/yonetim/kararlar', [AdminComplianceController::class, 'decisions'])->middleware('auth', 'perm:vendor.manage');
         $r->get('/yonetim/pazaryeri-raporlari', [AdminReportsController::class, 'index'])->middleware('auth', 'perm:vendor.payouts');
         $r->get('/satici-paneli/raporlar', [PanelReportsController::class, 'index'])->middleware('vendor', 'vendorperm:finance');
+        $r->get('/yonetim/marka-talepleri', [\Sp\Modules\Vendor\Admin\RiskController::class, 'brands'])->middleware('auth', 'perm:vendor.products');
+        $r->post('/yonetim/marka-talepleri/{id:int}', [\Sp\Modules\Vendor\Admin\RiskController::class, 'decideBrand'])->middleware('auth', 'perm:vendor.products');
+        $r->get('/yonetim/risk-uyarilari', [\Sp\Modules\Vendor\Admin\RiskController::class, 'alerts'])->middleware('auth', 'perm:vendor.manage');
+        $r->post('/yonetim/risk-uyarilari/{id:int}/kapat', [\Sp\Modules\Vendor\Admin\RiskController::class, 'closeAlert'])->middleware('auth', 'perm:vendor.manage');
         $r->group('/yonetim/marka-yetkileri', ['auth', 'perm:vendor.products'], function (Router $r) {
             $r->get('', [AdminComplianceController::class, 'brands']);
             $r->post('/koruma', [AdminComplianceController::class, 'restrictBrand']);
@@ -684,6 +703,8 @@ final class Module extends BaseModule
             ['label' => 'Satıcılar', 'url' => '/yonetim/saticilar', 'icon' => 'store', 'permission' => 'vendor.manage', 'order' => 20, 'group' => 'Pazaryeri'],
             ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Marka yetkileri', 'url' => '/yonetim/marka-yetkileri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],
+            ['label' => 'Marka talepleri', 'url' => '/yonetim/marka-talepleri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 27, 'group' => 'Pazaryeri'],
+            ['label' => 'Risk uyarıları', 'url' => '/yonetim/risk-uyarilari', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Pazaryeri raporları', 'url' => '/yonetim/pazaryeri-raporlari', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Karar kayıtları', 'url' => '/yonetim/kararlar', 'icon' => 'file', 'permission' => 'vendor.manage', 'order' => 29, 'group' => 'Pazaryeri'],
             ['label' => 'Satıcı değerlendirmeleri', 'url' => '/yonetim/satici-degerlendirmeleri', 'icon' => 'star', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],

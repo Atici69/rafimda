@@ -499,6 +499,9 @@ final class Catalog
 
         $event = $before ? 'product.updated' : 'product.created';
         $this->app->events()->dispatch($event, ['id' => $id, 'sku' => $row['sku'] ?? null]);
+        if ($before && isset($row['price']) && abs((float) $before['price'] - (float) $row['price']) > 0.004) {
+            $this->app->events()->dispatch('product.price_changed', ['id' => $id, 'old' => (float) $before['price'], 'new' => (float) $row['price']]);
+        }
         if ($before && isset($row['stock']) && (int) $before['stock'] !== (int) $row['stock']) {
             $this->app->events()->dispatch('product.stock_changed', ['id' => $id, 'stock' => (int) $row['stock'], 'delta' => (int) $row['stock'] - (int) $before['stock'], 'reason' => 'manual']);
         }
