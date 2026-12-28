@@ -64,8 +64,10 @@ final class AdminController extends BaseAdmin
 
     public function reviews(Request $r): Response
     {
-        $status = in_array($r->str('durum'), ['pending', 'approved', 'rejected'], true) ? $r->str('durum') : 'pending';
-        $rows = $this->app->db()->all('SELECT r.*, p.name AS product_name FROM product_reviews r LEFT JOIN products p ON p.id = r.product_id WHERE r.status = ? ORDER BY r.id DESC LIMIT 200', [$status]);
+        $status = in_array($r->str('durum'), ['pending', 'approved', 'rejected', 'reported'], true) ? $r->str('durum') : 'pending';
+        $rows = $status === 'reported'
+            ? $this->app->db()->all("SELECT r.*, p.name AS product_name FROM product_reviews r LEFT JOIN products p ON p.id = r.product_id WHERE r.reports > 0 AND r.status <> 'rejected' ORDER BY r.reports DESC, r.id DESC LIMIT 200")
+            : $this->app->db()->all('SELECT r.*, p.name AS product_name FROM product_reviews r LEFT JOIN products p ON p.id = r.product_id WHERE r.status = ? ORDER BY r.id DESC LIMIT 200', [$status]);
         return $this->page('marketing::admin/reviews', 'Yorumlar', ['rows' => $rows, 'status' => $status]);
     }
 
