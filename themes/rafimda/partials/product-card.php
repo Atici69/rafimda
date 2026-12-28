@@ -22,11 +22,15 @@ $free = $store->freeShippingLimit();
         <?php if ($disc >= 3): ?><span class="badge b-sale">%<?= $disc ?> indirim</span><?php endif; ?>
         <?php if ($p['item_condition'] === 'used'): ?><span class="badge b-used">İkinci el</span><?php elseif ($p['item_condition'] === 'refurbished'): ?><span class="badge b-used">Yenilenmiş</span><?php endif; ?>
         <?php if ($free > 0 && (float) $p['price'] >= $free): ?><span class="badge b-ship">Ücretsiz kargo</span><?php endif; ?>
+        <?php if ($inStock): foreach ((array) app()->events()->filter('storefront.card_badges', [], ['product' => $p]) as $bd): ?><span class="badge <?= e((string) ($bd['class'] ?? '')) ?>"><?= e((string) $bd['label']) ?></span><?php endforeach; endif; ?>
     </div>
     <button class="fav" type="button" aria-label="Favorilere ekle" data-fav="<?= (int) $p['id'] ?>"><?= ic('heart', 18) ?></button>
     <div class="card-body">
         <?php if (!empty($p['brand_name'])): ?><span class="card-brand"><?= e($p['brand_name']) ?></span><?php endif; ?>
         <a class="card-title" href="<?= e($url) ?>"><?= e($p['name']) ?></a>
+        <?php if ((int) ($p['review_count'] ?? 0) > 0): $avg = round((float) $p['rating'], 1); ?>
+            <span class="card-rating" aria-label="<?= e(str_replace('.', ',', (string) $avg)) ?> yıldız, <?= (int) $p['review_count'] ?> değerlendirme"><span class="stars" aria-hidden="true"><?= str_repeat('★', (int) round($avg)) . str_repeat('☆', 5 - (int) round($avg)) ?></span> <?= e(str_replace('.', ',', (string) $avg)) ?> (<?= (int) $p['review_count'] ?>)</span>
+        <?php endif; ?>
         <?php $low = $store->lowStockLimit(); if ($low > 0 && $inStock && $p['track_stock'] && (int) $p['stock'] > 0 && (int) $p['stock'] <= $low): ?><span class="stock-low">Son <?= (int) $p['stock'] ?> ürün</span><?php endif; ?>
         <div class="price <?= $disc ? 'sale' : '' ?>">
             <?php if ($disc): ?><s><?= e(money(Catalog::comparePrice($p))) ?></s><?php endif; ?>

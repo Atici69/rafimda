@@ -20,6 +20,14 @@ final class Module extends BaseModule
         $view = fn(string $name, array $data = []): string => $app->view()->render('growth::' . $name, $data);
 
         // ---- satıcıya sor: ürün sayfasında sekme
+        // başlık altında soru sayısı
+        $ev->on('storefront.product_summary', function (array $items, array $ctx) use ($app) {
+            $n = (int) $app->db()->value("SELECT COUNT(*) FROM product_questions WHERE product_id = ? AND status = 'answered' AND public = 1", [(int) $ctx['product']['id']]);
+            if ($n > 0) {
+                $items[] = '<a href="#t-questions" data-tab-link="t-questions">' . $n . ' soru-cevap</a>';
+            }
+            return $items;
+        });
         $ev->on('storefront.product_tabs', function (array $tabs, array $ctx) use ($g, $view, $app) {
             $p = $ctx['product'];
             $qs = $g()->publicQuestions((int) $p['id']);

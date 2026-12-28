@@ -61,19 +61,19 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Marka filtresi (aramalı, popüler markalar üstte) | İkisi | Kısmen (marka var, arama kutusu yok) | Küçük | Açılış |
-| Fiyat aralığı: elle ve hazır aralıklar | İkisi | Kısmen (elle var) | Küçük | Açılış |
+| Marka filtresi (aramalı, popüler markalar üstte) | İkisi | Kısmen ✓ (PR #12: 8’den çok markada arama kutusu) | Küçük | Açılış |
+| Fiyat aralığı: elle ve hazır aralıklar | İkisi | ✓ Var (PR #12: listedeki fiyatlardan 4 hazır aralık) | Küçük | Açılış |
 | Kategoriye özel özellik filtreleri (renk, beden, ebat, materyal, emiş gücü…) | İkisi | ✓ Var (PR #2) | Büyük | Açılış |
 | Filtre içinde arama ve “popüler filtreler” | Hepsiburada | Yok | Küçük | Sonra |
-| Ürün puanı filtresi (4,5+, 4+, 3+) | İkisi | Yok | Küçük | Açılış |
-| Satıcı filtresi ve satıcı tipi (resmi, başarılı, yetkili satıcı) | İkisi | Yok | Küçük | Açılış |
-| Kargo bedava, hızlı teslimat, yarın kargoda filtreleri | İkisi | Yok | Küçük | Açılış |
+| Ürün puanı filtresi (4,5+, 4+, 3+) | İkisi | ✓ Var (PR #12) | Küçük | Açılış |
+| Satıcı filtresi ve satıcı tipi (resmi, başarılı, yetkili satıcı) | İkisi | Kısmen ✓ (PR #12: satıcı filtresi puanla; satıcı tipi yok) | Küçük | Açılış |
+| Kargo bedava, hızlı teslimat, yarın kargoda filtreleri | İkisi | ✓ Var (PR #12: kargo bedava, hızlı kargo = 1 iş gününde kargoda) | Küçük | Açılış |
 | Kuponlu, kampanyalı, fırsatlı, flaş, çok al az öde, birlikte al filtreleri | Trendyol | Yok | Küçük | Sonra |
 | Fiyat geçmişi filtresi (son 10/14/30/90 günün en düşüğü) | Trendyol | Yok (fiyat geçmişi tutulmuyor) | Orta | Sonra |
 | Fotoğraflı yorumlu, videolu, yeni ürün filtreleri | Trendyol | Yok | Küçük | Sonra |
 | Hediye paketine uygun, kurumsal faturaya uygun, toplu satışa uygun | Trendyol | Yok | Küçük | Sonra |
 | Yalnızca stoktakiler | — | Var | — | — |
-| Seçili filtreleri üstte etiket olarak gösterme ve tek tek kaldırma | İkisi | Kısmen (temizle düğmesi var) | Küçük | Açılış |
+| Seçili filtreleri üstte etiket olarak gösterme ve tek tek kaldırma | İkisi | ✓ Var (PR #12) | Küçük | Açılış |
 | Filtreli sayfaların kendi adresi ve SEO başlığı (marka + kategori sayfası) | İkisi | Kısmen | Orta | Sonra |
 
 ### Liste sayfası ve ürün kartı
@@ -82,10 +82,10 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 |---|---|---|---|---|
 | Sıralama: önerilen, en düşük, en yüksek fiyat, en yeniler, en çok satan | İkisi | Var | — | — |
 | Sıralama: en favoriler, en çok değerlendirilen, birim fiyata göre artan | Trendyol | Yok | Küçük | Sonra |
-| Kartta puan ve yorum sayısı, fotoğraflı yorum işareti | İkisi | Kısmen (puan var) | Küçük | Açılış |
+| Kartta puan ve yorum sayısı, fotoğraflı yorum işareti | İkisi | Kısmen ✓ (PR #12: puan ve yorum sayısı; fotoğraflı yorum işareti yok) | Küçük | Açılış |
 | Kartta “sepette %X indirim”, kupon fırsatı, “2 adede %5”, “2. ürün %2” rozetleri | Trendyol | Yok | Orta | Sonra |
 | Kartta üyelik fiyatı (“Plus ile …”) | Trendyol | Yok | Küçük | İleride |
-| Kartta “yarın kargoda”, “bugün kargoda”, kargo bedava etiketi | İkisi | Yok | Küçük | Açılış |
+| Kartta “yarın kargoda”, “bugün kargoda”, kargo bedava etiketi | İkisi | ✓ Var (PR #12: “Hızlı kargo” ve “Ücretsiz kargo” rozetleri) | Küçük | Açılış |
 | Kartta renk seçeneği sayısı | Trendyol | Yok | Küçük | Sonra |
 | Kartta favori kalbi ve “listene ekle” | İkisi | Kısmen (favori var) | Küçük | Açılış |
 | Kartta sosyal kanıt: “16,1B kişi favoriledi”, “3 günde 712 kişi ekledi” | Trendyol | Yok | Küçük | Sonra |
@@ -93,7 +93,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Kartta “son 30 günün en düşük fiyatı” etiketi | Trendyol | Yok | Küçük | Sonra |
 | Kartta birim fiyat (“258 TL/adet”) | Trendyol | Yok | Küçük | Açılış |
 | Kartta taksit bilgisi (“peşin fiyatına 9 x …”) | Hepsiburada | Yok | Küçük | Sonra |
-| Kartta doğrudan “sepete ekle” | Hepsiburada | Kısmen | Küçük | Açılış |
+| Kartta doğrudan “sepete ekle” | Hepsiburada | ✓ Var | Küçük | Açılış |
 | Kartta flaş ürün geri sayımı | Trendyol | Kısmen (fırsat alanında var) | Küçük | Sonra |
 | Listede sponsorlu mağaza bandı (“Mağazaya git”, sponsorlu etiketi) | Trendyol | Yok | Orta | İleride |
 | Kategori sayfasında SEO metni ve sık sorulan sorular | Hepsiburada | Kısmen (SEO modülü var) | Küçük | Sonra |
@@ -109,7 +109,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 |---|---|---|---|---|
 | Kategori yolu (breadcrumb), görsel galerisi, küçük resimler | İkisi | Var | — | — |
 | Ürün videosu | İkisi | Yok | Küçük | Sonra |
-| Başlık altında puan, yorum sayısı, soru sayısı, fotoğraflı yorum işareti | İkisi | Kısmen | Küçük | Açılış |
+| Başlık altında puan, yorum sayısı, soru sayısı, fotoğraflı yorum işareti | İkisi | Kısmen ✓ (PR #12: puan, yorum ve soru sayısı, sekmeye götürür) | Küçük | Açılış |
 | Liste fiyatı, üstü çizili fiyat, sepette fiyat ayrımı | İkisi | Kısmen (indirimli fiyat var, “sepette” fiyatı yok) | Orta | Sonra |
 | Üyelik fiyatı gösterimi | Trendyol | Yok | Küçük | İleride |
 | Kampanya rozetleri ve geri sayım (sepette indirim, 2+ ürüne indirim) | Trendyol | Yok | Orta | Sonra |

@@ -246,6 +246,15 @@ class StoreController extends Controller
         if ($r->str('kondisyon') !== '' && empty($base['condition'])) {
             $f['condition'] = $r->str('kondisyon');
         }
+        if (in_array($r->str('puan'), ['3', '4', '4.5'], true)) {
+            $f['rating_min'] = (float) $r->str('puan');
+        }
+        $freeLimit = setting_float('store.free_shipping_limit');
+        if ($r->str('kargo') === 'bedava' && $freeLimit > 0) {
+            $f['free_shipping_over'] = $freeLimit;
+        }
+        // modüllerin filtreleri (ör. pazaryeri: ?satici[]=3, ?hizli=1)
+        $f = (array) $this->app->events()->filter('storefront.listing_filters', $f, ['query' => $r->query, 'base' => $base]);
         // kategori sayfasında kategorinin özellik filtreleri (?oz[renk][]=kirmizi)
         $attrFacets = [];
         if (!empty($base['category']) && $this->app->container->has('catalog.attributes')) {
@@ -268,8 +277,12 @@ class StoreController extends Controller
         // Filtre panelindeki markalar: bu listedeki ürünlerin markaları
         $facetBase = $base;
         unset($facetBase['brand']);
-        $brandFacet = $this->brandFacet($facetBase);
+        $facetRows = $this->catalog()->query($facetBase + ['active' => true], 1, 200)['rows'];
+        $brandFacet = $this->brandFacet($facetRows);
         $filtered = (bool) array_diff_key($r->query, ['q' => 1, 'bolum' => 1]);   // marka sayfası başlıkları dizine girer
+        $extraFacets = (array) $this->app->events()->filter('storefront.listing_facets', [], ['query' => $r->query, 'base' => $facetBase, 'rows' => $facetRows]);
+        $chips = $this->filterChips($r->query, $brandFacet, $attrFacets, $freeLimit);
+        $chips = (array) $this->app->events()->filter('storefront.listing_chips', $chips, ['query' => $r->query]);
         return $this->view('listing', $result + $extra + [
             'title' => !empty($extra['auto_seo']) ? Seo::listingTitle($title, (string) ($extra['seo_title'] ?? '')) : (($extra['seo_title'] ?? '') ?: $title),
             'heading' => $title,
@@ -279,6 +292,10 @@ class StoreController extends Controller
             'noindex' => !empty($extra['noindex']) || $filtered,
             'brandFacet' => $brandFacet,
             'attrFacets' => $attrFacets,
+            'extraFacets' => $extraFacets,
+            'filterChips' => $chips,
+            'pricePresets' => self::pricePresets(array_map(fn($p) => (float) $p['price'], $facetRows)),
+            'freeShippingLimit' => $freeLimit,
             'selectedBrands' => $brands,
             'sort' => $f['sort'],
             'query' => $r->query,
@@ -287,13 +304,108 @@ class StoreController extends Controller
     }
 
     /** @param array<string, mixed> $f @return list<array<string, mixed>> */
-    private function brandFacet(array $f): array
+    private function brandFacet(array $rows): array
     {
-        $res = $this->catalog()->query($f + ['active' => true], 1, 200);
-        $ids = array_unique(array_filter(array_map(fn($p) => (int) $p['brand_id'], $res['rows'])));
+        $ids = array_unique(array_filter(array_map(fn($p) => (int) $p['brand_id'], $rows)));
         if (!$ids) {
             return [];
         }
         return $this->app->db()->all('SELECT id, name FROM brands WHERE id IN (' . implode(',', $ids) . ') ORDER BY name');
+    }
+
+    /**
+     * Seçili filtreler: her biri kaldırma bağlantısıyla (üstte etiket olarak gösterilir).
+     * @return list<array{label: string, url: string}>
+     */
+    private function filterChips(array $query, array $brandFacet, array $attrFacets, float $freeLimit): array
+    {
+        $chips = [];
+        $without = function (string $key, ?string $value = null, ?string $sub = null) use ($query): string {
+            $q = $query;
+            unset($q['sayfa']);
+            if ($sub !== null) {
+                $q[$key][$sub] = array_values(array_diff((array) ($q[$key][$sub] ?? []), [$value]));
+                if (!$q[$key][$sub]) {
+                    unset($q[$key][$sub]);
+                }
+            } elseif ($value !== null) {
+                $q[$key] = array_values(array_diff((array) ($q[$key] ?? []), [$value]));
+                if (!$q[$key]) {
+                    unset($q[$key]);
+                }
+            } else {
+                unset($q[$key]);
+            }
+            return '?' . http_build_query($q);
+        };
+        $brandNames = array_column($brandFacet, 'name', 'id');
+        foreach ((array) ($query['marka'] ?? []) as $b) {
+            if (isset($brandNames[(int) $b])) {
+                $chips[] = ['label' => (string) $brandNames[(int) $b], 'url' => $without('marka', (string) $b)];
+            }
+        }
+        foreach ($attrFacets as $fc) {
+            $slug = (string) $fc['attribute']['slug'];
+            $names = array_column($fc['values'], 'value', 'slug');
+            foreach ((array) ($query['oz'][$slug] ?? []) as $v) {
+                if (is_string($v) && isset($names[$v])) {
+                    $chips[] = ['label' => $fc['attribute']['name'] . ': ' . $names[$v], 'url' => $without('oz', $v, $slug)];
+                }
+            }
+        }
+        $min = is_scalar($query['min'] ?? null) ? trim((string) $query['min']) : '';
+        $max = is_scalar($query['max'] ?? null) ? trim((string) $query['max']) : '';
+        if ($min !== '' || $max !== '') {
+            $q = $query;
+            unset($q['min'], $q['max'], $q['sayfa']);
+            $chips[] = ['label' => ($min !== '' ? $min : '0') . ' – ' . ($max !== '' ? $max : '…') . ' TL', 'url' => '?' . http_build_query($q)];
+        }
+        if (in_array($query['puan'] ?? '', ['3', '4', '4.5'], true)) {
+            $chips[] = ['label' => str_replace('.', ',', (string) $query['puan']) . ' yıldız ve üstü', 'url' => $without('puan')];
+        }
+        if (($query['kargo'] ?? '') === 'bedava' && $freeLimit > 0) {
+            $chips[] = ['label' => 'Kargo bedava', 'url' => $without('kargo')];
+        }
+        if (($query['stok'] ?? '') === '1') {
+            $chips[] = ['label' => 'Stoktakiler', 'url' => $without('stok')];
+        }
+        $cond = is_scalar($query['kondisyon'] ?? null) ? (string) $query['kondisyon'] : '';
+        if ($cond !== '' && isset(Catalog::CONDITIONS[$cond])) {
+            $chips[] = ['label' => Catalog::CONDITIONS[$cond], 'url' => $without('kondisyon')];
+        }
+        return $chips;
+    }
+
+    /**
+     * Listedeki fiyatlardan 4 hazır fiyat aralığı (çeyrekler, yuvarlanmış).
+     * @param list<float> $prices
+     * @return list<array{min: int, max: int}>
+     */
+    public static function pricePresets(array $prices): array
+    {
+        $prices = array_values(array_filter($prices, fn($x) => $x > 0));
+        if (count($prices) < 8) {
+            return [];
+        }
+        sort($prices);
+        $nice = function (float $v): int {
+            $mag = 10 ** max(0, (int) floor(log10(max(1, $v))) - 1);
+            return (int) (round($v / $mag) * $mag);
+        };
+        $cuts = [];
+        foreach ([0.25, 0.5, 0.75] as $q) {
+            $cuts[] = $nice($prices[(int) floor($q * (count($prices) - 1))]);
+        }
+        $cuts = array_values(array_unique(array_filter($cuts)));
+        $out = [];
+        $prev = 0;
+        foreach ($cuts as $c) {
+            if ($c > $prev) {
+                $out[] = ['min' => $prev, 'max' => $c];
+                $prev = $c;
+            }
+        }
+        $out[] = ['min' => $prev, 'max' => 0];
+        return count($out) >= 2 ? $out : [];
     }
 }

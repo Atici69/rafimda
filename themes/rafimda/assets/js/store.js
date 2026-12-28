@@ -34,6 +34,13 @@
     }));
   });
 
+  // Başlık altındaki "değerlendirme" ve "soru" bağlantıları ilgili sekmeyi açar
+  document.addEventListener('click', (e) => {
+    const l = e.target.closest('[data-tab-link]');
+    const btn = l && document.querySelector('[data-tab="' + l.dataset.tabLink + '"]');
+    if (btn) { e.preventDefault(); btn.click(); btn.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  });
+
   // Mobil menü ve filtre çekmecesi
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-open]');
@@ -230,3 +237,14 @@ document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-confirm]');
   if (c && !window.confirm(c.dataset.confirm)) { e.preventDefault(); }
 });
+
+// filtre panelinde marka arama: yazılan harflere uymayan markaları gizler
+document.addEventListener('input', (e) => {
+    const box = e.target.closest('[data-facet-search]');
+    if (!box) return;
+    const q = box.value.toLocaleLowerCase('tr').trim();
+    box.closest('section').querySelectorAll('[data-facet-item]').forEach((el) => {
+        el.hidden = q !== '' && !el.dataset.facetItem.includes(q);
+    });
+});
+

@@ -201,6 +201,83 @@ final class Module extends BaseModule
             $o['grand_total'] = round($own - $o['discount_total'] + $o['shipping_total'] + (float) ($o['fee_total'] ?? 0), 2);
             return [$o, $mine];
         });
+        // vitrin filtreleri: satıcı (?satici[]=3) ve hızlı kargo (?hizli=1: 1 iş gününde kargoda)
+        $ev->on('storefront.listing_filters', function (array $f, array $ctx) {
+            $ids = array_values(array_filter(array_map('intval', (array) ($ctx['query']['satici'] ?? []))));
+            if ($ids && empty($ctx['base']['vendor'])) {
+                $f['vendors'] = array_slice($ids, 0, 20);
+            }
+            if (($ctx['query']['hizli'] ?? '') === '1') {
+                $f['max_ship_days'] = 1;
+            }
+            return $f;
+        });
+        $ev->on('catalog.query_conditions', function (array $pair, array $f) {
+            [$where, $p] = $pair;
+            if (!empty($f['vendors'])) {
+                $where[] = 'p.vendor_id IN (' . implode(',', array_map('intval', (array) $f['vendors'])) . ')';
+            }
+            if (!empty($f['max_ship_days'])) {
+                $where[] = '(CASE WHEN p.ship_days > 0 THEN p.ship_days ELSE COALESCE((SELECT sv.ship_days FROM vendors sv WHERE sv.id = p.vendor_id), 2) END) <= :msd';
+                $p['msd'] = max(1, (int) $f['max_ship_days']);
+            }
+            return [$where, $p];
+        });
+        $ev->on('storefront.listing_facets', function (array $facets, array $ctx) use ($app) {
+            $q = $ctx['query'];
+            $html = '<section><h3>Kargo</h3><label><input type="checkbox" name="hizli" value="1"' . (($q['hizli'] ?? '') === '1' ? ' checked' : '') . '> Hızlı kargo (1 iş gününde kargoda)</label></section>';
+            if (empty($ctx['base']['vendor'])) {
+                $count = [];
+                foreach ($ctx['rows'] as $row) {
+                    $vid = (int) ($row['vendor_id'] ?? 0);
+                    $count[$vid] = ($count[$vid] ?? 0) + 1;
+                }
+                unset($count[0]);
+                if (count($count) > 1) {
+                    $sel = array_map('intval', (array) ($q['satici'] ?? []));
+                    $vendors = $app->db()->all('SELECT id, name, score FROM vendors WHERE id IN (' . implode(',', array_keys($count)) . ") AND status = 'approved' ORDER BY name");
+                    $html .= '<section class="facet-seller"><h3>Satıcı</h3><div class="facet-list">';
+                    foreach ($vendors as $v) {
+                        $html .= '<label><input type="checkbox" name="satici[]" value="' . (int) $v['id'] . '"' . (in_array((int) $v['id'], $sel, true) ? ' checked' : '') . '> '
+                            . e($v['name']) . ($v['score'] !== null ? ' <span class="muted">' . e(Scores::format((float) $v['score'])) . '</span>' : '') . '</label>';
+                    }
+                    $html .= '</div></section>';
+                }
+            }
+            $facets[] = $html;
+            return $facets;
+        });
+        $ev->on('storefront.listing_chips', function (array $chips, array $ctx) use ($app) {
+            $q = $ctx['query'];
+            unset($q['sayfa']);
+            $ids = array_values(array_filter(array_map('intval', (array) ($q['satici'] ?? []))));
+            if ($ids) {
+                foreach ($app->db()->all('SELECT id, name FROM vendors WHERE id IN (' . implode(',', array_slice($ids, 0, 20)) . ')') as $v) {
+                    $qq = $q;
+                    $qq['satici'] = array_values(array_diff(array_map('intval', (array) $q['satici']), [(int) $v['id']]));
+                    if (!$qq['satici']) {
+                        unset($qq['satici']);
+                    }
+                    $chips[] = ['label' => 'Satıcı: ' . $v['name'], 'url' => '?' . http_build_query($qq)];
+                }
+            }
+            if (($q['hizli'] ?? '') === '1') {
+                $qq = $q;
+                unset($qq['hizli']);
+                $chips[] = ['label' => 'Hızlı kargo', 'url' => '?' . http_build_query($qq)];
+            }
+            return $chips;
+        });
+        $days = null;   // istek başına bir kez okunur
+        $ev->on('storefront.card_badges', function (array $badges, array $ctx) use ($app, &$days) {
+            $days ??= array_column($app->db()->all('SELECT id, ship_days FROM vendors'), 'ship_days', 'id');
+            $p = $ctx['product'];
+            $d = (int) ($p['ship_days'] ?? 0) > 0 ? (int) $p['ship_days'] : (int) ($days[(int) ($p['vendor_id'] ?? 0)] ?? 2);
+            if ($d <= 1) {
+                $badges[] = ['label' => 'Hızlı kargo', 'class' => 'b-fast'];
+            }
+            return $badges;
+        });
         // satıcı puanı her gün yeniden hesaplanır
         $app->scheduler()->every('vendor.scores', 1440, fn() => $app->container->get('vendor.scores')->refreshAll());
         // satıcıya sor: soru ürünün satıcısına düşer; Rafımda dışı satıcının sorusu yönetime e-posta olarak gitmez
