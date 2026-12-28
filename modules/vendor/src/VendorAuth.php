@@ -57,6 +57,12 @@ final class VendorAuth
         return $u;
     }
 
+    /** Her istekte giriş bilgisi yeniden okunur (ör. mağaza bu arada onaylanmış ya da askıya alınmış olabilir). */
+    public function forget(): void
+    {
+        $this->user = false;
+    }
+
     public function logout(): void
     {
         $this->app->session()->forget(self::SESSION_KEY);

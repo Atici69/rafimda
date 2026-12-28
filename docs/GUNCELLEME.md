@@ -15,6 +15,12 @@ Yeni sürüm bir zip dosyası (ya da GitHub'daki `develop`/`main` dalı) olarak 
 5. **Kontrol edin:** ana sayfa, bir ürün sayfası, sepet, panel. Sistem › Sistem durumu sayfasında hata olmamalı.
 6. Bakım modunu kapatın.
 
+## Satıcı katmanı (pazaryeri) güncellemesi
+
+Bu güncelleme yeni bir modül (`modules/vendor`) ekler ve `products` ile `order_items` tablolarına sütun ekler.
+4. adımdaki **Veritabanı güncellemelerini uygula** modülü kendiliğinden kurar: Rafımda'nın kendi mağazası açılır ve var olan
+bütün ürünler bu mağazaya bağlanır. Sonra Sistem › Ayarlar › Pazaryeri bölümünü doldurun ([PAZARYERI.md](PAZARYERI.md)).
+
 ## Geri dönüş
 
 Bir sorun olursa:

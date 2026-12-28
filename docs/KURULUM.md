@@ -72,6 +72,11 @@ Sırayla:
 9. **Medya › Filigran ayarları:** isterseniz ürün görsellerine filigranı açın.
 10. **Sistem › Yedekler:** otomatik yedek varsayılan olarak günde bir; ilk yedeği elle alın.
 11. **Sistem › Kullanıcılar ve roller:** başka çalışan varsa kendi hesabını açın, yalnızca gereken yetkileri verin.
+12. **Pazaryeri (satıcılar):** Sistem › Ayarlar › **Pazaryeri** bölümünde komisyon (varsayılan %10), hakediş bekleme süresi (15 gün),
+    Rafımda anlaşmalı kargo firması ve **kargo anlaşma kodu**, paket başına kargo bedeli ve davet ödüllerini kontrol edin.
+    **Vitrin › Sayfalar**'da `satici-sozlesmesi` adresli bir sayfa açıp satıcı sözleşmesini yazın (başvuru formu bu sayfaya bağlanır).
+    Kategori bazlı oranlar: **Pazaryeri › Komisyon oranları**. Satıcı başvuru adresi: `https://alanadiniz/satici-ol`,
+    satıcı paneli: `https://alanadiniz/satici-paneli`. Ayrıntılar: [PAZARYERI.md](PAZARYERI.md).
 
 ## Sorun giderme
 

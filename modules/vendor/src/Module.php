@@ -57,6 +57,7 @@ final class Module extends BaseModule
         });
 
         $ev = $app->events();
+        $ev->on('http.request', fn() => $app->container->has('vendor.auth') ? $app->container->get('vendor.auth')->forget() : null);
 
         // Satıcısı belirtilmeden eklenen ürünler (yönetim paneli, XML/Excel aktarımı) Rafımda'nın kendi mağazasına aittir
         $ev->on('product.created', function (array $p) use ($app) {

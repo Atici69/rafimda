@@ -83,7 +83,9 @@ abstract class TestCase
         }
         [$p, $q] = array_pad(explode('?', $path, 2), 2, '');
         parse_str($q, $query);
-        return $this->app->handle(new Request($method, $p, $query, $post, $server + ['REMOTE_ADDR' => '127.0.0.1'], $files, [], $body));
+        $res = $this->app->handle(new Request($method, $p, $query, $post, $server + ['REMOTE_ADDR' => '127.0.0.1'], $files, [], $body));
+        if ($res->status >= 500 && getenv('SP_DEBUG')) { fwrite(STDERR, "\n$method $path: " . substr(strip_tags($res->body), 0, 1200) . "\n"); }
+        return $res;
     }
 
     /** Gerçek bir PNG üretir (GD) ve $_FILES biçiminde döndürür. @return array<string, mixed> */

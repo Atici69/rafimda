@@ -108,6 +108,8 @@ Sık kullanılanlar:
 | `admin.dashboard.cards`, `admin.dashboard.warnings`, `admin.settings.sections` | Panel |
 | `storefront.section_types`, `storefront.sitemap_urls`, `storefront.product_tabs`, `storefront.head`, `storefront.body_end` | Vitrin |
 | `profit.order_costs` | Kâr-zarar hesabına gider ekleme |
+| `vendor.applied`, `vendor.approved`, `vendor.order_status` | Pazaryeri: satıcı başvurusu, onayı, paket (alt sipariş) durumu ([PAZARYERI.md](PAZARYERI.md)) |
+| `shop.restock_item` | İptalde bir sipariş satırının stoğu geri eklensin mi (pazaryerinde daha önce iptal edilen paket için hayır) |
 
 Bütün olay adlarının listesi: `grep -rhoE "(dispatch|filter)\('[a-z_.]+'" core modules`.
 
