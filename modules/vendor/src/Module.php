@@ -25,6 +25,7 @@ use Sp\Modules\Vendor\Panel\StaffController;
 use Sp\Modules\Vendor\Panel\StoreSettingsController;
 use Sp\Modules\Vendor\Panel\SecurityController as PanelSecurityController;
 use Sp\Modules\Vendor\Panel\BulkController;
+use Sp\Modules\Vendor\Panel\ReturnsController as PanelReturnsController;
 use Sp\Modules\Vendor\Admin\ReconciliationController;
 
 final class Module extends BaseModule
@@ -42,6 +43,7 @@ final class Module extends BaseModule
         $c->set('vendor.complaints', fn() => new Complaints($app));
         $c->set('vendor.security', fn() => new Security($app));
         $c->set('vendor.bulk', fn() => new BulkImport($app));
+        $c->set('vendor.cancel', fn() => new Cancellations($app));
         $c->set('vendor.reconciliation', fn() => new Reconciliation($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
@@ -159,6 +161,23 @@ final class Module extends BaseModule
             return $cards;
         });
         $app->scheduler()->every('vendor.vacations', 60, fn() => $app->container->get('vendors')->endExpiredVacations());
+        // satıcının süresi içinde yanıtlamadığı iade talepleri kendiliğinden onaylanır
+        $app->scheduler()->every('vendor.return_auto', 30, fn() => self::autoApproveReturns($app));
+        $ev->on('return.requested', function (array $p) use ($app) {
+            $rr = $app->db()->first('SELECT rr.*, oi.name, oi.vendor_id, v.email, v.is_platform, o.number FROM return_requests rr JOIN order_items oi ON oi.id = rr.order_item_id
+                JOIN vendors v ON v.id = oi.vendor_id JOIN orders o ON o.id = rr.order_id WHERE rr.id = ?', [(int) $p['id']]);
+            if ($rr && !$rr['is_platform']) {
+                $app->container->get('vendor.mail')->send((string) $rr['email'], 'Yeni ' . ($rr['type'] === 'exchange' ? 'değişim' : 'iade') . ' talebi: ' . $rr['number'], 'return-new',
+                    ['number' => $rr['number'], 'item' => $rr['name'], 'type' => $rr['type'], 'reason' => $rr['reason'], 'hours' => Panel\ReturnsController::autoHours()]);
+            }
+        });
+        $ev->on('shop.order_page.boxes', function (array $boxes, array $ctx) use ($app) {
+            $items = $app->container->get('vendor.cancel')->cancellable((int) $ctx['order']['id']);
+            if ($items && !in_array($ctx['order']['status'], ['cancelled', 'refunded'], true)) {
+                $boxes[] = $app->view()->render('vendor::store/cancel-box', ['o' => $ctx['order'], 'items' => $items]);
+            }
+            return $boxes;
+        });
         $ev->on('admin.settings.sections', function (array $sections) use ($app) {
             $sections[] = ['title' => 'Pazaryeri', 'fields' => [
                 ['key' => 'vendor.commission_default', 'label' => 'Varsayılan komisyon oranı (%)', 'type' => 'number', 'help' => 'Kategori ya da ürün için ayrı oran yoksa kullanılır. Varsayılan: 10. Kategori oranları: Pazaryeri › Komisyon oranları'],
@@ -176,6 +195,7 @@ final class Module extends BaseModule
                 ['key' => 'vendor.invite_share_days', 'label' => 'Davet payı süresi (gün)', 'type' => 'number', 'help' => 'Davet edilen mağazanın onayından sonra. Varsayılan: 365 (ilk bir sene).'],
                 ['key' => 'vendor.transit_min', 'label' => 'Kargo süresi en az (iş günü)', 'type' => 'number', 'help' => 'Ürün sayfasındaki tahmini teslim tarihi için. Varsayılan: 1'],
                 ['key' => 'vendor.transit_max', 'label' => 'Kargo süresi en çok (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
+                ['key' => 'vendor.return_auto_hours', 'label' => 'Satıcının iade talebine yanıt süresi (saat)', 'type' => 'number', 'help' => 'Süre dolunca talep kendiliğinden onaylanır. Varsayılan: 48'],
                 ['key' => 'vendor.complaint_days', 'label' => 'Satıcının şikâyete yanıt süresi (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
                 ['key' => 'vendor.contract_version', 'label' => 'Satıcı sözleşmesi sürümü', 'type' => 'text', 'help' => 'Başvuruda onaylanan sözleşme sürümü olarak kaydedilir. Sözleşme metni: Sayfalar › satici-sozlesmesi'],
             ]];
@@ -190,6 +210,7 @@ final class Module extends BaseModule
         $r->post('/satici-ol', [ApplyController::class, 'submit'])->middleware('throttle:5,600');
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
         $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
+        $r->post('/siparis/{token}/iptal', [CustomerCancelController::class, 'cancel'])->middleware('throttle:10,600');
 
         // Satıcı paneli
         $r->get('/satici-paneli/giris', [AuthController::class, 'loginForm']);
@@ -226,6 +247,12 @@ final class Module extends BaseModule
             $r->get('', [OrdersController::class, 'index']);
             $r->get('/{id:int}', [OrdersController::class, 'show']);
             $r->post('/{id:int}', [OrdersController::class, 'update']);
+            $r->post('/{id:int}/kalem-iptal', [OrdersController::class, 'cancelItems']);
+        });
+        $r->group('/satici-paneli/iadeler', ['vendor', 'vendorperm:orders'], function (Router $r) {
+            $r->get('', [PanelReturnsController::class, 'index']);
+            $r->post('/{id:int}', [PanelReturnsController::class, 'update']);
+            $r->get('/{id:int}/foto/{n:int}', [PanelReturnsController::class, 'photo']);
         });
         $r->group('/satici-paneli/finans', ['vendor', 'vendorperm:finance'], function (Router $r) {
             $r->get('', [FinanceController::class, 'index']);
@@ -339,5 +366,17 @@ final class Module extends BaseModule
             ['label' => 'Günlük mutabakat', 'url' => '/yonetim/mutabakat', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Kargo desi tablosu', 'url' => '/yonetim/desi-tablosu', 'icon' => 'truck', 'permission' => 'vendor.payouts', 'order' => 25, 'group' => 'Pazaryeri'],
         ];
+    }
+
+    /** Satıcının süresi içinde yanıtlamadığı iade/değişim talepleri: kendiliğinden onay. @return int onaylanan */
+    public static function autoApproveReturns(App $app): int
+    {
+        $limit = date('Y-m-d H:i:s', time() - Panel\ReturnsController::autoHours() * 3600);
+        $rows = $app->db()->all("SELECT rr.id FROM return_requests rr JOIN order_items oi ON oi.id = rr.order_item_id JOIN vendors v ON v.id = oi.vendor_id
+            WHERE rr.status = 'requested' AND v.is_platform = 0 AND rr.created_at < ? ORDER BY rr.id LIMIT 200", [$limit]);
+        foreach ($rows as $r) {
+            \Sp\Modules\Shop\Returns::setStatus($app, (int) $r['id'], 'approved', 'Satıcı süresi içinde yanıt vermediği için talebiniz onaylandı.', true, 'auto');
+        }
+        return count($rows);
     }
 }

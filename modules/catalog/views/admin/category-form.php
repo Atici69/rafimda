@@ -10,6 +10,7 @@
         <label>Sıra<input name="sort" value="<?= (int) ($c['sort'] ?? 0) ?>"></label>
         <label class="check"><input type="checkbox" name="active" value="1" <?= ($c['active'] ?? 1) ? 'checked' : '' ?>> Aktif</label>
         <label class="check"><input type="checkbox" name="in_menu" value="1" <?= ($c['in_menu'] ?? 1) ? 'checked' : '' ?>> Menüde göster</label>
+        <?php if (array_key_exists('no_return', (array) $c) || !$c): ?><label class="check"><input type="checkbox" name="no_return" value="1" <?= !empty($c['no_return']) ? 'checked' : '' ?>> İade edilemez (hijyen, kişiye özel; alt kategorilere geçer, kusurlu ürün yine iade edilir)</label><?php endif; ?>
     </div>
     <label>Kategori görseli (gerçek ürün fotoğrafı)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
     <?php if ($image): ?><img class="thumb" style="width:120px;height:120px" src="<?= e($media->url($image, 'thumb')) ?>" alt=""><?php endif; ?>

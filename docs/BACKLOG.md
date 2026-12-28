@@ -296,11 +296,11 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Müşterinin kargoya verilmemiş siparişi kendisi iptal etmesi | İkisi | Yok | Küçük | Açılış |
-| Kısmi iptal (bazı ürünler) ve iptal sebebi seçimi | Trendyol | Yok | Küçük | Açılış |
+| Müşterinin kargoya verilmemiş siparişi kendisi iptal etmesi | İkisi | ✓ Var (PR #6) | Küçük | Açılış |
+| Kısmi iptal (bazı ürünler) ve iptal sebebi seçimi | Trendyol | ✓ Var (PR #6) | Küçük | Açılış |
 | İade nereye: cüzdana anında veya karta 2-10 iş günü | Trendyol | Yok | Orta | Sonra |
-| İptalde karta otomatik para iadesi (ödeme kuruluşu API’si) | İkisi | Yok (yönetim ödeme kuruluşu panelinden yapıyor) | Orta | Açılış |
-| Satıcı iptalinde müşteriye bilgi ve otomatik iade | İkisi | Kısmen (bilgi var, iade elle) | Küçük | Açılış |
+| İptalde karta otomatik para iadesi (ödeme kuruluşu API’si) | İkisi | ✓ Var (PR #6: iyzico ve PayTR; diğer yöntemlerde yönetimin yapacağı iade listesi) | Orta | Açılış |
+| Satıcı iptalinde müşteriye bilgi ve otomatik iade | İkisi | ✓ Var (PR #6) | Küçük | Açılış |
 
 ### İade
 
@@ -308,12 +308,12 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 |---|---|---|---|---|
 | Sipariş detayından “Kolay iade”: ürün ve sebep seçimi | İkisi | Var (iade talebi) | — | — |
 | İade kargo kodu veya etiketi | İkisi | Var | — | — |
-| İadeye fotoğraf ekleme (hasarlı, yanlış ürün) | İkisi | Yok | Küçük | Açılış |
+| İadeye fotoğraf ekleme (hasarlı, yanlış ürün) | İkisi | ✓ Var (PR #6) | Küçük | Açılış |
 | İade yöntemi: kargo şubesi, adresten alma, teslim noktası | İkisi (Trendyol Gel-Al, Hepsiburada “Kapında iade”) | Kısmen (şubeye teslim) | Büyük | İleride |
-| İadenin satıcıya düşmesi, 48 saat içinde onay/ret, süre dolarsa otomatik onay | Trendyol | Yok | Orta | Açılış |
+| İadenin satıcıya düşmesi, 48 saat içinde onay/ret, süre dolarsa otomatik onay | Trendyol | ✓ Var (PR #6) | Orta | Açılış |
 | Satıcının reddettiği iadeye müşteri itirazı, Rafımda’nın kararı | İkisi | Yok | Orta | Sonra |
-| İade durum takibi ve iade edilen tutarın görünmesi | İkisi | Kısmen | Küçük | Açılış |
-| Kategoriye göre iade istisnaları (hijyen, kişiye özel ürün) | İkisi | Yok | Küçük | Açılış |
+| İade durum takibi ve iade edilen tutarın görünmesi | İkisi | ✓ Var (PR #6: sipariş geçmişinde ve e-postada iade tutarı) | Küçük | Açılış |
+| Kategoriye göre iade istisnaları (hijyen, kişiye özel ürün) | İkisi | ✓ Var (PR #6: kusurlu ve yanlış üründe yine iade) | Küçük | Açılış |
 | Yerine değişim (aynı ürünün farklı bedeni) | İkisi (doğrulanmadı) | Kısmen (iade ve değişim ekranı var) | Orta | Sonra |
 
 ### Bildirimler
@@ -522,13 +522,13 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| İade talepleri listesi (duruma göre) | İkisi | Yok (iadeyi yönetim yönetiyor) | Orta | Açılış |
-| İadeyi onaylama, reddetme, ürünü incelemeye isteme | İkisi | Yok | (üstteki işe dahil) | Açılış |
-| Ret sebepleri ve kanıt fotoğrafı | Trendyol | Yok | Küçük | Açılış |
-| 48 saatte yanıt verilmezse otomatik onay | Trendyol | Yok | Küçük | Açılış |
+| İade talepleri listesi (duruma göre) | İkisi | ✓ Var (PR #6) | Orta | Açılış |
+| İadeyi onaylama, reddetme, ürünü incelemeye isteme | İkisi | ✓ Var (PR #6: onay, ret, ürün ulaştı, iadeyi tamamla) | (üstteki işe dahil) | Açılış |
+| Ret sebepleri ve kanıt fotoğrafı | Trendyol | Kısmen ✓ (PR #6: ret sebepleri var; satıcının kanıt fotoğrafı yok) | Küçük | Açılış |
+| 48 saatte yanıt verilmezse otomatik onay | Trendyol | ✓ Var (PR #6: süre ayarlanabilir) | Küçük | Açılış |
 | Haklı iade reddedilirse tutarın satıcıdan alınması | Trendyol | Yok | Küçük | Sonra |
-| İade adresi bilgisi | Trendyol | Yok | Küçük | Açılış |
-| İptal edilen kalemler listesi | İkisi | Kısmen | Küçük | Açılış |
+| İade adresi bilgisi | Trendyol | ✓ Var (PR #6: onayda müşteriye satıcının adresi ve Rafımda kargo kodu gider) | Küçük | Açılış |
+| İptal edilen kalemler listesi | İkisi | ✓ Var (PR #6: satıcı sipariş ekranında iptal edilen kalemler) | Küçük | Açılış |
 
 ### Soru-cevap ve müşteri iletişimi
 

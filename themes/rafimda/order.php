@@ -54,18 +54,20 @@ $reasons = ['Açıklamaya uymuyor', 'Yanlış ürün geldi', 'Hasarlı / kusurlu
 
     <?php if ($returns): ?>
         <section class="box"><h2>İade ve değişim talepleriniz</h2>
-            <ul><?php foreach ($returns as $rr): ?><li><?= $rr['type'] === 'exchange' ? 'Değişim' : 'İade' ?> · <?= e($rr['reason']) ?> · <strong><?= e(\Sp\Modules\Shop\Admin\ReturnsController::STATUSES[$rr['status']] ?? $rr['status']) ?></strong><?= $rr['admin_note'] !== '' ? ' · ' . e($rr['admin_note']) : '' ?></li><?php endforeach; ?></ul>
+            <ul><?php foreach ($returns as $rr): ?><li><?= $rr['type'] === 'exchange' ? 'Değişim' : 'İade' ?> · <?= e($rr['reason']) ?> · <strong><?= e(\Sp\Modules\Shop\Admin\ReturnsController::STATUSES[$rr['status']] ?? $rr['status']) ?></strong><?= ($rr['reject_reason'] ?? '') !== '' ? ' · ' . e($rr['reject_reason']) : '' ?><?= $rr['admin_note'] !== '' ? ' · ' . e($rr['admin_note']) : '' ?></li><?php endforeach; ?></ul>
         </section>
     <?php endif; ?>
     <?php if ($returnable): ?>
         <details class="box">
             <summary><strong>Bir sorun mu var? Değişim veya iade iste</strong></summary>
-            <form method="post" action="<?= e(url('/siparis/' . $o['track_token'] . '/iade')) ?>" class="form-stack">
+            <form method="post" action="<?= e(url('/siparis/' . $o['track_token'] . '/iade')) ?>" class="form-stack" enctype="multipart/form-data">
                 <?= csrf_field() ?>
-                <?php foreach ($o['items'] as $i): ?><label class="ret-item"><span><?= e($i['name']) ?></span><select name="items[<?= (int) $i['id'] ?>]"><?php for ($q = 0; $q <= (int) $i['qty']; $q++): ?><option value="<?= $q ?>"><?= $q ?> adet</option><?php endfor; ?></select></label><?php endforeach; ?>
+                <?php foreach ($o['items'] as $i): if (!empty($i['cancelled'])) { continue; } ?><label class="ret-item"><span><?= e($i['name']) ?></span><select name="items[<?= (int) $i['id'] ?>]"><?php for ($q = 0; $q <= (int) $i['qty']; $q++): ?><option value="<?= $q ?>"><?= $q ?> adet</option><?php endfor; ?></select></label><?php endforeach; ?>
                 <label>Ne istiyorsunuz?<select name="type"><option value="exchange">Uyan ürünle değişim (ücretsiz)</option><option value="return">Ücret iadesi</option></select></label>
                 <label>Sebep<select name="reason"><?php foreach ($reasons as $rs): ?><option><?= e($rs) ?></option><?php endforeach; ?></select></label>
                 <label>Açıklama<textarea name="note" rows="2"></textarea></label>
+                <label>Fotoğraf (hasarlı ya da yanlış üründe, en fazla 3)<input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple></label>
+                <p class="muted small">Hijyen ürünleri ve kişiye özel hazırlanan ürünler, kusurlu ya da yanlış gelmedikçe iade edilemez.</p>
                 <button class="btn btn-primary">Talebi gönder</button>
             </form>
         </details>

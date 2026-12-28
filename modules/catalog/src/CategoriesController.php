@@ -62,6 +62,9 @@ final class CategoriesController extends AdminController
             'seo_title' => mb_substr($r->str('seo_title'), 0, 190), 'seo_description' => mb_substr($r->str('seo_description'), 0, 320),
             'updated_at' => $db->now(),
         ];
+        if ((new \Sp\Core\Database\Schema($db))->hasColumn('categories', 'no_return')) {
+            $data['no_return'] = $r->input('no_return') ? 1 : 0;   // satış modülü kuruluysa: hijyen, kişiye özel ürün
+        }
         $files = MediaController::normalizeFiles($r->files['image'] ?? []);
         if ($files) {
             try {

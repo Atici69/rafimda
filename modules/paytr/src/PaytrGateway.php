@@ -82,6 +82,28 @@ final class PaytrGateway implements Gateway
     }
 
     /** Tarayıcı dönüşü kanıt değildir; sonuç bildirimle gelir. */
+    /**
+     * Para iadesi: POST https://www.paytr.com/odeme/iade (merchant_id, merchant_oid, return_amount, paytr_token, reference_no).
+     * @param array<string, mixed> $order @param array<string, mixed> $refund @return array{ok: bool, ref: string, message: string}
+     */
+    public function refund(App $app, array $order, float $amount, array $refund): array
+    {
+        $s = $app->settings();
+        $merchantId = setting('pay.paytr.merchant_id');
+        $oid = (string) ($order['payment_ref'] ?: self::merchantOid((string) $order['number']));
+        $amt = number_format(round($amount, 2), 2, '.', '');
+        $token = base64_encode(hash_hmac('sha256', $merchantId . $oid . $amt . $s->secret('pay.paytr.merchant_salt'), $s->secret('pay.paytr.merchant_key'), true));
+        $ref = substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $refund['ref']) ?: 'IADE' . $refund['id'], 0, 64);
+        $r = $app->http()->postForm('https://www.paytr.com/odeme/iade', ['merchant_id' => $merchantId, 'merchant_oid' => $oid, 'return_amount' => $amt,
+            'paytr_token' => $token, 'reference_no' => $ref]);
+        $j = $r['json'];
+        if (($j['status'] ?? '') === 'success') {
+            return ['ok' => true, 'ref' => (string) ($j['reference_no'] ?? $ref), 'message' => !empty($j['is_test']) ? 'Test modunda iade' : ''];
+        }
+        $msg = (string) ($j['err_msg'] ?? '') ?: ($r['error'] !== '' ? $r['error'] : 'PayTR yanıtı: HTTP ' . $r['status']);
+        return ['ok' => false, 'ref' => '', 'message' => (isset($j['err_no']) ? 'Hata ' . $j['err_no'] . ': ' : '') . mb_substr($msg, 0, 200)];
+    }
+
     public function handleReturn(App $app, Request $r): PaymentResult
     {
         return new PaymentResult('', false, message: 'PayTR sonucu bildirimle onaylanır');

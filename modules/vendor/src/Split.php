@@ -295,9 +295,18 @@ final class Split
         // paket iptali (sipariş tamamen iptal değilse): stok geri eklenir, iade tutarı yönetime not düşülür
         if ($status === 'cancelled' && $target !== 'cancelled' && !$vo['delivered_at']) {
             $this->restockPackage($vo);
-            $refund = (float) $vo['items_total'] + (float) $vo['shipping_total'];
-            $orders->history($orderId, (string) $o['status'], sprintf('%s paketi (%s) iptal edildi%s. Müşteriye %s iade edilmeli (ödeme kuruluşu panelinden).',
-                $vo['number'], $vo['vendor_name'], $note !== '' ? ': ' . $note : '', money($refund)), false, $adminId);
+            // ödenmiş siparişte paketin (daha önce tek tek iade edilmemiş kalemleri + paket kargosu) tutarı müşteriye iade edilir
+            $db = $this->app->db();
+            $amount = (float) $vo['shipping_total'];
+            foreach ($vo['items'] as $i) {
+                if (!$db->value('SELECT id FROM refunds WHERE ref = ?', ['cancel:item:' . $i['id']])) {
+                    $amount += \Sp\Modules\Shop\Refunds::itemShare($this->app, (int) $i['id'], (int) $i['qty']);
+                }
+            }
+            $rf = $this->app->container->has('refunds')
+                ? $this->app->container->get('refunds')->refund($orderId, $amount, 'Paket iptali ' . $vo['number'], 'cancel', 'package:' . $vo['id'], $adminId) : null;
+            $orders->history($orderId, (string) $o['status'], sprintf('%s paketi (%s) iptal edildi%s.%s', $vo['number'], $vo['vendor_name'], $note !== '' ? ': ' . $note : '',
+                $rf ? ' ' . money((float) $rf['amount']) . ' iade ' . ($rf['status'] === 'done' ? 'edildi.' : 'başlatıldı.') : ''), true, $adminId);
         }
         $label = $multi ? sprintf('%s paketi (%s)', $vo['number'], $vo['vendor_name']) : 'Paketiniz';
         if ($target !== null && $target !== $o['status'] && !($target === 'shipped' && in_array($o['status'], ['delivered', 'completed'], true))) {

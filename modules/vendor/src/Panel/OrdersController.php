@@ -82,4 +82,21 @@ final class OrdersController extends PanelController
         $msg = ['shipped' => 'Paket kargoya verildi, müşteriye bildirildi.', 'delivered' => 'Paket teslim edildi olarak işaretlendi.', 'cancelled' => 'Paket iptal edildi.'][$status];
         return $this->redirect("/satici-paneli/siparisler/$id", $msg);
     }
+
+    /** Paketteki bazı ürünleri iptal et (stok yok, fiyat hatası…); müşteriye bildirilir, ödenmiş tutar iade edilir. */
+    public function cancelItems(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $vo = $this->own($id);
+        if (!$vo) {
+            return $this->redirect('/satici-paneli/siparisler', 'Sipariş bulunamadı.', 'error');
+        }
+        $reason = $r->str('reason');
+        if (!in_array($reason, \Sp\Modules\Vendor\Cancellations::SELLER_REASONS, true)) {
+            return $this->redirect("/satici-paneli/siparisler/$id", 'İptal sebebini seçin.', 'error');
+        }
+        $err = $this->app->container->get('vendor.cancel')->cancelItems((int) $vo['order_id'], array_map('intval', (array) $r->input('items', [])), $reason, 'seller',
+            $this->vendorId(), (int) $this->auth()->user()['id']);
+        return $this->redirect("/satici-paneli/siparisler/$id", $err ?? 'Seçilen ürünler iptal edildi; müşteriye bildirildi ve ödediği tutar iade edilecek.', $err ? 'error' : 'success');
+    }
 }

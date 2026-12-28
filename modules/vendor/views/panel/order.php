@@ -9,7 +9,8 @@ use Sp\Modules\Vendor\Split;
             <thead><tr><th>Ürün</th><th class="right">Adet</th><th class="right">Tutar</th><th class="right">Komisyon</th></tr></thead>
             <tbody>
             <?php foreach ($vo['items'] as $i): ?>
-                <tr><td><?= e($i['name']) ?><?= $i['variant_label'] !== '' ? ' · ' . e($i['variant_label']) : '' ?><br><span class="muted small"><?= e($i['sku']) ?></span></td>
+                <tr><td><?= e($i['name']) ?><?= $i['variant_label'] !== '' ? ' · ' . e($i['variant_label']) : '' ?><br><span class="muted small"><?= e($i['sku']) ?></span>
+                    <?php if (!empty($i['cancelled'])): ?><br><span class="badge badge-err">İptal edildi</span> <span class="muted small"><?= e($i['cancel_reason']) ?></span><?php endif; ?></td>
                     <td class="right"><?= (int) $i['qty'] ?></td><td class="right"><?= e(money((float) $i['line_total'])) ?></td>
                     <td class="right small">%<?= e(rtrim(rtrim(number_format((float) $i['commission_rate'], 2, ',', ''), '0'), ',')) ?> · <?= e(money((float) $i['commission_amount'])) ?></td></tr>
             <?php endforeach; ?>
@@ -36,9 +37,19 @@ use Sp\Modules\Vendor\Split;
                 <button class="btn btn-primary">Kargoya verildi</button>
             </form>
         </section>
+        <?php $open = array_values(array_filter($vo['items'], fn($i) => empty($i['cancelled']))); if (count($open) > 1): ?>
+        <section class="card">
+            <h2>Bazı ürünleri iptal et</h2>
+            <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'] . '/kalem-iptal')) ?>" onsubmit="return confirm('Seçilen ürünler iptal edilsin mi?')"><?= csrf_field() ?>
+                <?php foreach ($open as $i): ?><label class="check"><input type="checkbox" name="items[]" value="<?= (int) $i['id'] ?>"> <?= e($i['name']) ?> × <?= (int) $i['qty'] ?></label><?php endforeach; ?>
+                <label>Sebep<select name="reason" required><option value="">Seçin</option><?php foreach (\Sp\Modules\Vendor\Cancellations::SELLER_REASONS as $rs): ?><option><?= e($rs) ?></option><?php endforeach; ?></select></label>
+                <button class="btn btn-ghost">Seçilenleri iptal et</button>
+            </form>
+        </section>
+        <?php endif; ?>
         <section class="card">
             <h2>Paketi iptal et</h2>
-            <p class="muted small">Ürün stokta yoksa ya da gönderilemiyorsa iptal edin. Stok geri eklenir, müşteriye Rafımda iade yapar. Sık iptal mağaza puanınızı düşürür.</p>
+            <p class="muted small">Ürün stokta yoksa ya da gönderilemiyorsa iptal edin. Stok geri eklenir, müşterinin ödediği tutar kendiliğinden iade edilir. Sık iptal mağaza puanınızı düşürür.</p>
             <form class="form" method="post" action="<?= e(url('/satici-paneli/siparisler/' . $vo['id'])) ?>"><?= csrf_field() ?>
                 <input type="hidden" name="action" value="cancel">
                 <label>İptal sebebi<input name="note" required maxlength="255"></label>
