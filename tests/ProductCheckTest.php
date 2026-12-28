@@ -97,9 +97,11 @@ final class ProductCheckTest extends TestCase
         // zaten doğru yerde olan dokunulmaz
         $ok = $this->product($app, 'Roborock S8 Robot Süpürge', (int) $db->value("SELECT id FROM categories WHERE slug = 'robot-supurgeler'"));
 
-        // menüde şu an tedarikçi dalı görünür (tek kollu kökün yerine dalın ilk çatallanan kategorisi: Süpürgeler)
-        $menu = array_column($app->container->get('storefront')->menu(), 'name');
-        $this->assertTrue(in_array('Süpürgeler', $menu, true), json_encode($menu, JSON_UNESCAPED_UNICODE));
+        // menüde şu an tedarikçi dalı görünür (pazaryeri ağacında kök olduğu gibi, Süpürgeler onun alt sütunu)
+        $tree = $app->container->get('storefront')->menu();
+        $menu = array_column($tree, 'name');
+        $this->assertTrue(in_array('Ev Aletleri & Yaşam', $menu, true), json_encode($menu, JSON_UNESCAPED_UNICODE));
+        $this->assertSame('Süpürgeler', $tree[array_search('Ev Aletleri & Yaşam', $menu, true)]['kids'][0]['name']);
 
         $audit = new CategoryAudit($app);
         $by = [];

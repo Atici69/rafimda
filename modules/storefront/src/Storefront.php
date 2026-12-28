@@ -97,14 +97,15 @@ final class Storefront
         $filled = $this->catalog()->filledCategoryIds();
         $direct = $this->catalog()->directFilledIds();
         $ok = fn(array $c) => $c['active'] && (!$menuOnly || $c['in_menu']) && isset($filled[(int) $c['id']]);
+        $layout = (new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied();
         $out = [];
         foreach ($all as $c) {
             if ($c['parent_id'] || !$ok($c)) {
                 continue;
             }
             $guard = 0;
-            // düzenin beş ana kategorisi adını korur; tek alt kategoriye inilmez
-            $fixed = isset(\Sp\Modules\Catalog\CategoryLayout::ROOTS[(string) $c['slug']]);
+            // düzenin beş ana kategorisi adını korur; tek alt kategoriye inilmez. Pazaryeri ağacında (düzen uygulanmamışsa) ana kategoriler olduğu gibi kalır.
+            $fixed = !$layout || isset(\Sp\Modules\Catalog\CategoryLayout::ROOTS[(string) $c['slug']]);
             while (!$fixed && !isset($direct[(int) $c['id']]) && $guard++ < 10) {
                 $kids = array_values(array_filter(array_map(fn($id) => $all[$id], $c['children']), fn($k) => $k['active'] && isset($filled[(int) $k['id']])));
                 if (count($kids) !== 1) {
@@ -115,7 +116,9 @@ final class Storefront
             $out[(int) $c['id']] = $c;
         }
         $out = array_values($out);
-        usort($out, fn($a, $b) => [self::rootRank($a), (int) $a['sort'], tr_lower($a['name'])] <=> [self::rootRank($b), (int) $b['sort'], tr_lower($b['name'])]);
+        // eski tek mağaza düzeninde cihazlar önce; pazaryerinde yönetimdeki sıra
+        $rank = fn(array $c) => $layout ? self::rootRank($c) : 0;
+        usort($out, fn($a, $b) => [$rank($a), (int) $a['sort'], (int) $a['id']] <=> [$rank($b), (int) $b['sort'], (int) $b['id']]);
         return $out;
     }
 
@@ -157,6 +160,10 @@ final class Storefront
         foreach ($this->displayRoots() as $c) {
             // boş kategoriler (ürünleri başka yere taşınmış tedarikçi dalları) menüde görünmez
             $c['kids'] = array_values(array_filter(array_map(fn($id) => $all[$id], $c['children']), fn($k) => $k['active'] && $k['in_menu'] && isset($filled[(int) $k['id']])));
+            foreach ($c['kids'] as &$k) {   // üçüncü seviye: mega menüde sütun başlığının altındaki bağlantılar
+                $k['kids'] = array_values(array_filter(array_map(fn($id) => $all[$id], $k['children'] ?? []), fn($g) => $g['active'] && $g['in_menu'] && isset($filled[(int) $g['id']])));
+            }
+            unset($k);
             $out[] = $c;
         }
         return $out;
@@ -411,6 +418,44 @@ final class Storefront
         return $this->app->db()->all('SELECT b.*, m.path AS logo, (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.active = 1) AS product_count
             FROM brands b LEFT JOIN media m ON m.id = b.logo_id WHERE b.active = 1 AND b.slug != ?' . ($featuredOnly ? ' AND b.featured = 1' : '') . ' ORDER BY b.sort, b.name',
             [slugify((string) setting('store.name', 'Rafımda'), 'magaza')]);
+    }
+
+    /**
+     * Popüler markalar ve kategoriler: son 30 günde ödemesi alınmış siparişlerdeki satış adedine göre; satış yoksa ürün sayısına göre.
+     * @return array{brands: list<array<string, mixed>>, categories: list<array<string, mixed>>}
+     */
+    public function popular(int $limit = 12): array
+    {
+        return $this->app->cache()->remember('storefront.popular.' . $limit, 900, function () use ($limit) {
+            $db = $this->app->db();
+            $since = date('Y-m-d H:i:s', time() - 30 * 86400);
+            $sold = "SELECT p.%s AS id, SUM(oi.qty) AS n FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id
+                WHERE o.payment_status = 'paid' AND o.created_at >= ? AND p.%s > 0 GROUP BY p.%s ORDER BY n DESC LIMIT " . (int) $limit;
+            $brandIds = array_column($db->all(sprintf($sold, 'brand_id', 'brand_id', 'brand_id'), [$since]), 'id');
+            if (count($brandIds) < 4) {
+                $brandIds = array_column($db->all('SELECT brand_id AS id, COUNT(*) AS n FROM products WHERE active = 1 AND brand_id > 0 GROUP BY brand_id ORDER BY n DESC LIMIT ' . (int) $limit), 'id');
+            }
+            $brands = [];
+            foreach ($brandIds as $id) {
+                if ($b = $db->first('SELECT b.*, m.path AS logo FROM brands b LEFT JOIN media m ON m.id = b.logo_id WHERE b.id = ? AND b.active = 1', [(int) $id])) {
+                    $brands[] = $b;
+                }
+            }
+            $all = $this->catalog()->categories();
+            $filled = $this->catalog()->filledCategoryIds();
+            $catIds = array_column($db->all(sprintf($sold, 'category_id', 'category_id', 'category_id'), [$since]), 'id');
+            if (count($catIds) < 4) {
+                $catIds = array_column($db->all('SELECT category_id AS id, COUNT(*) AS n FROM products WHERE active = 1 AND category_id > 0 GROUP BY category_id ORDER BY n DESC LIMIT ' . (int) $limit), 'id');
+            }
+            $cats = [];
+            foreach ($catIds as $id) {
+                $c = $all[(int) $id] ?? null;
+                if ($c && $c['active'] && isset($filled[(int) $id])) {
+                    $cats[] = $c;
+                }
+            }
+            return ['brands' => $brands, 'categories' => $cats];
+        });
     }
 
     /** @return array<string, list<array<string, mixed>>> */

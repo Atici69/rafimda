@@ -191,6 +191,14 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - Yönetimdeki "Mesafeli Satış Sözleşmesi" ve "Ön Bilgilendirme Formu" sayfa metinleri "Genel hükümler" olarak sona eklenir.
 - **Metinler taslaktır.** Yayına almadan önce bir hukukçunun kontrol etmesi gerekir.
 
+## Vitrin: mega menü, arama önerisi, popüler ve öne çıkan mağazalar (28 Aralık 2026)
+
+- **Mega menü**: "Tüm kategoriler" solda ana kategorileri, sağda üzerine gelinen ana kategorinin 2. seviye başlıklarını ve altlarında 3. seviye bağlantıları (en çok 8, fazlası "Tümü") gösterir. Yalnızca ürünü olan kategoriler görünür; sıra yönetimdeki kategori sırasıdır.
+- **Arama önerisi**: ürünlerin yanında eşleşen kategoriler (üst kategori yoluyla), markalar ve mağazalar.
+- **Ana sayfa bölümleri** (Vitrin › Ana sayfa): "Popüler markalar ve kategoriler" (son 30 günün satış adedine göre; satış yoksa ürün sayısına göre) ve "Öne çıkan mağazalar" (satıcı sayfasında "Ana sayfada öne çıkar" ile seçilir; seçili yoksa puanı yüksek mağazalar).
+- **Mağazalar sayfası** (`/magazalar`): ürünü olan onaylı mağazalar, arama kutusuyla.
+- Eski tek mağaza (süpürge) menü düzeni yalnızca o düzen uygulanmışsa (`catalog.layout_applied`) çalışır; pazaryeri ağacında ana kategoriler olduğu gibi kalır.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.

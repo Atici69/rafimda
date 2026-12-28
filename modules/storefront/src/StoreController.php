@@ -64,8 +64,20 @@ class StoreController extends Controller
         }
         $res = $this->catalog()->query(['q' => $q], 1, 6);
         $media = $this->app->container->get('media');
+        // ürünlerin yanında eşleşen kategori, marka ve (pazaryerinde) mağaza
+        $like = '%' . str_replace(['%', '_', '\\'], '', tr_lower($q)) . '%';
+        $filled = $this->catalog()->filledCategoryIds();
+        $cats = [];
+        foreach ($this->catalog()->categories() as $c) {
+            if (count($cats) < 4 && $c['active'] && isset($filled[(int) $c['id']]) && str_contains(tr_lower((string) $c['name']), tr_lower($q))) {
+                $cats[] = ['name' => $c['name'], 'url' => Catalog::categoryUrl($c), 'path' => implode(' › ', array_column(array_slice($this->catalog()->categoryPath((int) $c['id']), 0, -1), 'name'))];
+            }
+        }
+        $brands = array_map(fn($b) => ['name' => $b['name'], 'url' => Catalog::brandUrl($b)],
+            $this->app->db()->all('SELECT b.id, b.name, b.slug FROM brands b WHERE b.active = 1 AND LOWER(b.name) LIKE ? AND EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id AND p.active = 1) ORDER BY b.name LIMIT 4', [$like]));
+        $groups = (array) $this->app->events()->filter('storefront.suggest_groups', ['categories' => $cats, 'brands' => $brands], ['q' => $q, 'like' => $like]);
         return Response::json(['items' => array_map(fn($p) => ['name' => $p['name'], 'url' => Catalog::productUrl($p), 'price' => money($p['price']),
-            'image' => $p['image'] ? $media->url($p['image'], 'thumb') : null], $res['rows']), 'total' => $res['total']]);
+            'image' => $p['image'] ? $media->url($p['image'], 'thumb') : null], $res['rows']), 'total' => $res['total']] + $groups);
     }
 
     public function category(Request $r): Response

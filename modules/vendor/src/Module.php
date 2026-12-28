@@ -289,6 +289,16 @@ final class Module extends BaseModule
             }
             return $badges;
         });
+        // vitrin: öne çıkan mağazalar bölümü ve aramada mağaza önerisi
+        $ev->on('storefront.section_types', function (array $types) {
+            $types['stores'] = 'Öne çıkan mağazalar (yöneticinin seçtikleri, yoksa puanı yüksekler)';
+            return $types;
+        });
+        $ev->on('storefront.suggest_groups', function (array $groups, array $ctx) use ($app) {
+            $groups['stores'] = array_map(fn($v) => ['name' => $v['name'], 'url' => url('/magaza/' . $v['slug']), 'note' => (int) $v['product_count'] . ' ürün'],
+                (new StoreQuery($app))->stores(3, false, (string) $ctx['q']));
+            return $groups;
+        });
         // ön bilgilendirme ve mesafeli satış sözleşmesi: her paketin satıcısı kendi yasal bilgileriyle
         $ev->on('shop.contract_sellers', function (array $sellers, array $ctx) use ($app) {
             $db = $app->db();
@@ -404,6 +414,7 @@ final class Module extends BaseModule
         // Satıcı başvurusu ve mağaza sayfası (vitrin)
         $r->get('/satici-ol', [ApplyController::class, 'form'])->name('vendor.apply');
         $r->post('/satici-ol', [ApplyController::class, 'submit'])->middleware('throttle:5,600');
+        $r->get('/magazalar', [StorePageController::class, 'index'])->name('vendor.stores');
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
         $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
         $r->post('/siparis/{token}/iptal', [CustomerCancelController::class, 'cancel'])->middleware('throttle:10,600');
@@ -497,6 +508,7 @@ final class Module extends BaseModule
             $r->post('/{id:int}/belge/{doc:int}/sure', [VendorsController::class, 'documentExpiry']);
             $r->post('/{id:int}/kapat', [VendorsController::class, 'ban']);
             $r->post('/{id:int}/odeme-bekletme', [VendorsController::class, 'payoutHold']);
+            $r->post('/{id:int}/one-cikar', [VendorsController::class, 'feature']);
         });
         $r->get('/yonetim/kararlar', [AdminComplianceController::class, 'decisions'])->middleware('auth', 'perm:vendor.manage');
         $r->get('/yonetim/pazaryeri-raporlari', [AdminReportsController::class, 'index'])->middleware('auth', 'perm:vendor.payouts');
