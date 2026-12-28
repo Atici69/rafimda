@@ -122,7 +122,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Açıklamada satıcının kargo notu, stok uyarısı, adet sınırı, barkod, iade koşulları | İkisi | Kısmen (iade metni var) | Küçük | Açılış |
 | Ürün güvenliği bilgisi (üretici, ithalatçı, uyarılar) | Trendyol | ✓ Var (PR #5) | Küçük | Açılış |
 | “Hatalı içerik bildir”, “Geri bildirim ver”, “Şikâyet et” | İkisi | ✓ Var (PR #3: “Şikâyet et” formu, hatalı içerik sebebi dahil) | Küçük | Açılış |
-| Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | Kısmen (ad ve mağaza bağlantısı var) | Orta | Açılış |
+| Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | Kısmen ✓ (PR #8: ad, satıcı puanı, müşteri puanı, mağaza bağlantısı; takip düğmesi mağaza sayfasında) | Orta | Açılış |
 | Resmi satıcı rozeti | İkisi | Yok | Küçük | Sonra |
 | Aynı ürünü satan diğer satıcılar | İkisi | Var (“Bu ürün diğer satıcılarda” kutusu) | — | — |
 | Benzer ürünler | İkisi | Var | — | — |
@@ -157,7 +157,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | “Bu değerlendirme faydalı mı?” oyları | İkisi | Yok | Küçük | Sonra |
 | Yorumu bildir | Hepsiburada | Yok | Küçük | Açılış |
 | Yorumda hangi satıcıdan alındığı | Trendyol | Yok | Küçük | Açılış |
-| Ayrı satıcı değerlendirmesi (sipariş detayından “Satıcıyı değerlendir”) | İkisi | Yok | Orta | Açılış |
+| Ayrı satıcı değerlendirmesi (sipariş detayından “Satıcıyı değerlendir”) | İkisi | ✓ Var (PR #8: teslim edilen paket başına, yorumlu olan yönetim onayıyla, satıcı bir kez cevaplar) | Orta | Açılış |
 | Satıcının yoruma cevabı | Trendyol (doğrulanmadı) | Yok | Küçük | Sonra |
 | Tüm yorumlar ayrı sayfa ve kendi adresi (SEO) | İkisi | Yok | Küçük | Sonra |
 | Teslimden sonra yorum hatırlatma e-postası ve bildirimi | İkisi | Kısmen (CRM var) | Küçük | Sonra |
@@ -167,10 +167,10 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Ürün sayfasından soru sorma, cevapların listelenmesi | İkisi | Var | — | — |
-| Sorunun ürünün satıcısına gitmesi, satıcı panelinden cevap | İkisi | Yok | Küçük-Orta | Açılış |
+| Sorunun ürünün satıcısına gitmesi, satıcı panelinden cevap | İkisi | ✓ Var (PR #8) | Küçük-Orta | Açılış |
 | Cevap süresinin gösterilmesi (“X saatte cevapladı”) | Trendyol | Yok | Küçük | Sonra |
 | Soru sayısı ve “tüm sorular” sayfası | İkisi | Kısmen | Küçük | Sonra |
-| Sorunun yanıtlanınca alıcıya bildirim | İkisi | Kısmen | Küçük | Açılış |
+| Sorunun yanıtlanınca alıcıya bildirim | İkisi | ✓ Var (PR #8: e-posta) | Küçük | Açılış |
 | Uygunsuz soruyu bildirme | Hepsiburada | Yok | Küçük | Sonra |
 | Sipariş sonrası satıcıya soru (siparişle ilgili mesaj) | İkisi | Yok | Orta | Sonra |
 
@@ -186,7 +186,7 @@ Rafımda’da kupon kodu (yüzde, tutar, ücretsiz kargo), saatlik fırsat, set 
 | Favorideki ürünün fiyatı düşünce bildirim | İkisi | Kısmen (fiyat alarmı ayrı kuruluyor) | Küçük | Açılış |
 | Alıcının kendi listeleri / koleksiyonları, paylaşılabilir | İkisi (Trendyol koleksiyon, Hepsiburada “listene ekle”) | Kısmen (koleksiyonları yönetim ve ortaklar kuruyor) | Orta | Sonra |
 | Başkalarının koleksiyonlarını keşfetme ve takip etme | Trendyol | Yok | Orta | İleride |
-| Mağaza takibi ve takipçi sayısı | İkisi | Yok | Küçük | Açılış |
+| Mağaza takibi ve takipçi sayısı | İkisi | ✓ Var (PR #8) | Küçük | Açılış |
 | Takip edilen mağazanın yeni ürün ve kampanya bildirimi | Trendyol | Yok | Küçük | Sonra |
 | Takipçiye özel kupon | Trendyol | Yok | Küçük | Sonra |
 | Marka takibi | Trendyol (doğrulanmadı) | Yok | Küçük | İleride |
@@ -290,17 +290,17 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | Teslim edildi bilgisinin kargodan otomatik gelmesi | İkisi | Yok (satıcı veya yönetim işaretliyor) | Orta | Açılış |
 | Sipariş detayından fatura indirme | İkisi | Kısmen (e-fatura modülü var, satıcı faturası yok) | Orta | Açılış |
 | “Tekrar satın al” | İkisi (doğrulanmadı) | Yok | Küçük | Sonra |
-| Sipariş detayından ürün ve satıcı değerlendirme | Trendyol | Kısmen (ürün yorumu var) | Küçük | Açılış |
+| Sipariş detayından ürün ve satıcı değerlendirme | Trendyol | Kısmen ✓ (PR #8: satıcı değerlendirmesi sipariş sayfasında; ürün yorumu ürün sayfasında) | Küçük | Açılış |
 
 ### İptal
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Müşterinin kargoya verilmemiş siparişi kendisi iptal etmesi | İkisi | ✓ Var (PR #6) | Küçük | Açılış |
-| Kısmi iptal (bazı ürünler) ve iptal sebebi seçimi | Trendyol | ✓ Var (PR #6) | Küçük | Açılış |
+| Müşterinin kargoya verilmemiş siparişi kendisi iptal etmesi | İkisi | ✓ Var (PR #7) | Küçük | Açılış |
+| Kısmi iptal (bazı ürünler) ve iptal sebebi seçimi | Trendyol | ✓ Var (PR #7) | Küçük | Açılış |
 | İade nereye: cüzdana anında veya karta 2-10 iş günü | Trendyol | Yok | Orta | Sonra |
-| İptalde karta otomatik para iadesi (ödeme kuruluşu API’si) | İkisi | ✓ Var (PR #6: iyzico ve PayTR; diğer yöntemlerde yönetimin yapacağı iade listesi) | Orta | Açılış |
-| Satıcı iptalinde müşteriye bilgi ve otomatik iade | İkisi | ✓ Var (PR #6) | Küçük | Açılış |
+| İptalde karta otomatik para iadesi (ödeme kuruluşu API’si) | İkisi | ✓ Var (PR #7: iyzico ve PayTR; diğer yöntemlerde yönetimin yapacağı iade listesi) | Orta | Açılış |
+| Satıcı iptalinde müşteriye bilgi ve otomatik iade | İkisi | ✓ Var (PR #7) | Küçük | Açılış |
 
 ### İade
 
@@ -308,12 +308,12 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 |---|---|---|---|---|
 | Sipariş detayından “Kolay iade”: ürün ve sebep seçimi | İkisi | Var (iade talebi) | — | — |
 | İade kargo kodu veya etiketi | İkisi | Var | — | — |
-| İadeye fotoğraf ekleme (hasarlı, yanlış ürün) | İkisi | ✓ Var (PR #6) | Küçük | Açılış |
+| İadeye fotoğraf ekleme (hasarlı, yanlış ürün) | İkisi | ✓ Var (PR #7) | Küçük | Açılış |
 | İade yöntemi: kargo şubesi, adresten alma, teslim noktası | İkisi (Trendyol Gel-Al, Hepsiburada “Kapında iade”) | Kısmen (şubeye teslim) | Büyük | İleride |
-| İadenin satıcıya düşmesi, 48 saat içinde onay/ret, süre dolarsa otomatik onay | Trendyol | ✓ Var (PR #6) | Orta | Açılış |
+| İadenin satıcıya düşmesi, 48 saat içinde onay/ret, süre dolarsa otomatik onay | Trendyol | ✓ Var (PR #7) | Orta | Açılış |
 | Satıcının reddettiği iadeye müşteri itirazı, Rafımda’nın kararı | İkisi | Yok | Orta | Sonra |
-| İade durum takibi ve iade edilen tutarın görünmesi | İkisi | ✓ Var (PR #6: sipariş geçmişinde ve e-postada iade tutarı) | Küçük | Açılış |
-| Kategoriye göre iade istisnaları (hijyen, kişiye özel ürün) | İkisi | ✓ Var (PR #6: kusurlu ve yanlış üründe yine iade) | Küçük | Açılış |
+| İade durum takibi ve iade edilen tutarın görünmesi | İkisi | ✓ Var (PR #7: sipariş geçmişinde ve e-postada iade tutarı) | Küçük | Açılış |
+| Kategoriye göre iade istisnaları (hijyen, kişiye özel ürün) | İkisi | ✓ Var (PR #7: kusurlu ve yanlış üründe yine iade) | Küçük | Açılış |
 | Yerine değişim (aynı ürünün farklı bedeni) | İkisi (doğrulanmadı) | Kısmen (iade ve değişim ekranı var) | Orta | Sonra |
 
 ### Bildirimler
@@ -345,7 +345,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Hesabı silme ve kişisel veri talebi (KVKK) | İkisi | Doğrulanmalı | Küçük | Açılış |
 | Son gezilen ürünler | İkisi | Yok | Küçük | Sonra |
 | Yorumlarım ve sorularım sayfası | İkisi | Yok | Küçük | Sonra |
-| Takip ettiğim mağazalar | Trendyol | Yok | Küçük | Sonra |
+| Takip ettiğim mağazalar | Trendyol | ✓ Var (PR #8: hesabım sayfasında) | Küçük | Sonra |
 
 ### Üyelik ve sadakat
 
@@ -371,7 +371,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Ürün listesi, ürün sayfası, favoriler, giriş-kayıt, ödeme, siparişler, anında bildirim | İkisi | Var | — | — |
-| Mağaza sayfası, mağaza takibi, satıcıya soru | İkisi | Yok | Orta | Sonra |
+| Mağaza sayfası, mağaza takibi, satıcıya soru | İkisi | ✓ Var (PR #8) | Orta | Sonra |
 | Uygulamada filtreler, kategori ağacı, kupon ve kampanyalar | İkisi | Kısmen | Orta | Sonra |
 | İade ve iptal uygulamadan | İkisi | Yok | Küçük | Sonra |
 | Erişilebilirlik (ekran okuyucu, büyük yazı) | Hepsiburada | Doğrulanmalı | Küçük | Sonra |
@@ -490,7 +490,7 @@ Satıcının satışını büyüteceği araçların hiçbiri Rafımda satıcı p
 | Tarih aralıklı satış ve operasyon raporları (ürün, marka, kategori kırılımı) | İkisi | Yok | Orta | Sonra |
 | Ürün bazlı görüntülenme, favori ve sepete ekleme sayıları | İkisi | Yok (ziyaretçi analizi yönetimde var) | Orta | Sonra |
 | Kampanya ve indirim raporu | Trendyol | Yok | Küçük | Sonra |
-| Değerlendirmelerim: ürün ve sipariş yorumları | İkisi | Yok | Küçük | Açılış |
+| Değerlendirmelerim: ürün ve sipariş yorumları | İkisi | Kısmen ✓ (PR #8: satıcı panelinde mağaza değerlendirmeleri ve cevap; ürün yorumları yönetimde) | Küçük | Açılış |
 | En çok görüntülenen ürünler | Hepsiburada | Yok | Küçük | Sonra |
 | Raporları Excel olarak indirme | İkisi | Yok | Küçük | Sonra |
 
@@ -522,24 +522,24 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| İade talepleri listesi (duruma göre) | İkisi | ✓ Var (PR #6) | Orta | Açılış |
-| İadeyi onaylama, reddetme, ürünü incelemeye isteme | İkisi | ✓ Var (PR #6: onay, ret, ürün ulaştı, iadeyi tamamla) | (üstteki işe dahil) | Açılış |
-| Ret sebepleri ve kanıt fotoğrafı | Trendyol | Kısmen ✓ (PR #6: ret sebepleri var; satıcının kanıt fotoğrafı yok) | Küçük | Açılış |
-| 48 saatte yanıt verilmezse otomatik onay | Trendyol | ✓ Var (PR #6: süre ayarlanabilir) | Küçük | Açılış |
+| İade talepleri listesi (duruma göre) | İkisi | ✓ Var (PR #7) | Orta | Açılış |
+| İadeyi onaylama, reddetme, ürünü incelemeye isteme | İkisi | ✓ Var (PR #7: onay, ret, ürün ulaştı, iadeyi tamamla) | (üstteki işe dahil) | Açılış |
+| Ret sebepleri ve kanıt fotoğrafı | Trendyol | Kısmen ✓ (PR #7: ret sebepleri var; satıcının kanıt fotoğrafı yok) | Küçük | Açılış |
+| 48 saatte yanıt verilmezse otomatik onay | Trendyol | ✓ Var (PR #7: süre ayarlanabilir) | Küçük | Açılış |
 | Haklı iade reddedilirse tutarın satıcıdan alınması | Trendyol | Yok | Küçük | Sonra |
-| İade adresi bilgisi | Trendyol | ✓ Var (PR #6: onayda müşteriye satıcının adresi ve Rafımda kargo kodu gider) | Küçük | Açılış |
-| İptal edilen kalemler listesi | İkisi | ✓ Var (PR #6: satıcı sipariş ekranında iptal edilen kalemler) | Küçük | Açılış |
+| İade adresi bilgisi | Trendyol | ✓ Var (PR #7: onayda müşteriye satıcının adresi ve Rafımda kargo kodu gider) | Küçük | Açılış |
+| İptal edilen kalemler listesi | İkisi | ✓ Var (PR #7: satıcı sipariş ekranında iptal edilen kalemler) | Küçük | Açılış |
 
 ### Soru-cevap ve müşteri iletişimi
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Ürün sorularını görme ve cevaplama | İkisi | Yok (sorular yönetime gidiyor) | Küçük-Orta | Açılış |
+| Ürün sorularını görme ve cevaplama | İkisi | ✓ Var (PR #8) | Küçük-Orta | Açılış |
 | Uygunsuz soruyu bildirme | Hepsiburada | Yok | Küçük | Sonra |
 | Siparişle ilgili müşteri soruları ve mesajlaşma | İkisi | Yok | Orta | Sonra |
 | Talebi olan müşteriyle iletişime geçme | Hepsiburada | Yok | Küçük | Sonra |
-| Cevap süresinin ölçülmesi ve puana etkisi | İkisi | Yok | Küçük | Sonra |
-| Müşteriyi başka kanala yönlendirme yasağı (mesajlarda telefon, site adresi filtreleme) | Trendyol (ceza kuralı) | Yok | Küçük | Sonra |
+| Cevap süresinin ölçülmesi ve puana etkisi | İkisi | ✓ Var (PR #8: 24 saatte cevap oranı puanın %15’i) | Küçük | Sonra |
+| Müşteriyi başka kanala yönlendirme yasağı (mesajlarda telefon, site adresi filtreleme) | Trendyol (ceza kuralı) | ✓ Var (PR #8: soru ve yorum cevaplarında telefon, e-posta, adres engeli) | Küçük | Sonra |
 
 ## Satıcı: finans, faturalar, performans, cezalar, API
 
@@ -564,9 +564,9 @@ Hakediş defteri, 15 günlük bekleme, toplu ödeme listesi ve mutabakat Rafımd
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Satıcı puanı (Trendyol 10 üzerinden, 11 ölçüt; Hepsiburada 5 ve 10 üzerinden anlatımlar var) | İkisi | Kısmen (ürün yorumlarının ortalaması) | Orta | Açılış |
-| Operasyon ölçütleri: zamanında kargo oranı, teslim süresi, iptal, hasarlı veya kusurlu iade, itirazlı iade, teslim edilemeyen sipariş | İkisi | Yok | Orta | Sonra |
-| Müşteri ölçütleri: iade yanıt süresi, satıcı ve ürün yorumları, soru yanıt süresi, şikâyet oranı | İkisi | Yok | Orta | Sonra |
+| Satıcı puanı (Trendyol 10 üzerinden, 11 ölçüt; Hepsiburada 5 ve 10 üzerinden anlatımlar var) | İkisi | ✓ Var (PR #8: 10 üzerinden 4 ölçüt, son 90 gün, her gün; kurallar sıralama kuralları sayfasında) | Orta | Açılış |
+| Operasyon ölçütleri: zamanında kargo oranı, teslim süresi, iptal, hasarlı veya kusurlu iade, itirazlı iade, teslim edilemeyen sipariş | İkisi | Kısmen ✓ (PR #8: zamanında kargo ve satıcı iptali; teslim süresi, iade türleri yok) | Orta | Sonra |
+| Müşteri ölçütleri: iade yanıt süresi, satıcı ve ürün yorumları, soru yanıt süresi, şikâyet oranı | İkisi | Kısmen ✓ (PR #8: satıcı yorumları ve soru yanıt süresi) | Orta | Sonra |
 | Son ay %70, son 3 ay %30 ağırlık; son 7 gün hariç; haftalık hesap | Trendyol | Yok | (puan işine dahil) | Sonra |
 | Renk bantları: üstün başarılı, başarılı, daha iyi olabilir, riskli, çok riskli | Trendyol | Yok | Küçük | Sonra |
 | Puanın sıralamaya, kampanya hakkına ve “diğer satıcılar” sırasına etkisi | İkisi | Yok | Küçük | Sonra |

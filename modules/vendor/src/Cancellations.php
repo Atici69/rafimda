@@ -63,11 +63,11 @@ final class Cancellations
             $open = array_values(array_filter($vo['items'], fn($i) => (int) $i['cancelled'] === 0));
             $ids = array_map(fn($i) => (int) $i['id'], $list);
             foreach ($list as $it) {
-                $db->update('order_items', ['cancelled' => 1, 'cancel_reason' => $who . ': ' . $reason], ['id' => $it['id']]);
+                $db->update('order_items', ['cancelled' => 1, 'cancel_reason' => $who . ': ' . $reason, 'cancelled_by' => $by], ['id' => $it['id']]);
             }
             if (count($open) === count($ids)) {
                 // paketin tamamı: paket iptali (stok, para iadesi ve ana sipariş Split::afterChange'de)
-                $split->setStatus($voId, 'cancelled', ['note' => $who . ' iptal etti: ' . $reason], $userId);
+                $split->setStatus($voId, 'cancelled', ['note' => $who . ' iptal etti: ' . $reason, 'by' => $by], $userId);
                 continue;
             }
             $this->partial($vo, $list, $who, $reason, $userId);

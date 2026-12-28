@@ -10,7 +10,8 @@ if (!$v) { return; } ?>
     <?php endif; ?>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <span>Satıcı: <a href="<?= e(url('/magaza/' . $v['slug'])) ?>"><strong><?= e($v['name']) ?></strong></a>
-            <?php if (!empty($rating['count'])): ?><span class="muted small"> · <?= e(str_replace('.', ',', (string) $rating['avg'])) ?> puan</span><?php endif; ?></span>
+            <?php if (!$v['is_platform']): ?><span class="badge small" title="Zamanında kargo, iptal oranı, soru cevaplama ve müşteri puanından hesaplanır">Satıcı puanı <?= e(\Sp\Modules\Vendor\Scores::format($v['score'] === null ? null : (float) $v['score'])) ?></span><?php endif; ?>
+            <?php if (!empty($rating['count'])): ?><span class="muted small"> · <?= e(str_replace('.', ',', (string) $rating['avg'])) ?> / 5 (<?= (int) $rating['count'] ?>)</span><?php endif; ?></span>
         <a class="btn btn-light" href="<?= e(url('/magaza/' . $v['slug'])) ?>">Mağazaya git</a>
     </div>
     <details class="small"><summary>Satıcı bilgileri</summary><?= $this->insert('vendor::store/seller-identity', ['v' => $v]) ?></details>

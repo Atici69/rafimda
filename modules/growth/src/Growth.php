@@ -40,10 +40,13 @@ final class Growth
             return 'Ürün bulunamadı.';
         }
         $db = $this->db();
-        $db->insert('product_questions', ['product_id' => $productId, 'customer_id' => (int) ($customer['id'] ?? 0), 'name' => mb_substr($name !== '' ? $name : 'Ziyaretçi', 0, 80),
+        $qid = $db->insert('product_questions', ['product_id' => $productId, 'customer_id' => (int) ($customer['id'] ?? 0), 'name' => mb_substr($name !== '' ? $name : 'Ziyaretçi', 0, 80),
             'email' => mb_substr($email, 0, 190), 'question' => $question, 'answer' => '', 'public' => 1, 'status' => 'new', 'ip' => mb_substr($ip, 0, 45),
             'created_at' => $db->now(), 'updated_at' => $db->now()]);
-        if ($to = setting('mail.admin_to') ?: setting('site.email')) {
+        $this->app->events()->dispatch('question.asked', ['id' => $qid, 'product_id' => $productId]);
+        // pazaryerinde soruyu satıcı cevaplar; yönetime e-posta yalnızca kendi ürünlerinde gider
+        $toAdmin = (bool) $this->app->events()->filter('growth.question_admin_mail', true, ['id' => $qid, 'product_id' => $productId]);
+        if ($toAdmin && ($to = setting('mail.admin_to') ?: setting('site.email'))) {
             $this->mail($to, 'Yeni ürün sorusu: ' . $p['name'], 'question-admin', ['p' => $p, 'question' => $question, 'name' => $name, 'email' => $email]);
         }
         return null;

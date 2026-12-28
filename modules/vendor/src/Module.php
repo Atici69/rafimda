@@ -27,6 +27,9 @@ use Sp\Modules\Vendor\Panel\SecurityController as PanelSecurityController;
 use Sp\Modules\Vendor\Panel\BulkController;
 use Sp\Modules\Vendor\Panel\ReturnsController as PanelReturnsController;
 use Sp\Modules\Vendor\Admin\ReconciliationController;
+use Sp\Modules\Vendor\Admin\ReviewsController as AdminReviewsController;
+use Sp\Modules\Vendor\Panel\QuestionsController as PanelQuestionsController;
+use Sp\Modules\Vendor\Panel\ReviewsController as PanelReviewsController;
 
 final class Module extends BaseModule
 {
@@ -45,6 +48,10 @@ final class Module extends BaseModule
         $c->set('vendor.bulk', fn() => new BulkImport($app));
         $c->set('vendor.cancel', fn() => new Cancellations($app));
         $c->set('vendor.reconciliation', fn() => new Reconciliation($app));
+        $c->set('vendor.questions', fn() => new SellerQuestions($app));
+        $c->set('vendor.reviews', fn() => new SellerReviews($app));
+        $c->set('vendor.followers', fn() => new Followers($app));
+        $c->set('vendor.scores', fn() => new Scores($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
         $app->middleware('vendor', function (Request $r, callable $next) use ($app) {
@@ -160,8 +167,24 @@ final class Module extends BaseModule
             $cards[] = ['label' => 'Satıcı başvurusu', 'value' => (string) $apps, 'url' => '/yonetim/saticilar?durum=pending', 'tone' => $apps ? 'warn' : 'ok', 'hint' => $apps ? 'İnceleyin' : 'Bekleyen yok', 'order' => 5];
             $open = (int) $db->value("SELECT COUNT(*) FROM complaints WHERE status IN ('open','answered')");
             $cards[] = ['label' => 'Yanıt bekleyen şikâyet', 'value' => (string) $open, 'url' => '/yonetim/sikayetler', 'tone' => $open ? 'warn' : 'ok', 'order' => 7];
+            $rv = (int) $db->value("SELECT COUNT(*) FROM vendor_reviews WHERE status = 'pending'");
+            if ($rv) {
+                $cards[] = ['label' => 'Onay bekleyen satıcı yorumu', 'value' => (string) $rv, 'url' => '/yonetim/satici-degerlendirmeleri', 'tone' => 'warn', 'order' => 8];
+            }
             $cards[] = ['label' => 'Onay bekleyen ürün', 'value' => (string) $prods, 'url' => '/yonetim/satici-urunleri?durum=pending', 'tone' => $prods ? 'warn' : 'ok', 'order' => 6];
             return $cards;
+        });
+        // satıcı puanı her gün yeniden hesaplanır
+        $app->scheduler()->every('vendor.scores', 1440, fn() => $app->container->get('vendor.scores')->refreshAll());
+        // satıcıya sor: soru ürünün satıcısına düşer; Rafımda dışı satıcının sorusu yönetime e-posta olarak gitmez
+        $ev->on('question.asked', fn(array $p) => $app->container->get('vendor.questions')->onAsked((int) $p['id'], (int) $p['product_id']));
+        $ev->on('growth.question_admin_mail', fn($send, array $ctx) => $send && $app->container->get('vendor.questions')->isPlatformProduct((int) $ctx['product_id']));
+        $ev->on('storefront.account_dashboard', function (array $boxes, array $ctx) use ($app) {
+            $stores = $app->container->get('vendor.followers')->forCustomer((int) ($ctx['customer']['id'] ?? 0));
+            if ($stores) {
+                $boxes[] = $app->view()->render('vendor::store/followed', ['stores' => $stores]);
+            }
+            return $boxes;
         });
         $app->scheduler()->every('vendor.vacations', 60, fn() => $app->container->get('vendors')->endExpiredVacations());
         // satıcının süresi içinde yanıtlamadığı iade talepleri kendiliğinden onaylanır
@@ -178,6 +201,10 @@ final class Module extends BaseModule
             $items = $app->container->get('vendor.cancel')->cancellable((int) $ctx['order']['id']);
             if ($items && !in_array($ctx['order']['status'], ['cancelled', 'refunded'], true)) {
                 $boxes[] = $app->view()->render('vendor::store/cancel-box', ['o' => $ctx['order'], 'items' => $items]);
+            }
+            $packages = $app->container->get('vendor.reviews')->pendingFor((int) $ctx['order']['id']);
+            if ($packages) {
+                $boxes[] = $app->view()->render('vendor::store/review-box', ['o' => $ctx['order'], 'packages' => $packages]);
             }
             return $boxes;
         });
@@ -199,6 +226,7 @@ final class Module extends BaseModule
                 ['key' => 'vendor.transit_min', 'label' => 'Kargo süresi en az (iş günü)', 'type' => 'number', 'help' => 'Ürün sayfasındaki tahmini teslim tarihi için. Varsayılan: 1'],
                 ['key' => 'vendor.transit_max', 'label' => 'Kargo süresi en çok (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
                 ['key' => 'vendor.return_auto_hours', 'label' => 'Satıcının iade talebine yanıt süresi (saat)', 'type' => 'number', 'help' => 'Süre dolunca talep kendiliğinden onaylanır. Varsayılan: 48'],
+                ['key' => 'vendor.review_moderation', 'label' => 'Yorumlu satıcı değerlendirmeleri yönetim onayından sonra yayınlansın', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) yorum Pazaryeri › Satıcı değerlendirmeleri ekranında bekler. Yorumsuz puan hemen sayılır.'],
                 ['key' => 'vendor.complaint_days', 'label' => 'Satıcının şikâyete yanıt süresi (iş günü)', 'type' => 'number', 'help' => 'Varsayılan: 3'],
                 ['key' => 'vendor.contract_version', 'label' => 'Satıcı sözleşmesi sürümü', 'type' => 'text', 'help' => 'Başvuruda onaylanan sözleşme sürümü olarak kaydedilir. Sözleşme metni: Sayfalar › satici-sozlesmesi'],
             ]];
@@ -214,6 +242,8 @@ final class Module extends BaseModule
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
         $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
         $r->post('/siparis/{token}/iptal', [CustomerCancelController::class, 'cancel'])->middleware('throttle:10,600');
+        $r->post('/siparis/{token}/satici-degerlendir', [TrustController::class, 'review'])->middleware('throttle:10,600');
+        $r->post('/magaza/{slug}/takip', [TrustController::class, 'follow'])->middleware('throttle:30,600');
 
         // Satıcı paneli
         $r->get('/satici-paneli/giris', [AuthController::class, 'loginForm']);
@@ -271,6 +301,14 @@ final class Module extends BaseModule
             $r->get('/{id:int}', [PanelComplaintsController::class, 'show']);
             $r->post('/{id:int}', [PanelComplaintsController::class, 'respond']);
         });
+        $r->group('/satici-paneli/sorular', ['vendor', 'vendorperm:products'], function (Router $r) {
+            $r->get('', [PanelQuestionsController::class, 'index']);
+            $r->post('/{id:int}', [PanelQuestionsController::class, 'answer'])->middleware('throttle:60,600');
+        });
+        $r->group('/satici-paneli/degerlendirmeler', ['vendor', 'vendorperm:products'], function (Router $r) {
+            $r->get('', [PanelReviewsController::class, 'index']);
+            $r->post('/{id:int}/cevap', [PanelReviewsController::class, 'reply'])->middleware('throttle:30,600');
+        });
         $r->group('/satici-paneli/personel', ['vendor', 'vendorperm:staff'], function (Router $r) {
             $r->get('', [StaffController::class, 'index']);
             $r->post('', [StaffController::class, 'add']);
@@ -286,6 +324,10 @@ final class Module extends BaseModule
             $r->post('/{id:int}/askiya-al', [VendorsController::class, 'suspend']);
             $r->post('/{id:int}/bilgiler', [VendorsController::class, 'update']);
             $r->get('/{id:int}/belge/{doc:int}', [VendorsController::class, 'document']);
+        });
+        $r->group('/yonetim/satici-degerlendirmeleri', ['auth', 'perm:vendor.products'], function (Router $r) {
+            $r->get('', [AdminReviewsController::class, 'index']);
+            $r->post('/{id:int}', [AdminReviewsController::class, 'update']);
         });
         $r->group('/yonetim/sikayetler', ['auth', 'perm:vendor.products'], function (Router $r) {
             $r->get('', [AdminComplaintsController::class, 'index'])->name('admin.complaints');
@@ -363,6 +405,7 @@ final class Module extends BaseModule
         return [
             ['label' => 'Satıcılar', 'url' => '/yonetim/saticilar', 'icon' => 'store', 'permission' => 'vendor.manage', 'order' => 20, 'group' => 'Pazaryeri'],
             ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
+            ['label' => 'Satıcı değerlendirmeleri', 'url' => '/yonetim/satici-degerlendirmeleri', 'icon' => 'star', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],
             ['label' => 'Şikâyetler', 'url' => '/yonetim/sikayetler', 'icon' => 'bell', 'permission' => 'vendor.products', 'order' => 25, 'group' => 'Pazaryeri'],
             ['label' => 'Ürün onayı', 'url' => '/yonetim/satici-urunleri', 'icon' => 'box', 'permission' => 'vendor.products', 'order' => 21, 'group' => 'Pazaryeri'],
             ['label' => 'Komisyon oranları', 'url' => '/yonetim/komisyon', 'icon' => 'percent', 'permission' => 'vendor.commission', 'order' => 22, 'group' => 'Pazaryeri'],

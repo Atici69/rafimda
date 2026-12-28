@@ -119,6 +119,20 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Satıcı iade ekranı (Satıcı paneli › İadeler):** onay (müşteriye iade adresi ve Rafımda kargo kodu gider), sebepli ret, "ürün ulaştı", "iadeyi
   tamamla" (müşteriye para iadesi ve hakedişten düşüm). Satıcı 48 saatte (ayar) yanıt vermezse talep kendiliğinden onaylanır.
 
+## Satıcıya sor, satıcı değerlendirmesi, mağaza takibi, satıcı puanı (28 Aralık 2026)
+
+- **Satıcıya sor:** ürün sorusu ürünün satıcısına düşer ve satıcıya e-posta gider (Rafımda'nın kendi ürününde yönetime). Satıcı **Satıcı paneli ›
+  Müşteri soruları**'ndan cevaplar; cevap ürün sayfasında satıcının adıyla yayınlanır, soran müşteriye e-posta gider. Cevapta telefon, e-posta ve
+  internet adresi engellenir. Yönetim bütün soruları **Ürün soruları** ekranında görmeye ve gizlemeye devam eder.
+- **Satıcı değerlendirmesi:** müşteri sipariş sayfasından teslim edilen her paketi bir kez 1-5 puanla değerlendirir. Yorumlu değerlendirme
+  **Pazaryeri › Satıcı değerlendirmeleri**'nde onaydan sonra yayınlanır (ayar), yorumsuz puan hemen sayılır. Satıcı bir kez cevap yazabilir.
+  Mağaza sayfasında müşteri adı "Ayşe Y." biçiminde görünür.
+- **Mağaza takibi:** üye müşteri mağaza sayfasından takip eder; takipçi sayısı mağaza sayfasında ve satıcı panelinde, takip edilen mağazalar
+  Hesabım sayfasında görünür. Takipçiye yeni ürün bildirimi ve takipçiye özel kupon henüz yok.
+- **Satıcı puanı (0-10):** son 90 günden her gün hesaplanır: zamanında kargo %35, satıcı iptali %25 (%10 ve üstü bu kalemde 0), 24 saatte
+  soru cevaplama %15, müşteri puanı %25. 5 paketten azsa "Yeni satıcı". Kurallar "Sıralama kuralları" sayfasında yazılı; puan şimdilik
+  sıralamayı değiştirmez. Satıcı kendi puanının dökümünü **Değerlendirmeler ve puan** sayfasında görür.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Satıcının XML ile otomatik ürün aktarımı ve öğrenen kategori eşleme sonraki iş (Excel ile toplu yükleme var).
