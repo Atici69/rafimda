@@ -5,4 +5,5 @@
 <?= $this->insert('shop::mail/_items', ['o' => $o]) ?>
 <p>Teslimat adresi: <?= e(\Sp\Modules\Shop\Address::oneLine($o['shipping'])) ?></p>
 <p><a href="<?= e(url('/siparis/' . $o['track_token'])) ?>" style="display:inline-block;background:#0877b8;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Siparişimi görüntüle</a></p>
+<p style="color:#5d6e86;font-size:13px">Siparişinize ait <a href="<?= e(url('/siparis/' . $o['track_token'] . '/belge/preinfo')) ?>">ön bilgilendirme formu</a> ve <a href="<?= e(url('/siparis/' . $o['track_token'] . '/belge/contract')) ?>">mesafeli satış sözleşmesi</a> sipariş sayfanızda saklanır.</p>
 <p style="color:#5d6e86;font-size:13px">Sorunuz olursa bu e-postayı yanıtlayabilirsiniz.</p>

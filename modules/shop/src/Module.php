@@ -20,10 +20,20 @@ final class Module extends BaseModule
         $c->set('cart', fn() => new Cart($app));
         $c->set('customers', fn() => new Customers($app));
         $c->set('shop.privacy', fn() => new Privacy($app));
+        $c->set('shop.contracts', fn() => new Contracts($app));
         $c->set('orders', fn() => new Orders($app));
         $c->set('payments', fn() => new Payments($app));
         $c->set('shop.mail', fn() => new ShopMail($app));
         $c->set('refunds', fn() => new Refunds($app));
+
+        // ---- ön bilgilendirme ve mesafeli satış sözleşmesi: sipariş anındaki metin saklanır (satıcı bölme kancalarından sonra çalışsın diye kuyruğun sonunda)
+        $app->events()->on('order.created', function (array $p) use ($app) {
+            try {
+                $app->container->get('shop.contracts')->snapshot((int) $p['id']);
+            } catch (\Throwable $e) {
+                $app->logger()->log('error', 'Sözleşme kopyası saklanamadı: ' . $e->getMessage(), ['order' => $p['id']]);
+            }
+        }, 1000);
 
         // ---- para iadesi: sipariş tamamen iptal ya da iade edilince kalan tutar; iade talebi "ücret iade edildi" olunca o kalemin tutarı
         $app->events()->on('order.status_changed', function (array $p) use ($app) {
@@ -101,6 +111,8 @@ final class Module extends BaseModule
         $r->post('/odeme/bildirim/{code}', [CheckoutController::class, 'paymentNotify'])->middleware('nocsrf', 'nosession');
         $r->get('/siparis/{token}', [CheckoutController::class, 'show'])->name('order');
         $r->get('/siparis/{token}/ode', [CheckoutController::class, 'pay']);
+        $r->get('/siparis/{token}/belge/{kind}', [CheckoutController::class, 'orderDocument']);
+        $r->get('/odeme/sozlesme/{kind}', [CheckoutController::class, 'cartDocument']);
         $r->post('/siparis/{token}/iade', [CheckoutController::class, 'requestReturn'])->middleware('throttle:10,600');
         $r->get('/siparis-takip', [CheckoutController::class, 'trackForm'])->name('track');
         $r->post('/siparis-takip', [CheckoutController::class, 'track'])->middleware('throttle:10,600');

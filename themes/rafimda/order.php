@@ -50,6 +50,7 @@ $reasons = ['Açıklamaya uymuyor', 'Yanlış ürün geldi', 'Hasarlı / kusurlu
             <div class="grand"><dt>Toplam</dt><dd><?= e(money((float) $o['grand_total'])) ?></dd></div>
         </dl>
         <p class="muted small">Ödeme: <?= e($o['payment_method_label']) ?> · <?= e($o['payment_label']) ?> · Teslimat: <?= e($o['shipping']['full_name'] ?? '') ?>, <?= e(Address::oneLine($o['shipping'])) ?></p>
+        <p class="small"><a href="<?= e(url('/siparis/' . $o['track_token'] . '/belge/preinfo')) ?>" target="_blank" rel="noopener">Ön bilgilendirme formu</a> · <a href="<?= e(url('/siparis/' . $o['track_token'] . '/belge/contract')) ?>" target="_blank" rel="noopener">Mesafeli satış sözleşmesi</a></p>
     </section>
 
     <?php if ($returns): ?>
