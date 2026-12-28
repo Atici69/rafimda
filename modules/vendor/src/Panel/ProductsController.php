@@ -32,6 +32,7 @@ final class ProductsController extends PanelController
         $where = ['p.vendor_id = ?'];
         $vars = [$this->vendorId()];
         $tab = $r->str('durum');
+        $where[] = $tab === 'arsiv' ? 'p.vendor_archived = 1' : 'p.vendor_archived = 0';
         if ($tab === 'yayinda') {
             $where[] = 'p.active = 1';
         } elseif (in_array($tab, ['pending', 'rejected'], true)) {
@@ -48,6 +49,11 @@ final class ProductsController extends PanelController
         $page = $this->paginate("SELECT COUNT(*) FROM products p WHERE $w",
             "SELECT p.*, (SELECT m.path FROM product_images pi JOIN media m ON m.id = pi.media_id WHERE pi.product_id = p.id ORDER BY pi.sort, pi.id LIMIT 1) AS image
              FROM products p WHERE $w ORDER BY p.id DESC", $vars, $r->int('sayfa', 1), 30);
+        $commission = $this->app->container->get('vendor.commission');
+        foreach ($page['rows'] as &$row) {
+            $row['commission_rate'] = $commission->rateFor($row);
+        }
+        unset($row);
         return $this->page('vendor::panel/products', 'Ürünler', $page + ['filters' => $r->query]);
     }
 
@@ -71,6 +77,8 @@ final class ProductsController extends PanelController
             'old' => $old,
             'leaf' => array_map(fn($c) => !$c['children'], $this->catalog()->categories()),
             'attrFields' => $this->app->view()->render('catalog::attributes/fields', ['attrs' => $attrs->forCategory($catId), 'values' => $values]),
+            'variantAttrs' => array_values(array_filter($attrs->forCategory($catId), fn($a) => $a['variant'])),
+            'commissionRate' => $p ? $this->app->container->get('vendor.commission')->rateFor($p) : null,
         ]);
     }
 
@@ -95,9 +103,13 @@ final class ProductsController extends PanelController
         if (!$errors && !$this->app->container->get('catalog.attributes')->isLeaf($catId)) {
             $errors['category_id'] = 'Ürünü en alt kategoriye ekleyin (alt kategorisi olmayan bir kategori seçin).';
         }
+        [$options, $variants, $varErrors] = $this->variantInput($r);
+        if ($varErrors) {
+            $errors['variants'] = implode(' ', $varErrors);
+        }
         $attrVals = [];
         if (!$errors) {
-            [$attrVals, $attrErrors] = $this->app->container->get('catalog.attributes')->validate($catId, (array) ($r->post['attr'] ?? []));
+            [$attrVals, $attrErrors] = $this->app->container->get('catalog.attributes')->validate($catId, (array) ($r->post['attr'] ?? []), $options);
             if ($attrErrors) {
                 $errors['attr'] = implode(' ', $attrErrors);
             }
@@ -123,26 +135,48 @@ final class ProductsController extends PanelController
             'stock' => max(0, (int) $r->input('stock')), 'track_stock' => 1, 'item_condition' => isset(Catalog::CONDITIONS[$r->str('item_condition')]) ? $r->str('item_condition') : 'new',
             'warranty_months' => max(0, min(120, (int) $r->input('warranty_months', 24))), 'desi' => max(0, self::decimal($r->input('desi'))),
             'weight' => max(0, self::decimal($r->input('weight'))),
+            'options' => $options, 'variants' => $variants,
         ];
+        $safety = ['origin' => mb_substr(trim($r->str('origin')), 0, 60), 'manufacturer' => mb_substr(trim($r->str('manufacturer')), 0, 255),
+            'importer_info' => mb_substr(trim($r->str('importer_info')), 0, 255), 'safety_info' => mb_substr(trim((string) $r->input('safety_info', '')), 0, 3000)];
         $shipDays = max(0, min(30, (int) $r->input('ship_days', 0)));
         $needsApproval = setting('vendor.product_approval', '1') === '1';
         $db = $this->app->db();
         if ($before) {
-            // yayındaki ürün kaydedilince yayında kalır; satıcı yalnızca onaylı ürünü açıp kapatabilir
-            $data['active'] = $before['approval_status'] === 'approved' && !$before['vendor_paused'] && $r->input('active') ? 1 : 0;
+            // bir kez onaylanmış ürün satıcının tercihine göre satışta kalır; arşivdeki, tatildeki ve askıdaki ürün açılamaz
+            $canSell = $before['approved_at'] && $before['approval_status'] !== 'rejected' && !$before['vendor_paused'] && !$before['vendor_archived'] && !$before['vacation_hidden'];
+            $data['active'] = $canSell && $r->input('active') ? 1 : 0;
+            $contentChanged = $this->contentChanged($before, $data, $attrVals);
             $this->catalog()->save($data, $id);
-            $db->update('products', ['seller_sku' => $sellerSku, 'ship_days' => $shipDays] + ($before['approval_status'] === 'rejected' ? ['approval_status' => 'pending', 'reject_reason' => ''] : []), ['id' => $id]);
-            $msg = $before['approval_status'] === 'rejected' ? 'Ürün kaydedildi ve yeniden onaya gönderildi.' : 'Ürün kaydedildi.';
+            $upd = ['seller_sku' => $sellerSku, 'ship_days' => $shipDays] + $safety;
+            $msg = 'Ürün kaydedildi.';
+            if ($before['approval_status'] === 'rejected') {
+                $upd += ['approval_status' => 'pending', 'reject_reason' => ''];
+                $msg = 'Ürün kaydedildi ve yeniden onaya gönderildi.';
+            } elseif ($needsApproval && $before['approval_status'] === 'approved' && $contentChanged && setting('vendor.reapprove_on_edit', '1') === '1') {
+                $upd += ['approval_status' => 'pending'];
+                $msg = 'Ürün bilgileri değiştiği için düzenleme onaya gönderildi' . ($data['active'] ? '; ürün bu sırada satışta kalır.' : '.');
+            }
+            $db->update('products', $upd, ['id' => $id]);
         } else {
             $data['active'] = $needsApproval ? 0 : 1;
             $data['sku'] = 'S' . $this->vendorId() . '-' . strtoupper(bin2hex(random_bytes(4)));
             $id = $this->catalog()->save($data);
-            $db->update('products', ['vendor_id' => $this->vendorId(), 'seller_sku' => $sellerSku, 'ship_days' => $shipDays, 'approval_status' => $needsApproval ? 'pending' : 'approved', 'reject_reason' => ''], ['id' => $id]);
+            $db->update('products', ['vendor_id' => $this->vendorId(), 'seller_sku' => $sellerSku, 'ship_days' => $shipDays, 'approval_status' => $needsApproval ? 'pending' : 'approved',
+                'approved_at' => $needsApproval ? null : $db->now(), 'reject_reason' => ''] + $safety, ['id' => $id]);
             $msg = $needsApproval ? 'Ürün kaydedildi, onaydan sonra yayına girecek.' : 'Ürün yayına alındı.';
         }
         $this->app->container->get('catalog.attributes')->saveValues($id, $catId, $attrVals);
-        $this->storeImages($r, $id, $data['name']);
+        $added = $this->storeImages($r, $id, $data['name']);
+        if ($added && $before && $before['approval_status'] === 'approved' && $needsApproval && setting('vendor.reapprove_on_edit', '1') === '1'
+            && !str_contains($msg, 'onaya')) {
+            $db->update('products', ['approval_status' => 'pending'], ['id' => $id]);
+            $msg = 'Yeni görsel eklendiği için düzenleme onaya gönderildi; ürün bu sırada satışta kalır.';
+        }
         $this->app->session()->clearOld();
+        if ($r->str('generate_variants') === '1') {
+            $msg = $variants ? count($variants) . ' varyant hazır. Her birinin fiyatını ve stoğunu girip kaydedin.' : 'Varyant oluşturmak için seçenek adını ve değerlerini yazın.';
+        }
         return $this->redirect("/satici-paneli/urunler/$id", $msg);
     }
 
@@ -183,7 +217,8 @@ final class ProductsController extends PanelController
         return $this->redirect("/satici-paneli/urunler/$id", 'Görsel kaldırıldı.');
     }
 
-    private function storeImages(Request $r, int $productId, string $alt): void
+    /** @return int eklenen görsel sayısı */
+    private function storeImages(Request $r, int $productId, string $alt): int
     {
         $have = (int) $this->app->db()->value('SELECT COUNT(*) FROM product_images WHERE product_id = ?', [$productId]);
         $added = 0;
@@ -203,6 +238,117 @@ final class ProductsController extends PanelController
         if ($added) {
             $this->app->events()->dispatch('product.updated', ['id' => $productId]);
         }
+        return $added;
+    }
+
+    /**
+     * Varyant seçenekleri (en çok 2: ör. Renk, Beden) ve varyant satırları. "Varyantları oluştur" bütün birleşimleri üretir, var olanları korur.
+     * @return array{0: list<array{name: string, values: list<string>}>, 1: list<array<string, mixed>>, 2: list<string>}
+     */
+    private function variantInput(Request $r): array
+    {
+        $errors = [];
+        $options = [];
+        foreach (array_slice((array) $r->input('options', []), 0, 2) as $o) {
+            $name = is_array($o) ? mb_substr(trim((string) ($o['name'] ?? '')), 0, 40) : '';
+            $values = is_array($o) ? array_values(array_unique(array_filter(array_map(fn($v) => mb_substr(trim($v), 0, 60), explode(',', (string) ($o['values'] ?? ''))), 'strlen'))) : [];
+            if ($name === '' && !$values) {
+                continue;
+            }
+            if ($name === '' || !$values) {
+                $errors[] = 'Varyant seçeneğinin adını ve değerlerini birlikte yazın.';
+                continue;
+            }
+            if (count($values) > 30) {
+                $errors[] = $name . ': en fazla 30 değer.';
+                continue;
+            }
+            $options[] = ['name' => $name, 'values' => $values];
+        }
+        $variants = [];
+        foreach ((array) $r->input('variants', []) as $v) {
+            if (!is_array($v)) {
+                continue;
+            }
+            $barcode = preg_replace('/\s+/', '', (string) ($v['barcode'] ?? '')) ?? '';
+            if ($barcode !== '' && !preg_match('/^[0-9A-Za-z\-]{6,40}$/', $barcode)) {
+                $errors[] = 'Varyant barkodu 6-40 karakter, harf ve rakam olmalı.';
+            }
+            $variants[] = ['id' => (int) ($v['id'] ?? 0), 'options' => (array) json_decode((string) ($v['options'] ?? '{}'), true), 'barcode' => $barcode,
+                'price' => max(0, self::decimal($v['price'] ?? 0)), 'compare_price' => 0, 'stock' => max(0, (int) ($v['stock'] ?? 0)), 'active' => !empty($v['active'])];
+        }
+        if ($r->str('generate_variants') === '1' && $options) {
+            $existing = [];
+            foreach ($variants as $v) {
+                $existing[json_encode($v['options'], JSON_UNESCAPED_UNICODE)] = $v;
+            }
+            $variants = [];
+            foreach (Catalog::combinations($options) as $combo) {
+                $variants[] = $existing[json_encode($combo, JSON_UNESCAPED_UNICODE)] ?? ['options' => $combo, 'barcode' => '', 'price' => 0, 'compare_price' => 0, 'stock' => 0, 'active' => true];
+            }
+            if (count($variants) > 100) {
+                $errors[] = 'En fazla 100 varyant oluşturulabilir.';
+            }
+        }
+        if (!$options) {
+            $variants = [];
+        }
+        // yalnızca seçeneklerdeki değerlerle eşleşen satırlar kalır (seçenekten çıkarılan değerin varyantı silinir)
+        $variants = array_values(array_filter($variants, function ($v) use ($options) {
+            foreach ($options as $o) {
+                if (!in_array((string) ($v['options'][$o['name']] ?? ''), $o['values'], true)) {
+                    return false;
+                }
+            }
+            return count($v['options']) === count($options);
+        }));
+        return [$options, $variants, array_values(array_unique($errors))];
+    }
+
+    /** Onaylı üründe içerik değişti mi (fiyat ve stok onaya gitmez). @param array<string, mixed> $before @param array<string, mixed> $data @param array<int, list<string>> $attrVals */
+    private function contentChanged(array $before, array $data, array $attrVals): bool
+    {
+        foreach (['name', 'short_description', 'description', 'barcode', 'model'] as $k) {
+            if (trim((string) ($before[$k] ?? '')) !== trim((string) ($data[$k] ?? ''))) {
+                return true;
+            }
+        }
+        if ((int) $before['category_id'] !== (int) $data['category_id'] || (int) $before['brand_id'] !== (int) $data['brand_id']) {
+            return true;
+        }
+        $old = $this->app->container->get('catalog.attributes')->valuesFor((int) $before['id']);
+        ksort($old);
+        ksort($attrVals);
+        return $old != $attrVals;
+    }
+
+    /** Arşive al / arşivden çıkar. */
+    public function archive(Request $r): Response
+    {
+        $p = $this->own((int) $r->param('id'));
+        if (!$p) {
+            return $this->redirect('/satici-paneli/urunler', 'Ürün bulunamadı.', 'error');
+        }
+        $db = $this->app->db();
+        $on = !$p['vendor_archived'];
+        $db->update('products', ['vendor_archived' => $on ? 1 : 0] + ($on ? ['active' => 0] : []), ['id' => $p['id']]);
+        $this->catalog()->flush();
+        $this->app->events()->dispatch('product.updated', ['id' => (int) $p['id']]);
+        return $this->redirect('/satici-paneli/urunler' . ($on ? '' : '?durum=arsiv'), $on ? 'Ürün arşive alındı ve satıştan kaldırıldı.' : 'Ürün arşivden çıkarıldı. Satışa açmak için ürün sayfasından "Satışta"yı işaretleyin.');
+    }
+
+    /** Hiç satılmamış ürünü sil; satılmış ürün arşive alınır (sipariş geçmişi bozulmasın). */
+    public function delete(Request $r): Response
+    {
+        $p = $this->own((int) $r->param('id'));
+        if (!$p) {
+            return $this->redirect('/satici-paneli/urunler', 'Ürün bulunamadı.', 'error');
+        }
+        if ($this->app->db()->value('SELECT id FROM order_items WHERE product_id = ? LIMIT 1', [$p['id']])) {
+            return $this->redirect('/satici-paneli/urunler/' . $p['id'], 'Siparişi olan ürün silinemez; arşive alabilirsiniz.', 'error');
+        }
+        $this->catalog()->delete((int) $p['id']);
+        return $this->redirect('/satici-paneli/urunler', 'Ürün silindi.');
     }
 
     private function brandId(string $name): int

@@ -403,6 +403,53 @@ final class Vendors
         $db->update('vendors', $row, ['id' => $id]);
     }
 
+    /**
+     * Tatil modu: $until (Y-m-d) bugün ya da sonrasıysa mağazanın satıştaki ürünleri o güne kadar satıştan kaldırılır; boşsa ya da geçmişse
+     * tatil biter ve tatil yüzünden kapanan ürünler satışa döner. @return string|null hata
+     */
+    public function setVacation(int $id, string $until, string $note = ''): ?string
+    {
+        $db = $this->app->db();
+        $until = trim($until);
+        if ($until !== '') {
+            $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $until);
+            if (!$d || $d->format('Y-m-d') !== $until) {
+                return 'Tatil bitiş tarihini seçin.';
+            }
+            if ($d < new \DateTimeImmutable('today')) {
+                $until = '';
+            } elseif ($d > new \DateTimeImmutable('+60 days')) {
+                return 'Tatil en fazla 60 gün olabilir.';
+            }
+        }
+        $db->transaction(function () use ($db, $id, $until, $note) {
+            if ($until !== '') {
+                $db->update('vendors', ['vacation_until' => $until, 'vacation_note' => mb_substr(trim($note), 0, 255), 'updated_at' => $db->now()], ['id' => $id]);
+                $db->query('UPDATE products SET active = 0, vacation_hidden = 1, updated_at = ? WHERE vendor_id = ? AND active = 1', [$db->now(), $id]);
+            } else {
+                $db->update('vendors', ['vacation_until' => null, 'vacation_note' => '', 'updated_at' => $db->now()], ['id' => $id]);
+                $v = $db->first('SELECT status FROM vendors WHERE id = ?', [$id]);
+                if (($v['status'] ?? '') === 'approved') {
+                    $db->query("UPDATE products SET active = 1, updated_at = ? WHERE vendor_id = ? AND vacation_hidden = 1 AND vendor_archived = 0 AND vendor_paused = 0
+                        AND approved_at IS NOT NULL AND approval_status != 'rejected'", [$db->now(), $id]);
+                }
+                $db->query('UPDATE products SET vacation_hidden = 0 WHERE vendor_id = ? AND vacation_hidden = 1', [$id]);
+            }
+        });
+        $this->app->container->get('catalog')->flush();
+        return null;
+    }
+
+    /** Süresi geçen tatilleri bitirir (zamanlanmış görev). @return int biten tatil sayısı */
+    public function endExpiredVacations(): int
+    {
+        $ids = array_map('intval', array_column($this->app->db()->all('SELECT id FROM vendors WHERE vacation_until IS NOT NULL AND vacation_until < ?', [date('Y-m-d')]), 'id'));
+        foreach ($ids as $id) {
+            $this->setVacation($id, '');
+        }
+        return count($ids);
+    }
+
     /** @return array<string, int> durum => adet */
     public function counts(): array
     {

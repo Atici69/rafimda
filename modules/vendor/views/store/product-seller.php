@@ -14,6 +14,14 @@ if (!$v) { return; } ?>
         <a class="btn btn-light" href="<?= e(url('/magaza/' . $v['slug'])) ?>">Mağazaya git</a>
     </div>
     <details class="small"><summary>Satıcı bilgileri</summary><?= $this->insert('vendor::store/seller-identity', ['v' => $v]) ?></details>
+    <?php if (!empty($p) && (($p['origin'] ?? '') !== '' || ($p['manufacturer'] ?? '') !== '' || ($p['importer_info'] ?? '') !== '' || trim((string) ($p['safety_info'] ?? '')) !== '')): ?>
+    <details class="small"><summary>Ürün güvenliği bilgileri</summary><dl class="seller-identity small" style="display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:6px 0">
+        <?php if ($p['origin'] !== ''): ?><dt>Menşei</dt><dd><?= e($p['origin']) ?></dd><?php endif; ?>
+        <?php if ($p['manufacturer'] !== ''): ?><dt>Üretici</dt><dd><?= e($p['manufacturer']) ?></dd><?php endif; ?>
+        <?php if ($p['importer_info'] !== ''): ?><dt>İthalatçı</dt><dd><?= e($p['importer_info']) ?></dd><?php endif; ?>
+        <?php if (trim((string) $p['safety_info']) !== ''): ?><dt>Uyarılar</dt><dd><?= nl2br(e((string) $p['safety_info'])) ?></dd><?php endif; ?>
+    </dl></details>
+    <?php endif; ?>
     <?php if ($others): ?>
         <div class="pd-other-sellers">
             <strong>Bu ürün diğer satıcılarda</strong>

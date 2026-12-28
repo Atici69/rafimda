@@ -16,5 +16,13 @@
         <label>İlçe<input name="district" value="<?= e($v['district']) ?>" maxlength="80"></label>
     </div>
     <label>Adres (iade adresi)<textarea name="address" rows="2" maxlength="1000"><?= e($v['address']) ?></textarea></label>
+    <fieldset><legend>Tatil modu</legend>
+        <label class="check"><input type="checkbox" name="vacation" value="1" <?= !empty($v['vacation_until']) ? 'checked' : '' ?>> Mağazamı geçici olarak kapat</label>
+        <div class="grid-2">
+            <label>Hangi güne kadar (o gün dahil)<input type="date" name="vacation_until" value="<?= e((string) ($v['vacation_until'] ?? '')) ?>" min="<?= e(date('Y-m-d')) ?>" max="<?= e(date('Y-m-d', strtotime('+60 days'))) ?>"></label>
+            <label>Müşterilere not<input name="vacation_note" value="<?= e((string) ($v['vacation_note'] ?? '')) ?>" maxlength="255" placeholder="Ör. yıllık izindeyiz"></label>
+        </div>
+        <p class="muted small">Tatilde ürünleriniz satışta görünmez, mağaza sayfanızda not yazar. Süre bitince ürünler kendiliğinden satışa döner. Bekleyen siparişlerinizi tatilden önce kargolayın.</p>
+    </fieldset>
     <div class="form-actions"><button class="btn btn-primary">Kaydet</button></div>
 </form>

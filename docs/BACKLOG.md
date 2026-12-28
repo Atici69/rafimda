@@ -120,7 +120,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | “Şimdi al” (sepete uğramadan ödeme) ve “Sepete ekle” | Trendyol | Kısmen (sepete ekle var) | Küçük | Sonra |
 | Öne çıkan özellikler özeti ve kategori özellik tablosu | İkisi | ✓ Var (PR #2: özellik değerleri ürün özellik tablosuna yazılıyor) | Orta | Açılış |
 | Açıklamada satıcının kargo notu, stok uyarısı, adet sınırı, barkod, iade koşulları | İkisi | Kısmen (iade metni var) | Küçük | Açılış |
-| Ürün güvenliği bilgisi (üretici, ithalatçı, uyarılar) | Trendyol | Yok | Küçük | Açılış |
+| Ürün güvenliği bilgisi (üretici, ithalatçı, uyarılar) | Trendyol | ✓ Var (PR #5) | Küçük | Açılış |
 | “Hatalı içerik bildir”, “Geri bildirim ver”, “Şikâyet et” | İkisi | ✓ Var (PR #3: “Şikâyet et” formu, hatalı içerik sebebi dahil) | Küçük | Açılış |
 | Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | Kısmen (ad ve mağaza bağlantısı var) | Orta | Açılış |
 | Resmi satıcı rozeti | İkisi | Yok | Küçük | Sonra |
@@ -138,9 +138,9 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Renk ve beden gibi seçeneklerle varyant | İkisi | Var (yönetimde) | — | — |
-| Satıcı panelinde varyantlı ürün ekleme | İkisi | Yok | Orta | Açılış |
+| Satıcı panelinde varyantlı ürün ekleme | İkisi | ✓ Var (PR #5) | Orta | Açılış |
 | Renk seçicide renk görseli, tükenen bedenin gri görünmesi | İkisi | Kısmen | Küçük | Açılış |
-| Varyantı kategori özelliğinden oluşturma (“varyant oluşturan özellik”) | İkisi | Yok | Orta | Açılış |
+| Varyantı kategori özelliğinden oluşturma (“varyant oluşturan özellik”) | İkisi | ✓ Var (PR #5: varyant özelliğinin değerleri seçenek olur, filtreye yazılır) | Orta | Açılış |
 | Beden tablosu, “bedenim ne?” yardımcısı | Trendyol (moda) | Yok | Orta | Sonra |
 
 ### Yorumlar
@@ -321,7 +321,7 @@ Rafımda’da sipariş takibi, paket bazlı e-posta, iade talebi ve iade kargo k
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Sipariş, kargo, teslim, iade e-postaları | İkisi | Var | — | — |
-| SMS bildirimleri | İkisi | Kısmen (SMS altyapısı var) | Küçük | Açılış |
+| SMS bildirimleri | İkisi | Kısmen ✓ (PR #4: beş SMS firması bağlı, sırayla deneme; sipariş SMS'leri henüz yok) | Küçük | Açılış |
 | Uygulama anında bildirimi (push) | İkisi | Var (mobil uygulamada) | — | — |
 | Site içi bildirim merkezi | İkisi | Yok | Küçük | Sonra |
 | Bildirim tercihleri: hangi kanal, hangi konu (İYS ile uyumlu) | İkisi | Kısmen (İYS izinleri var) | Küçük | Açılış |
@@ -392,14 +392,14 @@ Satıcı başvurusu, onay, panel ve personel rolleri Rafımda’da hazır; eksik
 | Resmi satıcı ve yetkili satıcı işaretleri (marka sahibi ve yetkili bayi) | Trendyol | Yok | Küçük | Sonra |
 | Marka yetki belgesi yükleme ve marka bazlı satış izni | Trendyol | Yok | Orta | Açılış |
 | Ayrı satıcı paneli girişi ve şifre yenileme | İkisi | Var | — | — |
-| SMS ile iki adımlı giriş | Trendyol | ✓ Var (PR #3: kod SMS firması bağlanınca SMS, bağlanana kadar e-posta) | Orta | Açılış |
+| SMS ile iki adımlı giriş | Trendyol | ✓ Var (PR #3, PR #4: kod SMS ile, açık firma yoksa e-postayla) | Orta | Açılış |
 | Personel ve roller (sahip, yönetici, ürün, sipariş-kargo, muhasebe) | İkisi | Var | — | — |
 | İmza yetkilisi ekleme ve kimlik belgesi | Hepsiburada | Yok | Küçük | Sonra |
 | Entegratör kullanıcısı (üçüncü parti yazılıma erişim) | İkisi | Yok | Küçük | Sonra |
 | Profil bölümleri: adres, iletişim, şirket, banka, teslimat ve iade profili | İkisi | Kısmen (banka, ünvan, vergi yönetimde değişiyor) | Küçük | Açılış |
 | IBAN değişikliğinde ek doğrulama ve bekleme | — (dolandırıcılığa karşı önerim) | ✓ Var (PR #3: belgeyle talep, yönetici onayı, kayıtlı adrese uyarı) | Küçük | Açılış |
 | Belge süresi ve bilgi güncelliği takibi, süresi geçince uyarı ve sınırlama | — (yönetmelik) | Yok | Orta | Açılış |
-| Tatil modu (mağazayı geçici kapatma) | Trendyol (doğrulanmadı) | Yok | Küçük | Açılış |
+| Tatil modu (mağazayı geçici kapatma) | Trendyol (doğrulanmadı) | ✓ Var (PR #5: en çok 60 gün, süre bitince ürünler satışa döner) | Küçük | Açılış |
 | Mağaza tasarımı: logo, kapak, slider, öne çıkan ürünler | Trendyol | Kısmen (logo ve tanıtım) | Orta | Sonra |
 | Mağaza sekmeleri: mağaza, avantajlı ürünler, tüm ürünler, satıcı profili | Hepsiburada | Kısmen | Küçük | Sonra |
 | Satıcı akademisi: eğitim, webinar, yazılı belgeler | İkisi | Yok (yardım videoları planda) | Orta | Sonra |
@@ -415,7 +415,7 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Tek ürün ekleme: başlık, açıklama, fiyat, stok, görsel | İkisi | Var | — | — |
-| Varyantlı ürün ekleme (renk, beden) | İkisi | Yok | Orta | Açılış |
+| Varyantlı ürün ekleme (renk, beden) | İkisi | ✓ Var (PR #5) | Orta | Açılış |
 | Yaprak kategori seçimi ve kategoriye göre zorunlu özellikler | İkisi | ✓ Var (PR #2: yaprak kategori kuralı ayarla açılıp kapanır) | Büyük | Açılış |
 | Özellik değerini listeden seçme veya izin varsa elle yazma | İkisi | ✓ Var (PR #2) | (üstteki işe dahil) | Açılış |
 | Marka listesi, marka ekleme talebi | İkisi | Kısmen (marka yönetimde) | Küçük | Açılış |
@@ -423,14 +423,14 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 | Katalogdaki ürüne teklif ekleyerek hızlı listeleme | İkisi | Yok (Rafımda’da her satıcının kendi sayfası var; karşılığı içeriği kopyalayıp kendi ilanını açmak) | Orta | Sonra |
 | Ürün videosu yükleme | Trendyol | Yok | Küçük | Sonra |
 | Medya kütüphanesi | Trendyol | Kısmen (yönetimde var) | Küçük | Sonra |
-| Menşei, üretici ve ithalatçı bilgisi, ürün güvenliği alanları | Trendyol | Yok | Küçük | Açılış |
+| Menşei, üretici ve ithalatçı bilgisi, ürün güvenliği alanları | Trendyol | ✓ Var (PR #5) | Küçük | Açılış |
 | Depozito (SGR) gerektiren kategoriler | Trendyol | Yok | Küçük | İleride |
 | Ürün onayı ve kalite kontrol durumu, ret sebebi, düzeltip yeniden gönderme | İkisi | Var | — | — |
-| Onaylı ürün düzenlenince yeniden onay | İkisi | Yok | Küçük | Açılış |
-| Arşive alma, silme | İkisi | Kısmen | Küçük | Açılış |
+| Onaylı ürün düzenlenince yeniden onay | İkisi | ✓ Var (PR #5: ürün onay sırasında satışta kalır; ayarla kapatılabilir) | Küçük | Açılış |
+| Arşive alma, silme | İkisi | ✓ Var (PR #5: satılmış ürün silinmez, arşive alınır) | Küçük | Açılış |
 | Kilitli ürünler: kilidi açma talebi, silme, Rafımda’ya bildirme | İkisi | Yok | Küçük-Orta | Açılış |
-| Toplu işlem sonucu takibi (yükleme raporu, hatalı satırlar) | İkisi | Kısmen (yönetimdeki aktarımda var) | Küçük | Açılış |
-| Satıcının Excel şablonuyla toplu ürün yüklemesi (kategoriye özel şablon) | İkisi | Yok (yönetimde Excel var) | Orta | Açılış |
+| Toplu işlem sonucu takibi (yükleme raporu, hatalı satırlar) | İkisi | ✓ Var (PR #5) | Küçük | Açılış |
+| Satıcının Excel şablonuyla toplu ürün yüklemesi (kategoriye özel şablon) | İkisi | ✓ Var (PR #5: aynı model kodlu satırlar varyant olur) | Orta | Açılış |
 | Satıcının XML ile otomatik ürün ve stok aktarımı | — (eski Rafımda) | Yok (yönetimde XML var) | Orta | Açılış |
 | Öğrenen kategori eşleme tablosu | — (eski Rafımda) | Yok | Orta | Açılış |
 | Büyüme önerileri: eksik fotoğraf, kısa açıklama, eksik özellik | Trendyol | Yok (yapay zekâ yazıcı var) | Küçük | Sonra |
@@ -440,12 +440,12 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Tek tek ve toplu fiyat-stok güncelleme (Excel) | İkisi | Kısmen (tek tek) | Küçük | Açılış |
+| Tek tek ve toplu fiyat-stok güncelleme (Excel) | İkisi | ✓ Var (PR #5) | Küçük | Açılış |
 | Stok azaldı (5 altı) uyarısı, tükenenler sekmesi | Hepsiburada | Yok | Küçük | Sonra |
 | Aynı ürünün diğer satıcılardaki en düşük fiyatını görme | İkisi | Yok | Küçük | Sonra |
 | Otomatik fiyatlandırma kuralı: en düşük fiyatın altında veya üstünde kal, alt ve üst sınır, bitiş tarihi, stok bitince çık | Trendyol | Yok | Orta | Sonra |
 | Buybox sırasını sorgulama | İkisi | Yok (Rafımda’da buybox yerine “diğer satıcılar” kutusu; sıra kuralı yazılacak) | Küçük | Sonra |
-| Ürün bazlı komisyonu sorgulama | Hepsiburada | Kısmen (komisyon oranı görünürlüğü doğrulanmalı) | Küçük | Açılış |
+| Ürün bazlı komisyonu sorgulama | Hepsiburada | ✓ Var (PR #5: ürün listesinde ve formunda) | Küçük | Açılış |
 | Komisyon ve kargo dahil kâr hesaplayıcı | — (rakip yazılımlarda) | Kısmen (kâr-zarar modülü yönetimde) | Küçük | Sonra |
 | En çok satanlardan ürün bulup listeleme (“farkı olan ürünler”) | Hepsiburada | Yok | Küçük | İleride |
 | Operasyon durumu rengi (yeşil, turuncu, kırmızı) ve sıralamaya etkisi | Trendyol | Yok | Orta | Sonra |

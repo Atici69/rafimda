@@ -24,6 +24,7 @@ use Sp\Modules\Vendor\Panel\ProductsController;
 use Sp\Modules\Vendor\Panel\StaffController;
 use Sp\Modules\Vendor\Panel\StoreSettingsController;
 use Sp\Modules\Vendor\Panel\SecurityController as PanelSecurityController;
+use Sp\Modules\Vendor\Panel\BulkController;
 use Sp\Modules\Vendor\Admin\ReconciliationController;
 
 final class Module extends BaseModule
@@ -40,6 +41,7 @@ final class Module extends BaseModule
         $c->set('vendor.invites', fn() => new Invites($app));
         $c->set('vendor.complaints', fn() => new Complaints($app));
         $c->set('vendor.security', fn() => new Security($app));
+        $c->set('vendor.bulk', fn() => new BulkImport($app));
         $c->set('vendor.reconciliation', fn() => new Reconciliation($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
@@ -156,12 +158,14 @@ final class Module extends BaseModule
             $cards[] = ['label' => 'Onay bekleyen ürün', 'value' => (string) $prods, 'url' => '/yonetim/satici-urunleri?durum=pending', 'tone' => $prods ? 'warn' : 'ok', 'order' => 6];
             return $cards;
         });
+        $app->scheduler()->every('vendor.vacations', 60, fn() => $app->container->get('vendors')->endExpiredVacations());
         $ev->on('admin.settings.sections', function (array $sections) use ($app) {
             $sections[] = ['title' => 'Pazaryeri', 'fields' => [
                 ['key' => 'vendor.commission_default', 'label' => 'Varsayılan komisyon oranı (%)', 'type' => 'number', 'help' => 'Kategori ya da ürün için ayrı oran yoksa kullanılır. Varsayılan: 10. Kategori oranları: Pazaryeri › Komisyon oranları'],
                 ['key' => 'vendor.commission_on_shipping', 'label' => 'Kargo ücretine de komisyon uygula', 'type' => 'bool', 'help' => 'Kapalıyken (varsayılan) müşterinin ödediği kargo ücretinden komisyon alınmaz.'],
                 ['key' => 'vendor.payout_hold_days', 'label' => 'Teslimden sonra hakediş bekleme süresi (gün)', 'type' => 'number', 'help' => 'Satıcının parası teslimden bu kadar gün sonra ödenebilir olur. Varsayılan: 15'],
                 ['key' => 'vendor.product_approval', 'label' => 'Satıcı ürünleri yayına girmeden önce onaylansın', 'type' => 'bool', 'help' => 'Açıkken yeni satıcı ürünleri Pazaryeri › Ürün onayı ekranında bekler.'],
+                ['key' => 'vendor.reapprove_on_edit', 'label' => 'Onaylı ürünün adı, açıklaması, kategorisi, özellikleri ya da görseli değişince yeniden onaya gitsin', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) düzenleme onay kuyruğuna düşer; ürün bu sırada satışta kalır. Fiyat ve stok değişikliği onaya gitmez.'],
                 ['key' => 'vendor.cargo_carrier', 'label' => 'Rafımda anlaşmalı kargo firması (kod)', 'type' => 'text', 'help' => 'Satıcılar gönderiyi bu firmayla verir. Kodlar Kargo bölümündeki listede (ör. aras, yurtici, mng).'],
                 ['key' => 'vendor.cargo_code', 'label' => 'Rafımda kargo anlaşma kodu', 'type' => 'text', 'help' => 'Satıcı paneline ve yeni sipariş e-postasına yazılır. Firmaya özel kod için ayara vendor.cargo_code.{firma} eklenebilir.'],
                 ['key' => 'vendor.cargo_cost', 'label' => 'Paket başına sabit kargo bedeli (TL, satıcı bakiyesinden düşülür)', 'type' => 'number', 'help' => 'Pazaryeri › Kargo desi tablosu doluysa bedel desiye göre hesaplanır, bu alan kullanılmaz. Boş: 0'],
@@ -208,7 +212,15 @@ final class Module extends BaseModule
             $r->post('/{id:int}', [ProductsController::class, 'save']);
             $r->post('/{id:int}/gorsel-sil/{image:int}', [ProductsController::class, 'deleteImage']);
             $r->post('/{id:int}/stok-fiyat', [ProductsController::class, 'quick']);
+            $r->post('/{id:int}/arsiv', [ProductsController::class, 'archive']);
+            $r->post('/{id:int}/sil', [ProductsController::class, 'delete']);
             $r->get('/ozellikler/{id:int}', [ProductsController::class, 'attributeFields']);
+        });
+        $r->group('/satici-paneli/toplu-islemler', ['vendor', 'vendorperm:products'], function (Router $r) {
+            $r->get('', [BulkController::class, 'index']);
+            $r->post('', [BulkController::class, 'upload'])->middleware('throttle:20,600');
+            $r->get('/sablon', [BulkController::class, 'template']);
+            $r->get('/fiyat-stok', [BulkController::class, 'prices']);
         });
         $r->group('/satici-paneli/siparisler', ['vendor', 'vendorperm:orders'], function (Router $r) {
             $r->get('', [OrdersController::class, 'index']);

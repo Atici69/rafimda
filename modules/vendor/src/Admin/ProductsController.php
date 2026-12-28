@@ -36,17 +36,23 @@ final class ProductsController extends AdminController
     {
         $id = (int) $r->param('id');
         $db = $this->app->db();
-        $p = $db->first('SELECT p.id, p.vendor_id, v.status FROM products p JOIN vendors v ON v.id = p.vendor_id WHERE p.id = ?', [$id]);
+        $p = $db->first('SELECT p.id, p.vendor_id, p.active, p.approved_at, p.vendor_archived, p.vacation_hidden, v.status FROM products p JOIN vendors v ON v.id = p.vendor_id WHERE p.id = ?', [$id]);
         if (!$p) {
             return $this->back($r, '/yonetim/satici-urunleri');
         }
         // askıdaki satıcının ürünü onaylanır ama mağaza açılınca yayına girer
         $live = $p['status'] === 'approved';
-        $db->update('products', ['approval_status' => 'approved', 'reject_reason' => '', 'active' => $live ? 1 : 0, 'vendor_paused' => $live ? 0 : 1, 'updated_at' => $db->now()], ['id' => $id]);
+        // daha önce onaylanmış ürünün düzenlemesi: satıcının açık/kapalı tercihi korunur; arşivdeki ya da tatildeki ürün kapalı kalır
+        $active = $p['approved_at'] ? (int) $p['active'] : ($live ? 1 : 0);
+        if ($p['vendor_archived'] || $p['vacation_hidden'] || !$live) {
+            $active = 0;
+        }
+        $db->update('products', ['approval_status' => 'approved', 'reject_reason' => '', 'active' => $active, 'vendor_paused' => $live ? 0 : 1, 'approved_at' => $db->now(),
+            'updated_at' => $db->now()], ['id' => $id]);
         $this->app->container->get('catalog')->flush();
         $this->app->events()->dispatch('product.updated', ['id' => $id]);
         Activity::log('vendor.product_approved', 'product', $id);
-        $this->app->session()->flash('Ürün onaylandı' . ($live ? ' ve yayına girdi.' : '; mağaza askıda olduğu için açılınca yayına girecek.'));
+        $this->app->session()->flash('Ürün onaylandı' . (!$live ? '; mağaza askıda olduğu için açılınca yayına girecek.' : ($active ? ' ve yayında.' : '.')));
         return $this->back($r, '/yonetim/satici-urunleri');
     }
 
