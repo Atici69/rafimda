@@ -141,6 +141,13 @@ abstract class TestCase
         }
     }
 
+    protected function assertMatches(string $pattern, string $subject, string $msg = ''): void
+    {
+        if (!preg_match($pattern, $subject)) {
+            throw new \RuntimeException("'$pattern' eşleşmedi. $msg");
+        }
+    }
+
     protected function assertNotContains(string $needle, string $haystack, string $msg = ''): void
     {
         if (str_contains($haystack, $needle)) {
