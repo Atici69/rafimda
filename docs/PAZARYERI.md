@@ -215,6 +215,19 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 - **Hiç onaylanmamış satıcı ürünü** (onay bekleyen, taslak, reddedilen) yayında işaretli olsa bile vitrinde listelenmez ve kategori sayılarına katılmaz. Yönetimdeki kategori listesinde yayındaki ürün sayısının yanında onay bekleyen/kapalı ürünler "+N" olarak ayrı görünür.
 - **Eski tek mağaza (süpürge) kuralları** yalnızca o düzen uygulanmışsa (`catalog.layout_applied`) çalışır: süpürge büyük kartları, robot/dikey vitrin karışımı, marka sayfasındaki robot/dikey/parça bölümleri ve marka adlı kategoriden marka sayfasına yönlendirme. Ürün anahtar kelimesi "X yedek parça" yerine "X uyumlu".
 
+## Ücretli vitrin: ana sayfa vitrini ve kategori sponsorluğu (29 Aralık 2026)
+
+Yakup'un kararı: satıcı sabit ücretli paket alır, paket süresince bütün ürünleri öne çıkar.
+
+- **Paketler** (Pazaryeri › Vitrin ve sponsorluk; varsayılanlar onayına sunuldu, hepsi düzenlenir): ana sayfa 15 gün 7.500 TL, 20 gün 10.000 TL, 30 gün 14.000 TL; kategori 15 gün 2.500 TL, 20 gün 3.250 TL, 30 gün 4.500 TL.
+- **Kategori fiyatı:** paket fiyatı × kategori çarpanı. Çarpanı olmayan kategori en yakın üst kategorininkini kullanır, hiçbirinde yoksa 1. Üst kategori için alınan sponsorluk alt kategorilerin sayfasında da görünür (satıcının o alt kategorideki ürünleriyle).
+- **Ödeme:** satıcı bakiyesinden (kayıt hemen düşer; ret ve iptalde iade bakiyeye yazılır) ya da havale/EFT (yönetim "Ödeme alındı" deyince başlar). Kartla ödeme yok: PayTR, iyzico ve banka sanal POS bağlantıları siparişe bağlı.
+- **Onay ve sıra:** yönetim onaylar. Aynı anda ana sayfada en çok 10, bir kategoride en çok 5 mağaza (ayar); sıra doluysa kampanya ilk boşalan zamana planlanır. Süresi dolan kampanya saatlik görevle kapanır, satıcıya sonuç e-postası gider.
+- **Gösterim:** ana sayfada tek bir "Öne çıkan mağaza ürünleri" bandı (bölüm ayarında kart sayısı, varsayılan 12), kategori sayfasının ilk sayfasında üstte "Sponsorlu ürünler" bandı (varsayılan 4 kart). Her açılışta sıradaki ürünler gelir, süre içinde satıcının bütün ürünleri döner; birden çok satıcı bandı sırayla paylaşır. Kampanya yoksa bant görünmez. Diğer bölümler organik kalır.
+- **Karıştırma (varsayılan kapalı):** açılırsa ana sayfa ürün vitrinlerinde ve kategori sonuçlarında 6 kartta en çok 1 sponsorlu kart.
+- **Şeffaflık:** kartta "Sponsorlu" rozeti, bant başlığında etiket, bağlantılarda `rel="sponsored nofollow"`. `/one-cikan-magaza-urunleri` sayfası ana sayfa vitrinindeki bütün ürünleri listeler (arama motorlarına kapalı).
+- **Ölçüm:** gösterim (gösterilen kart), tıklama (aynı ziyaretçi bir kez), vitrinden tıklanıp 7 gün içinde verilen sipariş adedi ve tutarı. Satıcı panelinde Vitrin ve sponsorluk sayfasında faydalar, satın alma ve kampanya sonuçları.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.

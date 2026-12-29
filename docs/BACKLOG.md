@@ -95,7 +95,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Kartta taksit bilgisi (“peşin fiyatına 9 x …”) | Hepsiburada | Yok | Küçük | Sonra |
 | Kartta doğrudan “sepete ekle” | Hepsiburada | ✓ Var | Küçük | Açılış |
 | Kartta flaş ürün geri sayımı | Trendyol | Kısmen (fırsat alanında var) | Küçük | Sonra |
-| Listede sponsorlu mağaza bandı (“Mağazaya git”, sponsorlu etiketi) | Trendyol | Yok | Orta | İleride |
+| Listede sponsorlu mağaza bandı (“Mağazaya git”, sponsorlu etiketi) | Trendyol | ✓ Var (kategori sponsorluğu: kategori sayfasının üstünde “Sponsorlu ürünler” bandı) | Orta | ✓ |
 | Kategori sayfasında SEO metni ve sık sorulan sorular | Hepsiburada | Kısmen (SEO modülü var) | Küçük | Sonra |
 | Sonsuz kaydırma ve “önceki ürünleri göster” | Trendyol | Yok (sayfalama var) | Küçük | Sonra |
 
@@ -470,7 +470,7 @@ Satıcının satışını büyüteceği araçların hiçbiri Rafımda satıcı p
 
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
-| Ürün reklamı: arama ve listede “sponsorlu” yer, günlük veya toplam bütçe, otomatik hedefleme | İkisi | Yok | Büyük | İleride |
+| Ürün reklamı: arama ve listede “sponsorlu” yer, günlük veya toplam bütçe, otomatik hedefleme | İkisi | Kısmen: sabit ücretli ana sayfa vitrini ve kategori sponsorluğu var (Yakup'un 29 Aralık kararı); tıklama başı bütçeli reklam yok | Büyük | İleride |
 | Ücretlendirme: tıklama başı veya bin gösterim başı | İkisi | Yok | (reklam işine dahil) | İleride |
 | Mağaza reklamı (listede mağaza bandı) | Trendyol | Yok | Orta | İleride |
 | Görüntülü reklam, video reklam | Hepsiburada | Yok | Orta | İleride |
@@ -646,7 +646,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Sıralama ve öneri kurallarının yazılı açıklaması (aracılık sözleşmesinde) | İkisi (yönetmelik) | ✓ Var (PR #3: “Sıralama kuralları” sayfası) | Küçük | Açılış |
-| Reklamlı içeriğin “Sponsorlu” diye işaretlenmesi | İkisi | Yok (reklam yok) | Küçük | Reklamla birlikte |
+| Reklamlı içeriğin “Sponsorlu” diye işaretlenmesi | İkisi | ✓ Var (kartta “Sponsorlu” rozeti, bant başlığında etiket, bağlantılarda rel="sponsored") | Küçük | ✓ |
 | Otomatik fiyatlandırmada “buybox’a eşitle” seçeneğinin olmaması, belli bir satıcıyı hedeflememe, satıcılara verisinin paylaşılmaması | Trendyol (Rekabet Kurumu taahhüdü, 2024) | — | — | Otomatik fiyatlandırmayla birlikte |
 | İndirimde “son 30 günün en düşük fiyatı” gösterimi | Trendyol | Yok | Küçük | Sonra (yasal zorunluluğu avukata sorulmalı) |
 
