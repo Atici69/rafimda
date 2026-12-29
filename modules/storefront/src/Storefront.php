@@ -86,69 +86,22 @@ final class Storefront
     }
 
     /**
-     * Vitrinde kök kategori olarak gösterilecekler: aktif, menüde, ürünü olan kökler. Tedarikçinin açtığı
-     * "Ev Aletleri & Yaşam > Süpürgeler > Cam Silme Robotu" gibi tek kollu boş dallarda kökün yerine ürünlerin
-     * durduğu kategori gösterilir. Sıra: cihazlar, yedek parça, batarya, aksesuar, deterjan, diğerleri.
+     * Vitrinde kök kategori olarak gösterilecekler: aktif, menüde ve ürünü olan ana kategoriler, yönetimdeki sırayla.
      * @return list<array<string, mixed>>
      */
     public function displayRoots(bool $menuOnly = true): array
     {
         $all = $this->catalog()->categories();
         $filled = $this->menuFilled($all);
-        $direct = $this->catalog()->directFilledIds();
         $ok = fn(array $c) => $c['active'] && (!$menuOnly || $c['in_menu']) && isset($filled[(int) $c['id']]);
-        $layout = (new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied();
         $out = [];
         foreach ($all as $c) {
-            if ($c['parent_id'] || !$ok($c)) {
-                continue;
+            if (!$c['parent_id'] && $ok($c)) {
+                $out[] = $c;
             }
-            $guard = 0;
-            // düzenin beş ana kategorisi adını korur; tek alt kategoriye inilmez. Pazaryeri ağacında (düzen uygulanmamışsa) ana kategoriler olduğu gibi kalır.
-            $fixed = !$layout || isset(\Sp\Modules\Catalog\CategoryLayout::ROOTS[(string) $c['slug']]);
-            while (!$fixed && !isset($direct[(int) $c['id']]) && $guard++ < 10) {
-                $kids = array_values(array_filter(array_map(fn($id) => $all[$id], $c['children']), fn($k) => $k['active'] && isset($filled[(int) $k['id']])));
-                if (count($kids) !== 1) {
-                    break;
-                }
-                $c = $kids[0];
-            }
-            $out[(int) $c['id']] = $c;
         }
-        $out = array_values($out);
-        // eski tek mağaza düzeninde cihazlar önce; pazaryerinde yönetimdeki sıra
-        $rank = fn(array $c) => $layout ? self::rootRank($c) : 0;
-        usort($out, fn($a, $b) => [$rank($a), (int) $a['sort'], (int) $a['id']] <=> [$rank($b), (int) $b['sort'], (int) $b['id']]);
+        usort($out, fn($a, $b) => [(int) $a['sort'], (int) $a['id']] <=> [(int) $b['sort'], (int) $b['id']]);
         return $out;
-    }
-
-    /** Kök kategorinin vitrindeki sırası: önce cihazlar, sonra parçalar. */
-    public static function rootRank(array $c): int
-    {
-        $n = tr_lower((string) $c['name']);
-        $slug = (string) $c['slug'];
-        if ($slug === 'robot-supurgeler' || preg_match('/^robot süpürgeler?$/u', $n)) {
-            return 0;
-        }
-        if ($slug === 'dikey-supurgeler' || preg_match('/^(şarjlı |kablosuz )?dikey süpürgeler?$/u', $n)) {
-            return 1;
-        }
-        if (preg_match('/yedek|parça/u', $n)) {
-            return 4;
-        }
-        if (preg_match('/batarya|pil/u', $n)) {
-            return 5;
-        }
-        if (preg_match('/aksesuar/u', $n)) {
-            return 6;
-        }
-        if (preg_match('/deterjan|temizlik/u', $n)) {
-            return 7;
-        }
-        if (preg_match('/ıslak|kuru|süpürge|cam silme|hava temizleyici|airfryer/u', $n)) {
-            return 2;
-        }
-        return 8;
     }
 
     /**
@@ -229,12 +182,6 @@ final class Storefront
         if ($tab === 'cok-satan' && !$this->hasSales()) {
             $f['sort'] = 'karisik';
         }
-        if ($tab !== 'used' && ($mixed = $this->mixedShowcase($f, $limit))) {
-            foreach ($mixed as $r) {
-                $this->shown[(int) $r['id']] = true;
-            }
-            return $mixed;
-        }
         $pool = $this->catalog()->query($f + ['in_stock' => true, 'with_image' => true], 1, min(200, $limit * 8))['rows'];
         if (count($pool) < $limit) {   // fotoğraflı ürün azsa fotoğrafsızlar da girsin
             $ids = array_column($pool, 'id');
@@ -249,67 +196,6 @@ final class Storefront
             $this->shown[(int) $r['id']] = true;
         }
         return $picked;
-    }
-
-    /**
-     * Ana sayfa vitrini için karışık liste: robot süpürge, parça, dikey süpürge, parça… sırasıyla.
-     * Mop bezi, deterjan ve temizlik setleri vitrine girmez. Kökler yoksa boş döner (eski davranış).
-     * @return list<array<string, mixed>>
-     */
-    private function mixedShowcase(array $f, int $limit): array
-    {
-        $layout = new \Sp\Modules\Catalog\CategoryLayout($this->app);
-        if (!$layout->applied()) {
-            return [];   // pazaryeri: eski tek mağaza (süpürge) vitrin karışımı yok
-        }
-        $robot = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::ROBOT);
-        $dikey = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::DIKEY);
-        $rParts = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::ROBOT_PARTS);
-        $dParts = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::DIKEY_PARTS);
-        if (!$robot || !$rParts) {
-            return [];
-        }
-        $clean = $layout->rootId(\Sp\Modules\Catalog\CategoryLayout::OTHER);
-        $exclude = array_merge(
-            $clean ? $this->catalog()->descendantIds($clean) : [],
-            $layout->typeIds(\Sp\Modules\Catalog\CategoryLayout::ROBOT_PARTS, ['mop', 'deterjan']),
-            $layout->typeIds(\Sp\Modules\Catalog\CategoryLayout::DIKEY_PARTS, ['mop'])
-        );
-        $noClean = fn(array $r) => !preg_match('/(?<!\pL)(mop|paspas|bez|bezi|deterjan\pL*)(?!\pL)/u', tr_lower((string) $r['name']));
-        $group = function (int $root) use ($f, $limit, $exclude, $noClean): array {
-            if (!$root) {
-                return [];
-            }
-            $q = $f + ['category' => $root, 'in_stock' => true, 'with_image' => true, 'exclude_categories' => $exclude ?: [0]];
-            $rows = array_values(array_filter($this->catalog()->query($q, 1, min(200, $limit * 6))['rows'], $noClean));
-            return $this->diversify($rows, $limit);
-        };
-        $groups = ['robot' => $group($robot), 'rparts' => $group($rParts), 'dikey' => $group($dikey), 'dparts' => $group($dParts)];
-        $pattern = ['robot', 'rparts', 'dikey', 'rparts', 'robot', 'rparts', 'dikey', 'dparts'];
-        $out = [];
-        $seen = [];
-        $guard = 0;
-        while (count($out) < $limit && $guard++ < $limit * 10) {
-            $progress = false;
-            foreach ($pattern as $g) {
-                if (count($out) >= $limit) {
-                    break;
-                }
-                while ($groups[$g]) {
-                    $r = array_shift($groups[$g]);
-                    if (!isset($seen[(int) $r['id']])) {
-                        $seen[(int) $r['id']] = true;
-                        $out[] = $r;
-                        $progress = true;
-                        break;
-                    }
-                }
-            }
-            if (!$progress) {
-                break;
-            }
-        }
-        return $out;
     }
 
     /** @param list<array<string, mixed>> $rows @return list<array<string, mixed>> */
@@ -365,49 +251,11 @@ final class Storefront
     }
 
     /** Ana sayfadaki iki büyük kategori kartı (adresleri). */
-    public const BIG_CATEGORIES = ['robot-supurgeler' => 'Akıllı haritalama, istasyonlu ve paspaslı modeller', 'dikey-supurgeler' => 'Şarjlı, kablosuz ve ıslak-kuru dikey süpürgeler'];
-
-    /**
-     * Robot Süpürgeler ve Dikey Süpürgeler için büyük kartlar. Görsel: kategorinin kendi görseli, yoksa
-     * kategorideki en üst segment (en pahalı) fotoğraflı ürün. Ürünü olmasa da kart görünür ("Yakında").
-     * @return list<array<string, mixed>>
-     */
-    public function bigCategories(): array
-    {
-        if (!(new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied()) {
-            return [];   // pazaryerinde süpürge kartları yok
-        }
-        $all = $this->catalog()->categories();
-        $out = [];
-        foreach (self::BIG_CATEGORIES as $slug => $tagline) {
-            $c = null;
-            foreach ($all as $x) {
-                if ($x['slug'] === $slug && $x['active']) {
-                    $c = $x;
-                    break;
-                }
-            }
-            if (!$c) {
-                continue;
-            }
-            $image = $c['image_id'] ? $this->app->db()->value('SELECT path FROM media WHERE id = ?', [$c['image_id']]) : null;
-            $q = $this->catalog()->query(['category' => (int) $c['id'], 'with_image' => true, 'sort' => 'pahali'], 1, 1);
-            $c['image'] = $image ?: ($q['rows'][0]['image'] ?? null);
-            $c['product_count'] = (int) $this->catalog()->query(['category' => (int) $c['id']], 1, 1)['total'];
-            $c['tagline'] = $tagline;
-            $out[] = $c;
-        }
-        return $out;
-    }
-
     /** Görseli olan kategoriler (yoksa kategorideki ilk ürünün fotoğrafı). @return list<array<string, mixed>> */
     public function categoryTiles(int $limit = 8): array
     {
         $out = [];
         foreach ($this->displayRoots(true) as $c) {
-            if (isset(self::BIG_CATEGORIES[$c['slug']])) {
-                continue;   // büyük kartlarda zaten var
-            }
             $image = $c['image_id'] ? $this->app->db()->value('SELECT path FROM media WHERE id = ?', [$c['image_id']]) : null;
             $count = $this->catalog()->query(['category' => (int) $c['id']], 1, 1);
             if (!$image && $count['total']) {

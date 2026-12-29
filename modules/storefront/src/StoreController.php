@@ -92,31 +92,14 @@ class StoreController extends Controller
         if (!$c) {
             throw new HttpException(404);
         }
-        // Cihaz köklerinin altında marka adını taşıyan kategori (ör. Robot Süpürgeler › Roborock): markanın bütün ürünleri
-        // marka sayfasında, Robot / Dikey / Yedek Parça başlıklarıyla durur
-        $hub = new \Sp\Modules\Catalog\BrandHub($this->app);
-        if ((new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied() && ($brandOf = $hub->brandForCategory($c))) {
-            return Response::redirect(url('/marka/' . $brandOf['slug']), 301);
-        }
         $all = $this->catalog()->categories();
         $filled = $this->catalog()->filledCategoryIds();
         $base = ['category' => (int) $c['id']];
-        $brandLinks = [];
-        if ((int) $c['parent_id'] === 0 && in_array($c['slug'], [\Sp\Modules\Catalog\CategoryLayout::ROBOT, \Sp\Modules\Catalog\CategoryLayout::DIKEY], true)) {
-            $section = $c['slug'] === \Sp\Modules\Catalog\CategoryLayout::ROBOT ? 'robot' : 'dikey';
-            foreach ($hub->brandsIn((string) $c['slug']) as $b) {
-                $brandLinks[] = ['label' => $b['name'], 'url' => url('/marka/' . $b['slug'] . '?bolum=' . $section)];
-            }
-        }
-        if (in_array($c['slug'], [\Sp\Modules\Catalog\CategoryLayout::ROBOT_PARTS, \Sp\Modules\Catalog\CategoryLayout::DIKEY_PARTS], true)) {
-            $base['rank_categories'] = (new \Sp\Modules\Catalog\CategoryLayout($this->app))->rankIds((string) $c['slug']);
-        }
         return $this->listing($r, $base, (string) $c['name'], url('/kategori/' . $c['slug']), [
             'category' => $c,
             'breadcrumbs' => array_map(fn($x) => ['label' => $x['name'], 'url' => Catalog::categoryUrl($x)], $this->catalog()->categoryPath((int) $c['id'])),
             'subcategories' => array_values(array_filter(array_map(fn($id) => $all[$id], $c['children']),
-                fn($x) => $x['active'] && isset($filled[(int) $x['id']]) && !$hub->brandForCategory($x))),
-            'brand_links' => $brandLinks,
+                fn($x) => $x['active'] && isset($filled[(int) $x['id']]))),
             'seo_title' => $c['seo_title'], 'seo_description' => $c['seo_description'], 'bottom_text' => $c['description'], 'auto_seo' => true,
         ]);
     }
@@ -127,45 +110,13 @@ class StoreController extends Controller
         if (!$b) {
             throw new HttpException(404);
         }
-        // Markanın bütün ürünleri: Robot Süpürge, Dikey Süpürge ve Yedek Parça başlıkları (?bolum=robot|dikey|parca)
-        $hub = new \Sp\Modules\Catalog\BrandHub($this->app);
-        // eski tek mağaza düzeni uygulanmamışsa (pazaryeri) marka sayfası düz marka filtresidir
-        $legacy = (new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied();
-        $scopes = $legacy ? $hub->scopes($b) : [];
-        $counts = $legacy ? $hub->counts($b) : [];
-        $section = $r->str('bolum');
-        if (!isset($counts[$section])) {
-            $section = '';
-        }
         $brandUrl = url('/marka/' . $b['slug']);
-        $base = ['scopes' => $section !== '' ? $scopes[$section] : array_merge(...array_values(array_intersect_key($scopes, $counts ?: $scopes)))];
-        if (!$counts) {
-            $base = ['brand' => (int) $b['id']];   // markanın hiçbir kökte ürünü yok (eski düzen): marka filtresi yeter
-        }
-        $parts = $scopes['parca'] ?? [];
-        if ($section === '' && $parts && isset($counts['parca']) && count($counts) > 1) {
-            // "Tümü"nde önce süpürgeler, sonra parçalar
-            $partCats = array_values(array_unique(array_merge(...array_map(fn($s) => $s['cats'], $parts))));
-            $base['demote_categories'] = array_values(array_unique(array_merge($partCats, $this->cleaningCategoryIds())));
-        }
-        $chips = [];
-        if (count($counts) > 1 || $section !== '') {
-            $chips[] = ['label' => 'Tümü (' . number_format(array_sum($counts), 0, ',', '.') . ')', 'url' => $brandUrl, 'active' => $section === ''];
-            foreach ($counts as $key => $n) {
-                $chips[] = ['label' => \Sp\Modules\Catalog\BrandHub::SECTIONS[$key] . ' (' . number_format($n, 0, ',', '.') . ')',
-                    'url' => $brandUrl . '?bolum=' . $key, 'active' => $section === $key];
-            }
-        }
+        $base = ['brand' => (int) $b['id']];
         $crumbs = [['label' => 'Markalar', 'url' => url('/markalar')], ['label' => $b['name'], 'url' => $brandUrl]];
         $title = (string) $b['name'];
-        if ($section !== '') {
-            $crumbs[] = ['label' => \Sp\Modules\Catalog\BrandHub::SECTIONS[$section], 'url' => $brandUrl . '?bolum=' . $section];
-            $title .= ' ' . \Sp\Modules\Catalog\BrandHub::SECTIONS[$section] . ($section === 'parca' ? 'ları' : 'leri');
-        }
-        return $this->listing($r, $base, $title, $section !== '' ? $brandUrl . '?bolum=' . $section : $brandUrl, [
-            'brand' => $b, 'seo_title' => $section === '' ? $b['seo_title'] : '', 'seo_description' => $section === '' ? $b['seo_description'] : '',
-            'bottom_text' => $section === '' ? $b['description'] : '', 'auto_seo' => true,
-            'breadcrumbs' => $crumbs, 'chips' => $chips,
+        return $this->listing($r, $base, $title, $brandUrl, [
+            'brand' => $b, 'seo_title' => $b['seo_title'], 'seo_description' => $b['seo_description'],
+            'bottom_text' => $b['description'], 'auto_seo' => true, 'breadcrumbs' => $crumbs,
         ]);
     }
 
@@ -238,13 +189,6 @@ class StoreController extends Controller
     }
 
     /** @param array<string, mixed> $base @param array<string, mixed> $extra */
-    /** Temizlik malzemeleri kökü ve altındaki kategoriler. @return list<int> */
-    protected function cleaningCategoryIds(): array
-    {
-        $root = (int) $this->app->db()->value('SELECT id FROM categories WHERE slug = ?', [\Sp\Modules\Catalog\CategoryLayout::OTHER]);
-        return $root ? $this->catalog()->descendantIds($root) : [];
-    }
-
     protected function listing(Request $r, array $base, string $title, string $canonical, array $extra = []): Response
     {
         if ($m = $this->maintenance()) {
@@ -287,20 +231,13 @@ class StoreController extends Controller
         }
         $sort = $r->str('sirala', 'onerilen');
         $f['sort'] = isset(Catalog::SORTS[$sort]) ? $sort : 'onerilen';
-        if (!isset($f['demote_categories'])) {
-            // temizlik setleri (mop bezi + deterjan) asıl ürünlerin önüne geçmesin; kendi kategorilerinde normal sıra
-            $clean = $this->cleaningCategoryIds();
-            if ($clean && !(isset($f['category']) && in_array((int) $f['category'], $clean, true))) {
-                $f['demote_categories'] = $clean;
-            }
-        }
         $result = $this->catalog()->query($f, $r->int('sayfa', 1), 24);
         // Filtre panelindeki markalar: bu listedeki ürünlerin markaları
         $facetBase = $base;
         unset($facetBase['brand']);
         $facetRows = $this->catalog()->query($facetBase + ['active' => true], 1, 200)['rows'];
         $brandFacet = $this->brandFacet($facetRows);
-        $filtered = (bool) array_diff_key($r->query, ['q' => 1, 'bolum' => 1]);   // marka sayfası başlıkları dizine girer
+        $filtered = (bool) array_diff_key($r->query, ['q' => 1]);
         $extraFacets = (array) $this->app->events()->filter('storefront.listing_facets', [], ['query' => $r->query, 'base' => $facetBase, 'rows' => $facetRows]);
         $chips = $this->filterChips($r->query, $brandFacet, $attrFacets, $freeLimit);
         $chips = (array) $this->app->events()->filter('storefront.listing_chips', $chips, ['query' => $r->query]);

@@ -56,7 +56,7 @@ final class DhlExpressApi extends CarrierBase
         $currency = (string) ($order['currency'] ?? 'TRY') ?: 'TRY';
         $content = [
             'packages' => [['weight' => $p['kg'], 'dimensions' => ['length' => $side, 'width' => $side, 'height' => $side], 'customerReferences' => [['value' => (string) $order['number']]]]],
-            'isCustomsDeclarable' => $intl, 'description' => mb_substr($p['content'], 0, 70) ?: 'Robot süpürge parçası',
+            'isCustomsDeclarable' => $intl, 'description' => mb_substr($p['content'], 0, 70) ?: 'Ürün',
             'incoterm' => 'DAP', 'unitOfMeasurement' => 'metric',
             'declaredValue' => round($p['value'], 2), 'declaredValueCurrency' => $currency,
         ];

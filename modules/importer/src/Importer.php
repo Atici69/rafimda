@@ -980,7 +980,7 @@ final class Importer
         return $out;
     }
 
-    /** "Ev > Süpürge > Robot", "Ev/Süpürge" ya da ayrı ayrı kategori1, kategori2 alanları → yol @return list<string> */
+    /** "Ev > Mutfak > Tencere", "Ev/Mutfak" ya da ayrı ayrı kategori1, kategori2 alanları → yol @return list<string> */
     public function categoryPath(array $values): array
     {
         $parts = [];
@@ -1000,7 +1000,7 @@ final class Importer
                 }
             }
         }
-        // tekrarları ayıkla: "Süpürge > Süpürge" ya da hem "Kategori" (tam yol) hem "Kategori 1-3" seçildiğinde
+        // tekrarları ayıkla: "Mutfak > Mutfak" ya da hem "Kategori" (tam yol) hem "Kategori 1-3" seçildiğinde
         // yolun ikinci kez eklenmesi ("A > B > C > A > B")
         $out = [];
         $seen = [];

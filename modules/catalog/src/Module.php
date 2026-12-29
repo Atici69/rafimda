@@ -22,13 +22,6 @@ final class Module extends BaseModule
             $ev->on($e, fn() => $app->container->get('catalog')->flush(), 1);
         }
         // Silinen ürünün adresi kaybolmasın: kategorisine 301
-        // tedarikçi güncellemesi kategori bağlantılarını yeniler: parça türleri yeniden atanır
-        $ev->on('importer.finished', function () use ($app) {
-            $layout = new CategoryLayout($app);
-            if ($layout->applied()) {
-                $layout->assignTypes();
-            }
-        });
         $ev->on('product.deleted', function (array $p) use ($app) {
             if (!empty($p['slug']) && !$app->db()->value('SELECT id FROM redirects WHERE source = ?', ['/urun/' . $p['slug']])) {
                 $app->db()->insert('redirects', ['source' => '/urun/' . $p['slug'], 'target' => '/urunler', 'status' => 301, 'hits' => 0, 'created_at' => $app->db()->now()]);
@@ -106,14 +99,6 @@ final class Module extends BaseModule
                 $r->post('/kaydet', [CategoriesController::class, 'save']);
                 $r->post('/{id:int}/sil', [CategoriesController::class, 'destroy']);
             });
-            $r->group('/urun-kontrol', ['perm:catalog.manage'], function (Router $r) {
-                $r->get('/', [CheckController::class, 'index'])->name('admin.catalog_check');
-                $r->post('/kategori', [CheckController::class, 'applyCategories']);
-                $r->post('/duzen', [CheckController::class, 'applyLayout']);
-                $r->post('/yayindan-kaldir', [CheckController::class, 'unpublish']);
-                $r->post('/piyasa', [CheckController::class, 'applyMarket']);
-                $r->post('/piyasa/geri-al', [CheckController::class, 'undoMarket']);
-            });
             $r->group('/markalar', ['perm:catalog.manage'], function (Router $r) {
                 $r->get('/', [BrandsController::class, 'index'])->name('admin.brands');
                 $r->get('/yeni', [BrandsController::class, 'form']);
@@ -145,7 +130,6 @@ final class Module extends BaseModule
             ['label' => 'Ürünler', 'url' => '/yonetim/urunler', 'icon' => 'box', 'permission' => 'catalog.view', 'order' => 100, 'group' => 'Katalog'],
             ['label' => 'Kategoriler', 'url' => '/yonetim/kategoriler', 'icon' => 'folder', 'permission' => 'catalog.manage', 'order' => 110, 'group' => 'Katalog'],
             ['label' => 'Kategori özellikleri', 'url' => '/yonetim/kategori-ozellikleri', 'icon' => 'tag', 'permission' => 'catalog.manage', 'order' => 112, 'group' => 'Katalog'],
-            ['label' => 'Ürün kontrolü', 'url' => '/yonetim/urun-kontrol', 'icon' => 'check', 'permission' => 'catalog.manage', 'order' => 115, 'group' => 'Katalog'],
             ['label' => 'Markalar', 'url' => '/yonetim/markalar', 'icon' => 'tag', 'permission' => 'catalog.manage', 'order' => 120, 'group' => 'Katalog'],
         ];
     }
