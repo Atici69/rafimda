@@ -143,7 +143,7 @@ $pageUrl = function (int $n) use ($query) {
                     <p>Filtreleri azaltmayı dene.</p>
                     <?php else: ?>
                     <p><strong>Bu bölümde şu an satışta ürün yok.</strong></p>
-                    <p>Yeni ürünler eklendiğinde burada görünecek. Aradığın bir ürün varsa WhatsApp'tan yaz, bulup haber verelim.</p>
+                    <p>Satıcılar ürün ekledikçe burada görünecek.<?php if (app()->container->has('vendors')): ?> Bu kategoride satış yapmak istersen <a href="<?= e(url('/satici-ol')) ?>">Rafımda'da mağaza açabilirsin</a>.<?php endif; ?></p>
                     <?php endif; ?>
                     <?php if ($wa = $store->whatsappLink('Merhaba, şu ürünü arıyorum: ' . $q('q'))): ?><a class="btn btn-wa" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= ic('wa', 18) ?> WhatsApp'tan sor</a><?php endif; ?>
                 </div>

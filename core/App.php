@@ -139,6 +139,14 @@ final class App
             $qs = (string) ($request->server['QUERY_STRING'] ?? '');
             return new Response('', 301, ['Location' => rtrim($base, '/') . $request->path . ($qs !== '' ? '?' . $qs : '')]);
         }
+        // www ile www'suz adres aynı siteyi açıyorsa, ayardaki adrese kalıcı yönlendir (arama motorunda tek adres)
+        $baseHost = strtolower((string) parse_url($base, PHP_URL_HOST));
+        $reqHost = strtolower(preg_replace('/:\d+$/', '', (string) ($request->server['HTTP_HOST'] ?? '')));
+        if ($baseHost !== '' && $reqHost !== '' && $reqHost !== $baseHost && PHP_SAPI !== 'cli' && in_array($request->method, ['GET', 'HEAD'], true)
+            && ($reqHost === 'www.' . $baseHost || 'www.' . $reqHost === $baseHost)) {
+            $qs = (string) ($request->server['QUERY_STRING'] ?? '');
+            return new Response('', 301, ['Location' => rtrim($base, '/') . $request->path . ($qs !== '' ? '?' . $qs : '')]);
+        }
         try {
             [$route, $params, $wrongMethod] = $this->router()->match($request->method, $request->path);
             // Ödeme sağlayıcılarının siteler arası POST dönüşlerinde oturum açılmaz: tarayıcı oturum çerezini
@@ -259,6 +267,8 @@ final class App
         $titles = [401 => 'Giriş gerekli', 403 => 'Erişim engellendi', 404 => 'Sayfa bulunamadı', 405 => 'Yöntem desteklenmiyor',
             419 => 'Oturum süresi doldu', 429 => 'Çok fazla istek', 500 => 'Bir hata oluştu'];
         $title = $titles[$status] ?? 'Hata';
+        // 419 standart bir HTTP kodu değil: Apache ve LiteSpeed bilinmeyen kodu 500'e çevirir. Başlık korunur, 403 gönderilir.
+        $status = $status === 419 ? 403 : $status;
         if ($r->wantsJson()) {
             return Response::json(['error' => ['code' => $status, 'message' => $message ?: $title]], $status);
         }

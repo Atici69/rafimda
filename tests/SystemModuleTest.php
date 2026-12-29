@@ -21,7 +21,7 @@ final class SystemModuleTest extends TestCase
         $this->assertContains('/yonetim/giris', $r->headers['Location']);
 
         $r = $this->request('POST', '/yonetim/giris', ['email' => 'admin@test.local', 'password' => 'yanlis', '_csrf' => 'sahte']);
-        $this->assertSame(419, $r->status, 'CSRF olmadan POST reddedilmeli');
+        $this->assertSame(403, $r->status, 'CSRF olmadan POST reddedilmeli');
 
         $r = $this->request('POST', '/yonetim/giris', ['email' => 'admin@test.local', 'password' => 'yanlis']);
         $this->assertSame(302, $r->status);

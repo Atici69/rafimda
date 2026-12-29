@@ -35,6 +35,13 @@ final class Contracts
             'payment' => $this->paymentLabel($paymentCode)]);
     }
 
+    /** Herkese açık sayfa için genel örnek: sepet, alıcı, tutar ve tarih içermez. */
+    public function sample(string $kind): string
+    {
+        return $this->render($kind, ['number' => '', 'date' => '', 'buyer' => null, 'items' => [],
+            'totals' => ['subtotal' => 0.0, 'discount' => 0.0, 'shipping' => 0.0, 'fee' => 0.0, 'grand' => 0.0], 'payment' => $this->paymentLabel('')]);
+    }
+
     /** Siparişten (sipariş anında saklanır). */
     public function fromOrder(string $kind, array $o): string
     {

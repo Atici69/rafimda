@@ -1,7 +1,7 @@
 <?php /** @var string $title @var string $number @var string $date @var array $platform @var array $sellers @var bool $marketplace @var array|null $buyer @var array $items @var array $totals @var string $payment @var array $noReturn @var int $days @var string $general */ ?>
 <div class="contract-doc">
 <h1><?= e($title) ?></h1>
-<p class="small"><?= $number !== '' ? 'Sipariş ' . e($number) . ' · ' : '' ?><?= e(date('d.m.Y H:i', strtotime($date))) ?></p>
+<?php if ($date !== ''): ?><p class="small"><?= $number !== '' ? 'Sipariş ' . e($number) . ' · ' : '' ?><?= e(date('d.m.Y H:i', strtotime($date))) ?></p><?php endif; ?>
 <h2>1. Konu</h2>
 <p>Bu sözleşme, alıcının <?= e($platform['web']) ?> üzerinden elektronik ortamda siparişini verdiği aşağıdaki ürünlerin satışı ve teslimiyle ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca tarafların hak ve yükümlülüklerini düzenler. Alıcı, sipariş öncesinde ön bilgilendirme formunu okuyup onaylamıştır.</p>
 <?= $this->insert('shop::contracts/_parties', compact('platform', 'sellers', 'marketplace', 'buyer')) ?>

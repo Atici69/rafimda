@@ -94,7 +94,7 @@ final class Storefront
     public function displayRoots(bool $menuOnly = true): array
     {
         $all = $this->catalog()->categories();
-        $filled = $this->catalog()->filledCategoryIds();
+        $filled = $this->menuFilled($all);
         $direct = $this->catalog()->directFilledIds();
         $ok = fn(array $c) => $c['active'] && (!$menuOnly || $c['in_menu']) && isset($filled[(int) $c['id']]);
         $layout = (new \Sp\Modules\Catalog\CategoryLayout($this->app))->applied();
@@ -151,11 +151,31 @@ final class Storefront
         return 8;
     }
 
+    /**
+     * Menüde gösterilecek kategoriler: ürünü olanlar. Sitede hiç ürün yokken (yeni açılmış pazaryeri) bütün etkin kategoriler
+     * gösterilir, böylece menü boş kalmaz; ilk ürünler gelince yalnızca dolu kategoriler kalır.
+     * @param array<int, array<string, mixed>> $all @return array<int, true>
+     */
+    private function menuFilled(array $all): array
+    {
+        $filled = $this->catalog()->filledCategoryIds();
+        if ($filled) {
+            return $filled;
+        }
+        $ids = [];
+        foreach ($all as $c) {
+            if ($c['active']) {
+                $ids[(int) $c['id']] = true;
+            }
+        }
+        return $ids;
+    }
+
     /** Menü: vitrin kökleri + menüde gösterilen, ürünü olan alt kategorileri. @return list<array<string, mixed>> */
     public function menu(): array
     {
         $all = $this->catalog()->categories();
-        $filled = $this->catalog()->filledCategoryIds();
+        $filled = $this->menuFilled($all);
         $out = [];
         foreach ($this->displayRoots() as $c) {
             // boş kategoriler (ürünleri başka yere taşınmış tedarikçi dalları) menüde görünmez

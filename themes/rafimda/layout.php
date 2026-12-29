@@ -139,18 +139,19 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
         </div>
         <div><h4>Alışveriş</h4><ul>
             <?php foreach (array_slice($menu, 0, 5) as $c): ?><li><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($c)) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
-            <?php if ($store->hasDeals()): ?><li><a href="<?= e(url('/kampanyalar')) ?>">Kampanyalar</a></li><?php endif; ?></ul></div>
+            <?php if ($store->hasDeals()): ?><li><a href="<?= e(url('/kampanyalar')) ?>">Kampanyalar</a></li><?php endif; ?>
+            <?php if (app()->container->has('vendors')): ?><li><a href="<?= e(url('/magazalar')) ?>">Mağazalar</a></li><li><a href="<?= e(url('/satici-ol')) ?>">Rafımda'da satış yap</a></li><?php endif; ?></ul></div>
         <?php $fp = $store->footerPages(); ?>
         <div><h4>Kurumsal</h4><ul><?php foreach ($fp['kurumsal'] ?? [] as $pg): ?><li><a href="<?= e(url('/sayfa/' . $pg['slug'])) ?>"><?= e($pg['title']) ?></a></li><?php endforeach; ?></ul></div>
         <div><h4>Yardım</h4><ul><?php foreach ($fp['yardim'] ?? [] as $pg): ?><li><a href="<?= e(url('/sayfa/' . $pg['slug'])) ?>"><?= e($pg['title']) ?></a></li><?php endforeach; ?>
             <li><a href="<?= e(url('/yardim')) ?>">Yardım merkezi</a></li><li><a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a></li>
             <?php if (app()->container->has('support')): ?><li><a href="<?= e(url('/destek')) ?>">Destek talebi</a></li><?php endif; ?></ul></div>
-        <div class="contact"><h4>İletişim</h4>
+        <?php if (setting('site.phone') || $wa || setting('site.email') || setting('site.address')): ?><div class="contact"><h4>İletişim</h4>
             <?php if ($v = setting('site.phone')): ?><div><?= ic('phone', 18) ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $v)) ?>"><?= e($v) ?></a></div><?php endif; ?>
             <?php if ($wa): ?><div><?= ic('wa', 18) ?><a href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp destek hattı</a></div><?php endif; ?>
             <?php if ($v = setting('site.email')): ?><div><?= ic('mail', 18) ?><a href="mailto:<?= e($v) ?>"><?= e($v) ?></a></div><?php endif; ?>
             <?php if ($v = setting('site.address')): ?><div><?= ic('pin', 18) ?><span><?= nl2br(e($v)) ?></span></div><?php endif; ?>
-        </div>
+        </div><?php endif; ?>
     </div>
     <div class="container ftr-bottom">
         <span>© <?= date('Y') ?> <?= e(setting('site.company', $siteName)) ?>. Tüm hakları saklıdır.<?php if ($v = setting('site.mersis')): ?> · MERSİS: <?= e($v) ?><?php endif; ?></span>

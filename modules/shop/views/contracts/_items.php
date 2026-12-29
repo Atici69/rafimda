@@ -1,5 +1,8 @@
 <?php /** @var array $sellers @var array $totals @var string $payment */ ?>
 <h2>Ürünler, fiyatlar ve ödeme</h2>
+<?php if (!array_filter($sellers, fn($g) => !empty($g['items']))): ?>
+<p>Ürünler, adetler, KDV dahil birim fiyatlar, kargo bedeli, toplam tutar ve ödeme yöntemi siparişe özel metinde yer alır.</p>
+<?php return; endif; ?>
 <?php foreach ($sellers as $i => $g): ?>
 <table class="table" style="width:100%;border-collapse:collapse;margin-bottom:10px">
     <?php if (count($sellers) > 1): ?><caption style="text-align:left;font-weight:600">Satıcı <?= $i + 1 ?>: <?= e($g['seller']['store'] ?? $g['seller']['legal_name'] ?? '') ?></caption><?php endif; ?>
