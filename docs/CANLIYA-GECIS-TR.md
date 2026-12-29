@@ -33,6 +33,10 @@ güncelleme ve geri dönüş [UPDATE-ROLLBACK-TR.md](UPDATE-ROLLBACK-TR.md) belg
 - [ ] Davet programı oranları (davet edene %2, davetliye 2 puan indirim, 12 ay) doğru.
 - [ ] Ana sayfa bölümleri (Vitrin › Ana sayfa ve slider): kampanya görselleri yüklendi, bölüm başlıkları ve seçimler istenen gibi.
 - [ ] Kategori görselleri ya da simgeleri kontrol edildi.
+- [ ] Süpürgeci mağazası (Pazaryeri › Satıcılar › Süpürgeci): unvan, vergi dairesi ve numarası, IBAN, iletişim bilgileri dolduruldu. Bunlar dolmadan Süpürgeci'ye hakediş ödenmez.
+- [ ] Süpürgeci aktarımı (Pazaryeri › Ürün aktarımları): cron çalıştıktan sonra ilk aktarım "tamamlandı" görünüyor; gelen robot ve dikey süpürge sayısı ve atlanan yedek parça sayısı sonuç sayfasında.
+- [ ] Buybox kuralı (Ayarlar › Pazaryeri): "Fiyat, satıcı puanı ve kargo hızı birlikte" ya da "Yalnızca en düşük fiyat".
+- [ ] Rafi alışveriş asistanı açık mı kapalı mı (Ayarlar › Vitrin).
 
 ## 5. Uçtan uca deneme (gerçek hesaplarla, test modunda)
 

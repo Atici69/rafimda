@@ -12,15 +12,29 @@ geliştirme talebi ([GELISTIRME-TALEBI.md](GELISTIRME-TALEBI.md)) ve Trendyol/He
 | 2 | Tasarım sistemi | Tamam | Lacivert ana renk, açık mavi ikincil, turuncu yalnızca kampanya, Poppins, tek yazı ölçeği; renk karşıtlığı testli |
 | 3 | Ana sayfa 14 bölüm | Tamam | Hepsi panelden açılıp kapanır, sıralanır, başlığı değişir; ürün, kategori, mağaza ve marka elle seçilebilir |
 | 4 | Ürün kartı | Tamam | Görsel, ad, fiyat, indirim, puan, satıcı, satıcı puanı, stok, tahmini teslim, favori, sepete ekle |
-| 5 | Ürün detay | Tamam | Çoklu görsel ve yakınlaştırma, varyant, stok, satıcı ve puanı, teslim tarihi, yorumlar, soru-cevap, benzer ürünler, diğer satıcıların teklif tablosu |
+| 5 | Ürün detay | Tamam | Çoklu görsel ve yakınlaştırma, varyant, stok, satıcı ve puanı, teslim tarihi, yorumlar, soru-cevap, benzer ürünler; tek sayfada bütün satıcıların teklif tablosu ve Buybox |
 | 6 | Çok satıcılı pazaryeri | Tamam | Başvuru, onay, askı, panel, ürün, stok, sipariş, kargo, iade, komisyon, hakediş, mutabakat |
 | 7 | Mobil deneyim | Tamam | Alt navigasyon, 44 px dokunma alanları, mobil filtre, sabit satın al çubuğu |
 | 8 | Arama ve filtre | Tamam | Ürün, marka, kategori, mağaza önerisi; yazım hatası ve Türkçe karakter toleransı; popüler aramalar; fiyat, marka, kategori, satıcı, puan, stok, hızlı kargo filtreleri; sıralama |
 | 9 | Güven ve alışveriş | Tamam | Güvenli ödeme, satıcı doğrulama, yalnız teslim alanın yorumu, sipariş takip, iade ve iptal, yasal metin taslakları, yardım merkezi |
 | 10 | Performans ve SEO | Tamam | WebP, ekrana göre görsel, tembel yükleme, indeksler, sorgu bütçesi testi, canonical, site haritası, robots, ürün ve breadcrumb verisi |
 | 11 | Güvenlik | Tamam | Yetki, CSRF, XSS, SQL enjeksiyonu, dosya yükleme, oturum, satıcılar arası izolasyon, işlem kayıtları, loglarda maskeleme |
-| 12 | Testler | Tamam | 365 otomatik test, 6'lı matris, temiz kurulum, güncelleme ve geri dönüş, uçtan uca akış, erişilebilirlik ve ekran boyutu taraması |
+| 12 | Testler | Tamam | 402 otomatik test, 6'lı matris, temiz kurulum, güncelleme ve geri dönüş, uçtan uca akış, erişilebilirlik ve ekran boyutu taraması |
 | 13 | Son teslim | Tamam | Bu belge, kurulum, güncelleme/geri dönüş, test sonuçları, canlıya geçiş listesi, ekran görüntüleri ve zip |
+
+## 29 Aralık ana geliştirme talimatı ve aynı gün verilen kararlar
+
+| İş | Durum |
+|---|---|
+| Ana sayfada bol slider ve ürün vitrini (3 ara slider, 8 kategori vitrini, indirimli ve öne çıkan ürünler) | Tamam (PR #53); görseli olmayan slider ve ürünü olmayan vitrin görünmez |
+| Üst şeritte "Satıcı ol" ve "Satıcı girişi", telefonda menüde | Tamam (PR #53) |
+| Süpürgeci satıcı mağazası: yalnızca robot ve dikey süpürge, sitedeki fiyat ve stok | Tamam (PR #54); ilk aktarım canlıda cron ile, gerçek beslemeyle denenmedi |
+| Tek ürün sayfasında çok satıcı, barkodla birleştirme, ayarlanabilir Buybox, barkodla teklif | Tamam (PR #55) |
+| "Açılan Kutu" logosu, favicon ve uygulama simgeleri | Tamam (PR #56) |
+| İade uyuşmazlığında Rafımda hakemliği | Tamam (PR #57) |
+| Müşteri-satıcı mesajlaşması | Tamam (PR #58) |
+| Rafi alışveriş asistanı | Kısmen (PR #59): ürün önerisi var; sipariş, kargo ve iade soruları yok |
+| Reklam ve sponsorlu ürün | Yok: ücret modeli Yakup'un kararı bekleniyor |
 
 ## Bilerek gerçek hesap olmadan bırakılanlar
 
