@@ -43,3 +43,45 @@ her görsel panelden değiştirilebilir. Canlı siteye ve gerçek veriye dokunul
 Dokuz aşamanın hepsi tamamlandı ve ana dala alındı: PR #45 (analiz ve Süpürgeci kalıntıları), #46 (tasarım sistemi), #47 (ana sayfa 14 bölüm),
 #48 (ürün kartı ve teklif tablosu), #49 (mobil alt menü ve dokunma alanları), #50 (arama), #51 (performans), son teslim PR'ı (test ortamı,
 belgeler, ekran görüntüleri, zip). Madde madde durum: [TAMAMLANAN-EKSIK.md](TAMAMLANAN-EKSIK.md). Test sonuçları: [TEST-SONUCLARI.md](TEST-SONUCLARI.md).
+
+## 29 Aralık ana geliştirme ve pazaryeri dönüşüm talimatı (11:33)
+
+Kaynak: Yakup'un 29 Aralık 2026 tarihli "RAFIMDA – ANA GELİŞTİRME VE PAZARYERİ DÖNÜŞÜM TALİMATI". Yukarıdaki talimatla birlikte geçerlidir.
+Aynı gün verilen kararlar: ana sayfada bol slider ve ürün vitrini; Süpürgeci satıcı mağazası (yalnızca robot ve dikey süpürge, Süpürgeci'deki
+fiyatla); "Satıcı ol" ve "Satıcı girişi" bağlantıları; **tek ürün sayfasında çok satıcı** (28 Aralık'taki "her satıcıya ayrı sayfa" kararının yerine);
+"Açılan Kutu" logosu.
+
+| Madde | Durum | Nerede |
+|---|---|---|
+| Bağımsız yazılım, FriSay bağımlılığı yok | Var | Depoda FriSay kodu yok; eski depo yalnızca okundu |
+| Eski Rafımda kategori ağacı ve iş kuralları | Var | 4 seviyeli kategori ağacı, satıcı süreçleri (PR #1–#3) |
+| Mevcut özellikler ve veriler korunur | Var | Her değişiklik migration'la; güncelleme denemesi TEST-SONUCLARI'nda |
+| Tasarım: arama, kategori menüsü, kampanya ve vitrin alanları, mağazalar, kart bilgileri, güven alanı, mobil | Var | PR #46–#49, #53 (bol slider ve vitrin), #56 (logo) |
+| Satıcı başvurusu, doğrulama, belge yönetimi | Var | PR #1, #3 |
+| Satıcı paneli ve personel yetkileri | Var | PR #1 |
+| Çok satıcılı katalog | Var | Her ürün bir satıcıya ait (PR #1) |
+| Barkod ve ürün kimliğiyle ürün birleştirme | Var | PR #55 |
+| Tek ürün sayfasında birden fazla satıcı teklifi | Var | PR #55 ("Tüm satıcılar" tablosu) |
+| Gelişmiş Buybox | Var | PR #55 (fiyat ya da fiyat + puan + kargo hızı, ağırlıklar panelden) |
+| Ürün onay ve moderasyon | Var | Ürün onayı, kilit ve itiraz (PR #1, #27); güvenilir mağazaya onaysız yayın (PR #54) |
+| XML/Excel aktarımı ve otomatik kategori eşleme | Var | Ürün aktarma merkezi (PR #10'lar); kurallı kategori eşleme (PR #54) |
+| Satıcı bazlı sipariş bölme | Var | PR #1 |
+| Satıcı bazlı kargo ve takip | Var | PR #1, #3 |
+| Komisyon hesaplama | Var | PR #1 (kategori ve ürün oranı, davet indirimi) |
+| Cüzdan ve hakediş defteri | Var | PR #1 (değiştirilemez defter, 15 gün bekleme, mutabakat) |
+| İade, iptal ve uyuşmazlık yönetimi | Var | İade/iptal (PR #7), uyuşmazlık (PR #57) |
+| Satıcı puanı ve performans raporları | Var | PR #8 ve sonrası |
+| Mağaza sayfaları | Var | PR #1 |
+| Yönetici pazaryeri kontrol merkezi | Var | Pazaryeri menüsü: satıcılar, onaylar, hakedişler, raporlar, risk, uyuşmazlık, mesajlar |
+| Gelişmiş arama ve filtre | Var | PR #50 |
+| Stok rezervasyonu | Var | Sipariş anında stok düşer; ödenmeyen kartlı sipariş süre sonunda iptal edilip stok geri eklenir (Ayarlar › Mağaza) |
+| Sahte sipariş ve dolandırıcılık risk kontrolleri | Var | Risk uyarıları (Pazaryeri › Risk uyarıları) |
+| Satıcı kalite puanı | Var | Satıcı puanı (zamanında kargo, iptal, yanıt, müşteri puanı) |
+| Müşteri-satıcı mesajlaşması | Var | PR #58 |
+| Reklam ve sponsorlu ürün | **Yok** | Ücret modeli (tıklama başı mı, günlük sabit mi, satıcı bakiyesinden mi) para akışı kararı; Yakup'a soruldu |
+| Kampanya ve kupon yönetimi | Var | Pazarlama modülü |
+| Satıcı analitik paneli | Var | Satıcı paneli › Satış raporu |
+| Bildirim altyapısı | Var | E-posta, 5 SMS firması, mobil bildirim altyapısı |
+| API ve mobil uygulama altyapısı | Var | `mobileapi` modülü |
+| Rafi alışveriş asistanı | Kısmi | PR #59: ürün önerisi gerçek katalogdan; sipariş, kargo ve iade soruları sonraki adım |
+| Gerçek ödeme, kargo, SMS, fatura servisleri canlı gibi gösterilmez | Var | Bağlantılar sahte sunucularla test edildi; canlı denemesi hesaplar girildikten sonra (CANLIYA-GECIS-TR.md) |
