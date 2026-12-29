@@ -267,6 +267,8 @@ final class App
         $titles = [401 => 'Giriş gerekli', 403 => 'Erişim engellendi', 404 => 'Sayfa bulunamadı', 405 => 'Yöntem desteklenmiyor',
             419 => 'Oturum süresi doldu', 429 => 'Çok fazla istek', 500 => 'Bir hata oluştu'];
         $title = $titles[$status] ?? 'Hata';
+        // 419 standart bir HTTP kodu değil: Apache ve LiteSpeed bilinmeyen kodu 500'e çevirir. Başlık korunur, 403 gönderilir.
+        $status = $status === 419 ? 403 : $status;
         if ($r->wantsJson()) {
             return Response::json(['error' => ['code' => $status, 'message' => $message ?: $title]], $status);
         }
