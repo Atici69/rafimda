@@ -27,17 +27,20 @@ abstract class TestCase
     }
 
     /** Bellek içi SQLite ile kurulmuş, temiz bir uygulama. */
-    protected function installedApp(array $modules = ['system']): App
+    /** @param array<string, mixed> $config ek ayar (ör. ['storefront' => ['seed_promo' => true]]) */
+    protected function installedApp(array $modules = ['system'], array $config = []): App
     {
         $this->tmp = sys_get_temp_dir() . '/sp-test-' . bin2hex(random_bytes(4));
         mkdir($this->tmp);
-        $cfg = new Config([
+        $cfg = new Config(array_replace_recursive([
             'app' => ['url' => 'http://test.local', 'key' => str_repeat('k', 64), 'debug' => true],
             'db' => self::testDb(),
             // Testler katalog kurallarını sabit, küçük bir kategori ağacıyla dener (gerçek kurulum Rafımda ağacını yükler)
             'catalog' => ['seed_file' => __DIR__ . '/support/kategori-test-agaci.json'],
             'paths' => ['cache' => $this->tmp . '/cache', 'imports' => $this->tmp . '/imports', 'invoices' => $this->tmp . '/invoices', 'backups' => $this->tmp . '/backups'],   // her test kendi önbelleğini kullanır
-        ]);
+            // tanıtım slider ve bannerları kurulumda eklenmez (her testte görsel kopyalanmasın); PromoSlidersTest açar
+            'storefront' => ['seed_promo' => false],
+        ], $config));
         $app = new App($cfg, new Session(false));
         Installer::install($app, 'admin@test.local', 'cok-gizli-sifre-123', 'Test Yönetici', 'Test Mağaza', $modules);
         // Kurulumdan sonra temiz önyükleme için yeni örnek (aynı veritabanı bağlantısı)

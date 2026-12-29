@@ -35,7 +35,7 @@ if (trim($run('git status --porcelain --untracked-files=no')) !== '') {
 $sha = trim($run('git rev-parse HEAD'));
 $files = array_filter(explode("\n", $run('git ls-files')));
 
-$exclude = ['tests/', 'mobile/', 'docs/', 'dist/', '.gitignore', '.github/'];
+$exclude = ['tests/', 'mobile/', 'docs/', 'dist/', 'tools/', '.gitignore', '.github/'];
 $rootDocs = ['docs/INSTALL-NATRO-TR.md' => 'INSTALL-NATRO-TR.md', 'docs/UPDATE-ROLLBACK-TR.md' => 'UPDATE-ROLLBACK-TR.md',
     'docs/TEST-SONUCLARI.md' => 'TEST-SONUCLARI.md', 'docs/NOTICE.md' => 'NOTICE.md',
     'docs/CANLIYA-GECIS-TR.md' => 'CANLIYA-GECIS-TR.md', 'docs/TAMAMLANAN-EKSIK.md' => 'TAMAMLANAN-EKSIK.md'];
