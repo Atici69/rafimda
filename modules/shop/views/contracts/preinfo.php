@@ -1,7 +1,7 @@
 <?php /** @var string $title @var string $number @var string $date @var array $platform @var array $sellers @var bool $marketplace @var array|null $buyer @var array $items @var array $totals @var string $payment @var array $noReturn @var int $days @var string $general */ ?>
 <div class="contract-doc">
 <h1><?= e($title) ?></h1>
-<p class="small"><?= $number !== '' ? 'Sipariş ' . e($number) . ' · ' : '' ?><?= e(date('d.m.Y H:i', strtotime($date))) ?></p>
+<?php if ($date !== ''): ?><p class="small"><?= $number !== '' ? 'Sipariş ' . e($number) . ' · ' : '' ?><?= e(date('d.m.Y H:i', strtotime($date))) ?></p><?php endif; ?>
 <?= $this->insert('shop::contracts/_parties', compact('platform', 'sellers', 'marketplace', 'buyer')) ?>
 <?= $this->insert('shop::contracts/_items', compact('sellers', 'totals', 'payment')) ?>
 <h2>Teslimat</h2>

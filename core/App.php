@@ -139,6 +139,14 @@ final class App
             $qs = (string) ($request->server['QUERY_STRING'] ?? '');
             return new Response('', 301, ['Location' => rtrim($base, '/') . $request->path . ($qs !== '' ? '?' . $qs : '')]);
         }
+        // www ile www'suz adres aynı siteyi açıyorsa, ayardaki adrese kalıcı yönlendir (arama motorunda tek adres)
+        $baseHost = strtolower((string) parse_url($base, PHP_URL_HOST));
+        $reqHost = strtolower(preg_replace('/:\d+$/', '', (string) ($request->server['HTTP_HOST'] ?? '')));
+        if ($baseHost !== '' && $reqHost !== '' && $reqHost !== $baseHost && PHP_SAPI !== 'cli' && in_array($request->method, ['GET', 'HEAD'], true)
+            && ($reqHost === 'www.' . $baseHost || 'www.' . $reqHost === $baseHost)) {
+            $qs = (string) ($request->server['QUERY_STRING'] ?? '');
+            return new Response('', 301, ['Location' => rtrim($base, '/') . $request->path . ($qs !== '' ? '?' . $qs : '')]);
+        }
         try {
             [$route, $params, $wrongMethod] = $this->router()->match($request->method, $request->path);
             // Ödeme sağlayıcılarının siteler arası POST dönüşlerinde oturum açılmaz: tarayıcı oturum çerezini
