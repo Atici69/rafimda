@@ -29,10 +29,15 @@ $free = (float) app()->events()->filter('storefront.product_free_limit', $store-
     <div class="card-body">
         <?php if (!empty($p['brand_name'])): ?><span class="card-brand"><?= e($p['brand_name']) ?></span><?php endif; ?>
         <a class="card-title" href="<?= e($url) ?>"><?= e($p['name']) ?></a>
+        <?php $meta = (array) app()->events()->filter('storefront.card_meta', [], ['product' => $p]); ?>
+        <?php if (!empty($meta['seller'])): $sl = $meta['seller']; ?>
+            <span class="card-seller"><?= e($sl['name']) ?><?php if ($sl['score'] !== null): ?> <span class="card-score" title="Satıcı puanı"><?= e(str_replace('.', ',', number_format((float) $sl['score'], 1))) ?></span><?php endif; ?></span>
+        <?php endif; ?>
         <?php if ((int) ($p['review_count'] ?? 0) > 0): $avg = round((float) $p['rating'], 1); ?>
             <span class="card-rating" aria-label="<?= e(str_replace('.', ',', (string) $avg)) ?> yıldız, <?= (int) $p['review_count'] ?> değerlendirme"><span class="stars" aria-hidden="true"><?= str_repeat('★', (int) round($avg)) . str_repeat('☆', 5 - (int) round($avg)) ?></span> <?= e(str_replace('.', ',', (string) $avg)) ?> (<?= (int) $p['review_count'] ?>)</span>
         <?php endif; ?>
         <?php $low = $store->lowStockLimit(); if ($low > 0 && $inStock && $p['track_stock'] && (int) $p['stock'] > 0 && (int) $p['stock'] <= $low): ?><span class="stock-low">Son <?= (int) $p['stock'] ?> ürün</span><?php endif; ?>
+        <?php if ($inStock && !empty($meta['eta'])): ?><span class="card-eta"><?= ic('truck', 15) ?> Tahmini teslim <?= e($meta['eta']) ?></span><?php endif; ?>
         <div class="price <?= $disc ? 'sale' : '' ?>">
             <?php if ($disc): ?><s><?= e(money(Catalog::comparePrice($p))) ?></s><?php endif; ?>
             <b><?= e(money($p['price'])) ?></b>

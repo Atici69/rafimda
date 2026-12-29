@@ -347,6 +347,21 @@ final class Module extends BaseModule
             return $chips;
         });
         $days = null;   // istek başına bir kez okunur
+        // ürün kartı: satıcı adı, puanı (yalnızca hesaplanmışsa) ve tahmini teslim tarihi
+        $cardVendors = null;
+        $ev->on('storefront.card_meta', function (array $meta, array $ctx) use ($app, &$cardVendors) {
+            $cardVendors ??= array_column($app->db()->all('SELECT id, name, slug, score, ship_days, is_platform FROM vendors'), null, 'id');
+            $p = $ctx['product'];
+            $v = $cardVendors[(int) ($p['vendor_id'] ?? 0)] ?? null;
+            if (!$v) {
+                return $meta;
+            }
+            $meta['seller'] = ['name' => (string) $v['name'], 'slug' => (string) $v['slug'], 'score' => !$v['is_platform'] && $v['score'] !== null ? (float) $v['score'] : null];
+            $days = (int) ($p['ship_days'] ?? 0) > 0 ? (int) $p['ship_days'] : max(1, (int) ($v['ship_days'] ?: 2));
+            $est = Delivery::estimate($days);
+            $meta['eta'] = Delivery::range($est['from'], $est['to']);
+            return $meta;
+        });
         $ev->on('storefront.card_badges', function (array $badges, array $ctx) use ($app, &$days) {
             $days ??= array_column($app->db()->all('SELECT id, ship_days FROM vendors'), 'ship_days', 'id');
             $p = $ctx['product'];
