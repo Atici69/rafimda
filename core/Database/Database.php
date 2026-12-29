@@ -50,8 +50,12 @@ final class Database
     }
 
     /** @param array<int|string, mixed> $params */
+    /** Bu istekte çalışan sorgu sayısı (performans testleri ve tanılama için). */
+    public int $queryCount = 0;
+
     public function query(string $sql, array $params = []): PDOStatement
     {
+        $this->queryCount++;
         $st = $this->pdo->prepare($sql);
         foreach ($params as $k => $v) {
             $type = is_int($v) ? PDO::PARAM_INT : (is_bool($v) ? PDO::PARAM_BOOL : ($v === null ? PDO::PARAM_NULL : PDO::PARAM_STR));

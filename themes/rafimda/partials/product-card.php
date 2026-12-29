@@ -6,13 +6,15 @@ use Sp\Modules\Catalog\Catalog;
 $url = Catalog::productUrl($p);
 $disc = Catalog::discountPercent($p);
 $inStock = Catalog::inStock($p);
+// telefonda iki sütun, masaüstünde dört-beş sütun: tarayıcı küçük (320 px) ya da orta (800 px) görseli seçer
+$imgSizes = '(max-width: 768px) 46vw, 280px';
 $free = (float) app()->events()->filter('storefront.product_free_limit', $store->freeShippingLimit(), ['product' => $p]);
 ?>
 <article class="card-p">
     <a class="card-media" href="<?= e($url) ?>" tabindex="-1" aria-hidden="true">
         <?php if ($p['image']): ?>
-            <?php if (!empty($p['image2'])): ?><img class="img2" src="<?= e($store->productImg($p['image2'], 'medium')) ?>" alt="<?= e($p['name']) ?>" loading="lazy" width="400" height="400"><?php endif; ?>
-            <img class="img1 <?= !empty($p['image2']) ? 'has2' : '' ?>" src="<?= e($store->productImg($p['image'], 'medium')) ?>" alt="<?= e($p['name']) ?>" loading="lazy" width="400" height="400">
+            <?php if (!empty($p['image2'])): ?><img class="img2" src="<?= e($store->productImg($p['image2'], 'medium')) ?>" srcset="<?= e($store->productImg($p['image2'], 'thumb')) ?> 320w, <?= e($store->productImg($p['image2'], 'medium')) ?> 800w" sizes="<?= $imgSizes ?>" alt="<?= e($p['name']) ?>" loading="lazy" decoding="async" width="400" height="400"><?php endif; ?>
+            <img class="img1 <?= !empty($p['image2']) ? 'has2' : '' ?>" src="<?= e($store->productImg($p['image'], 'medium')) ?>" srcset="<?= e($store->productImg($p['image'], 'thumb')) ?> 320w, <?= e($store->productImg($p['image'], 'medium')) ?> 800w" sizes="<?= $imgSizes ?>" alt="<?= e($p['name']) ?>" loading="lazy" decoding="async" width="400" height="400">
         <?php else: ?>
             <span class="noimg-p">Fotoğraf eklenmedi</span>
         <?php endif; ?>
