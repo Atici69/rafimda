@@ -1,6 +1,7 @@
 <?php
 /** @var array $section @var \Sp\Modules\Storefront\Storefront $store */
-$brands = array_values(array_filter($store->brands(), fn($b) => (int) $b['product_count'] > 0 || $b['featured']));
+$picked = array_map('intval', (array) ($section['config']['brands'] ?? []));
+$brands = array_values(array_filter($store->brands(), fn($b) => $picked ? in_array((int) $b['id'], $picked, true) : ((int) $b['product_count'] > 0 || $b['featured'])));
 if (!$brands) {
     return;
 }

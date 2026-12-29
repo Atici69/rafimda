@@ -5,7 +5,7 @@ $limit = (int) ($cfg['limit'] ?? 20);
 $tabs = $cfg['tabs'] ?? [($cfg['filter'] ?? 'cok-satan') => $section['title']];
 $panels = [];
 foreach ($tabs as $key => $label) {
-    $rows = $store->products((string) $key, $limit);
+    $rows = $key === 'manual' ? $store->pickedProducts((array) ($cfg['ids'] ?? []), $limit) : $store->products((string) $key, $limit);
     if ($rows) {
         $panels[$key] = ['label' => $label, 'rows' => $rows];
     }
@@ -14,7 +14,7 @@ if (!$panels) {
     return;
 }
 $uid = 'pv' . (int) $section['id'];
-$more = ($cfg['filter'] ?? '') === 'used' ? url('/ikinci-el') : url('/urunler');
+$more = match ($cfg['filter'] ?? '') { 'used' => url('/ikinci-el'), 'yeni' => url('/urunler?sirala=yeni'), 'firsat' => url('/kampanyalar'), default => url('/urunler') };
 ?>
 <section class="container section" data-tabs>
     <div class="section-head">

@@ -24,10 +24,11 @@ final class DesignController extends AdminController
         'hero' => 'Ana slider (büyük kampanya görselleri + yan bannerlar)',
         'trust' => 'Hizmet şeridi (kargo, değişim, garanti, destek)',
         'categories' => 'Kategori vitrini',
-        'catstrip' => 'Yuvarlak kategori şeridi (ana kategoriler, kaydırmalı)',
-        'products' => 'Ürün vitrini (sekmeli veya tek liste)',
+        'catstrip' => 'Popüler kategoriler (seçilen kategoriler, yoksa ana kategoriler)',
+        'products' => 'Ürün vitrini (çok satan, yeni, indirimli, öne çıkan ya da elle seçilen ürünler)',
         'banners' => 'Kampanya bannerları',
-        'brands' => 'Marka şeridi',
+        'brands' => 'Marka şeridi (seçilen markalar, yoksa ürünü olanlar)',
+        'foryou' => 'Sana özel öneriler (ziyaretçinin gezdiği ürünlere göre; gezinme yoksa görünmez)',
         'popular' => 'Popüler markalar ve kategoriler (son 30 günün satışına göre)',
         'why' => 'Neden Rafımda?',
         'faq' => 'Sık sorulan sorular',
@@ -43,6 +44,12 @@ final class DesignController extends AdminController
             'sections' => $db->all('SELECT * FROM home_sections ORDER BY sort, id'),
             'sliders' => $db->all('SELECT s.*, m.path AS image FROM sliders s LEFT JOIN media m ON m.id = s.media_id ORDER BY s.position, s.sort, s.id'),
             'types' => $this->sectionTypes(), 'positions' => self::POSITIONS, 'media' => $this->app->container->get('media'),
+            'sources' => self::SOURCES,
+            'catOptions' => $this->categoryOptions(),
+            'vendorOptions' => $db->tableExists('vendors') ? $db->all("SELECT id, name FROM vendors WHERE status = 'approved' AND is_platform = 0 ORDER BY name LIMIT 500") : [],
+            'brandOptions' => $db->all('SELECT id, name FROM brands WHERE active = 1 ORDER BY name LIMIT 1000'),
+            'skus' => fn(array $ids) => $ids ? array_map(fn($r) => $r['sku'] !== '' ? $r['sku'] : (string) $r['id'],
+                $db->all('SELECT id, sku FROM products WHERE id IN (' . implode(',', array_map('intval', $ids)) . ')')) : [],
         ]);
     }
 
@@ -122,6 +129,7 @@ final class DesignController extends AdminController
             if (isset($s['limit'])) {
                 $config['limit'] = max(1, min(24, (int) $s['limit']));
             }
+            $config = $this->picks($row['type'], $s, $config);
             $db->update('home_sections', ['title' => mb_substr(trim((string) ($s['title'] ?? $row['title'])), 0, 150), 'sort' => (int) ($s['sort'] ?? 0),
                 'active' => !empty($s['active']) ? 1 : 0, 'config' => json_encode($config, JSON_UNESCAPED_UNICODE)], ['id' => (int) $id]);
         }
@@ -137,6 +145,62 @@ final class DesignController extends AdminController
         $this->app->cache()->flush('storefront.');
         Activity::log('storefront.sections', 'home_sections');
         return $this->redirect('/yonetim/vitrin', 'Ana sayfa düzeni kaydedildi.');
+    }
+
+    /** Ana kategoriler ve bir alt seviye (vitrin seçimi için). @return list<array{id: int, label: string}> */
+    private function categoryOptions(): array
+    {
+        $all = $this->app->container->get('catalog')->categories();
+        $out = [];
+        foreach ($all as $c) {
+            if ((int) $c['parent_id'] === 0 && $c['active']) {
+                $out[] = ['id' => (int) $c['id'], 'label' => (string) $c['name']];
+                foreach ($c['children'] as $kid) {
+                    if (isset($all[$kid]) && $all[$kid]['active']) {
+                        $out[] = ['id' => (int) $kid, 'label' => '— ' . $all[$kid]['name']];
+                    }
+                }
+            }
+        }
+        return $out;
+    }
+
+    public const SOURCES = ['cok-satan' => 'Çok satanlar', 'yeni' => 'Yeni gelenler', 'firsat' => 'İndirimdekiler', 'one-cikan' => 'Öne çıkanlar', 'manual' => 'Elle seçilen ürünler'];
+
+    /**
+     * Bölüme elle seçilen ürün, kategori, mağaza ve markalar. Ürünler ID ya da stok kodu ile yazılır (virgül, boşluk ya da satır).
+     * @param array<string, mixed> $s @param array<string, mixed> $config @return array<string, mixed>
+     */
+    private function picks(string $type, array $s, array $config): array
+    {
+        $db = $this->app->db();
+        $ints = fn($v) => array_values(array_unique(array_filter(array_map('intval', (array) $v))));
+        if ($type === 'products' && isset($s['source']) && isset(self::SOURCES[(string) $s['source']])) {
+            unset($config['tabs']);
+            $config['filter'] = (string) $s['source'];
+            $ids = [];
+            foreach (preg_split('/[\s,;]+/', trim((string) ($s['products'] ?? ''))) ?: [] as $tok) {
+                if ($tok === '') {
+                    continue;
+                }
+                $id = ctype_digit($tok) ? (int) $db->value('SELECT id FROM products WHERE id = ?', [(int) $tok]) : 0;
+                $id = $id ?: (int) $db->value('SELECT id FROM products WHERE sku = ?', [$tok]);
+                if ($id && !in_array($id, $ids, true)) {
+                    $ids[] = $id;
+                }
+            }
+            $config['ids'] = array_slice($ids, 0, 48);
+        }
+        if (in_array($type, ['catstrip', 'categories', 'popular'], true) && array_key_exists('categories', $s)) {
+            $config['categories'] = $ints($s['categories']);
+        }
+        if ($type === 'stores' && array_key_exists('vendors', $s)) {
+            $config['vendors'] = $ints($s['vendors']);
+        }
+        if ($type === 'brands' && array_key_exists('brands', $s)) {
+            $config['brands'] = $ints($s['brands']);
+        }
+        return $config;
     }
 
     public function sliderForm(Request $r): Response

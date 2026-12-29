@@ -27,7 +27,7 @@ final class StorefrontTest extends TestCase
         $this->store();
         $r = $this->request('GET', '/');
         $this->assertSame(200, $r->status, mb_substr(strip_tags($r->body), 0, 500));
-        foreach (['Binlerce ürün, güvenilir satıcılar', 'Kolay iade', 'Rafımda Test Robot S1', 'Yardım merkezi', 'Kampanyaları kaçırma',
+        foreach (['Rafında yoksa, Rafımda var!', 'Kolay iade', 'Rafımda Test Robot S1', 'Yardım merkezi', 'Kampanyaları kaçırma',
                      'application/ld+json', 'logo.svg', 'Robot Süpürgeler'] as $needle) {
             $this->assertContains($needle, $r->body);
         }
