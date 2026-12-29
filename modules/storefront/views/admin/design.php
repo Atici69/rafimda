@@ -20,8 +20,13 @@
                 <tr class="sub-row"><td></td><td colspan="5">
                     <div class="grid-2">
                         <label>Ürünler<select name="<?= $n ?>[source]"><?php foreach ($sources as $k => $l): ?><option value="<?= e($k) ?>" <?= ($cfg['filter'] ?? 'cok-satan') === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
+                        <label>Kategori ("Bir kategorinin ürünleri" seçiliyse)<select name="<?= $n ?>[category]"><option value="0">Seçin</option><?php foreach ($catOptions as $o): ?><option value="<?= $o['id'] ?>" <?= (int) ($cfg['category'] ?? 0) === $o['id'] ? 'selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
                         <label>Elle seçilen ürünler (stok kodu ya da ID; virgülle)<textarea name="<?= $n ?>[products]" rows="2" placeholder="RFM-1001, RFM-1002"><?= e(implode(', ', $skus((array) ($cfg['ids'] ?? [])))) ?></textarea></label>
                     </div>
+                </td></tr>
+            <?php elseif ($s['type'] === 'carousel'): ?>
+                <tr class="sub-row"><td></td><td colspan="5">
+                    <label>Gösterilecek görseller (Slider ve bannerlar bölümünden bu yere eklenenler)<select name="<?= $n ?>[position]"><?php foreach (['band1', 'band2', 'band3'] as $pos): ?><option value="<?= $pos ?>" <?= ($cfg['position'] ?? 'band1') === $pos ? 'selected' : '' ?>><?= e($positions[$pos]) ?></option><?php endforeach; ?></select></label>
                 </td></tr>
             <?php elseif (in_array($s['type'], ['catstrip', 'categories', 'popular'], true)): ?>
                 <tr class="sub-row"><td></td><td colspan="5">

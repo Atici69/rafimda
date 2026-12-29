@@ -17,7 +17,7 @@ final class MarketplaceHomeTest extends TestCase
         $app = $this->market(['marketing']);
         $db = $app->db();
         $types = array_column($db->all('SELECT type FROM home_sections WHERE active = 1 ORDER BY sort, id'), 'type');
-        $this->assertSame(HomeShowcaseTest::ORDER, $types, '14 bölümlük düzen (HomeShowcaseTest)');
+        HomeShowcaseTest::assertSubsequence(HomeShowcaseTest::ORDER, $types);
         $this->assertSame(2, (int) $db->value("SELECT COUNT(*) FROM home_sections WHERE type IN ('why','faq') AND active = 0"), 'kapatılır, silinmez');
 
         $root = $db->insert('categories', ['parent_id' => 0, 'name' => 'Ev Yaşam Test', 'slug' => 'ev-yasam-test', 'description' => '', 'sort' => 0, 'active' => 1, 'in_menu' => 1, 'created_at' => $db->now(), 'updated_at' => $db->now()]);

@@ -5,7 +5,11 @@ $limit = (int) ($cfg['limit'] ?? 20);
 $tabs = $cfg['tabs'] ?? [($cfg['filter'] ?? 'cok-satan') => $section['title']];
 $panels = [];
 foreach ($tabs as $key => $label) {
-    $rows = $key === 'manual' ? $store->pickedProducts((array) ($cfg['ids'] ?? []), $limit) : $store->products((string) $key, $limit);
+    $rows = match ((string) $key) {
+        'manual' => $store->pickedProducts((array) ($cfg['ids'] ?? []), $limit),
+        'kategori' => !empty($cfg['category']) ? $store->products('kategori', $limit, ['category' => (int) $cfg['category']]) : [],
+        default => $store->products((string) $key, $limit),
+    };
     if ($rows) {
         $panels[$key] = ['label' => $label, 'rows' => $rows];
     }
@@ -14,7 +18,8 @@ if (!$panels) {
     return;
 }
 $uid = 'pv' . (int) $section['id'];
-$more = match ($cfg['filter'] ?? '') { 'used' => url('/ikinci-el'), 'yeni' => url('/urunler?sirala=yeni'), 'firsat' => url('/kampanyalar'), default => url('/urunler') };
+$catRow = ($cfg['filter'] ?? '') === 'kategori' ? (app()->container->get('catalog')->categories()[(int) ($cfg['category'] ?? 0)] ?? null) : null;
+$more = $catRow ? \Sp\Modules\Catalog\Catalog::categoryUrl($catRow) : match ($cfg['filter'] ?? '') { 'used' => url('/ikinci-el'), 'yeni' => url('/urunler?sirala=yeni'), 'firsat' => url('/kampanyalar'), default => url('/urunler') };
 ?>
 <section class="container section" data-tabs>
     <div class="section-head">

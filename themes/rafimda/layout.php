@@ -63,6 +63,7 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
             <?php foreach ($store->announcements() as $i => $a): ?><span class="<?= $i === 0 ? 'is-on' : '' ?>"><?= e($a) ?></span><?php endforeach; ?>
         </div>
         <nav aria-label="Yardım">
+            <?php if (app()->container->has('vendors')): ?><a class="tb-seller" href="<?= e(url('/satici-ol')) ?>">Satıcı ol</a><a class="tb-seller" href="<?= e(url('/satici-paneli/giris')) ?>">Satıcı girişi</a><?php endif; ?>
             <a href="<?= e(url('/siparis-takip')) ?>">Sipariş takibi</a>
             <a href="<?= e(url('/yardim')) ?>">Yardım</a>
             <a href="<?= e(url('/sayfa/iletisim')) ?>">İletişim</a>
@@ -97,7 +98,8 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
             <div class="mega" data-mega>
                 <ul class="mega-roots" role="list">
                     <?php foreach ($menu as $i => $c): ?><li><a href="<?= e(\Sp\Modules\Catalog\Catalog::categoryUrl($c)) ?>" data-mega-root="<?= $i ?>" class="<?= $i === 0 ? 'is-on' : '' ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
-                    <li><a href="<?= e(url('/markalar')) ?>">Markalar</a></li><?php if (app()->container->has('vendors')): ?><li><a href="<?= e(url('/magazalar')) ?>">Mağazalar</a></li><?php endif; ?>
+                    <li><a href="<?= e(url('/markalar')) ?>">Markalar</a></li><?php if (app()->container->has('vendors')): ?><li><a href="<?= e(url('/magazalar')) ?>">Mağazalar</a></li>
+                    <li class="nav-seller"><a href="<?= e(url('/satici-ol')) ?>">Satıcı ol</a></li><li class="nav-seller"><a href="<?= e(url('/satici-paneli/giris')) ?>">Satıcı girişi</a></li><?php endif; ?>
                 </ul>
                 <?php foreach ($menu as $i => $c): ?>
                     <div class="mega-panel" data-mega-panel="<?= $i ?>" <?= $i === 0 ? '' : 'hidden' ?>>

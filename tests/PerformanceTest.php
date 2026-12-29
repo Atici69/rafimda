@@ -36,7 +36,8 @@ final class PerformanceTest extends TestCase
         foreach ($few as $path => $n) {
             $many = $count($path);
             $this->assertTrue($many <= $n + 3, "$path: 5 üründe $n sorgu, 45 üründe $many sorgu");
-            $this->assertTrue($many <= 45, "$path sorgu bütçesi: $many");
+            // ana sayfada 25 bölüm (bol slider ve vitrin) var; bölüm başına birkaç sorgu
+            $this->assertTrue($many <= ($path === '/' ? 90 : 45), "$path sorgu bütçesi: $many");
         }
         $slug = (string) $app->db()->value('SELECT slug FROM products ORDER BY id LIMIT 1');
         $this->assertTrue($count('/urun/' . $slug) <= 40, 'ürün sayfası sorgu bütçesi');

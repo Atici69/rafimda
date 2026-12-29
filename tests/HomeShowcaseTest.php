@@ -14,6 +14,20 @@ final class HomeShowcaseTest extends TestCase
 
     public const ORDER = ['hero', 'catstrip', 'deal', 'products', 'products', 'stores', 'foryou', 'brands', 'banners', 'trust', 'newsletter'];
 
+    /** Talimattaki 14 parça bu sırayla bulunur; aralarında ek slider ve vitrinler olabilir (29 Aralık "bol slider, bol ürün"). @param list<mixed> $need @param list<mixed> $have */
+    public static function assertSubsequence(array $need, array $have): void
+    {
+        $i = 0;
+        foreach ($have as $h) {
+            if ($i < count($need) && $h === $need[$i]) {
+                $i++;
+            }
+        }
+        if ($i !== count($need)) {
+            throw new \RuntimeException('Sıra bulunamadı: ' . json_encode($need) . ' içinde ' . json_encode($have));
+        }
+    }
+
     /** Bir bölümün HTML'i: işaretin geçtiği yerden bölümün sonuna kadar. */
     private function sectionOf(string $html, string $marker): string
     {
@@ -27,13 +41,13 @@ final class HomeShowcaseTest extends TestCase
     {
         $app = $this->market(['marketing']);
         $rows = $app->db()->all('SELECT type, title, config FROM home_sections WHERE active = 1 ORDER BY sort, id');
-        $this->assertSame(self::ORDER, array_column($rows, 'type'));
+        self::assertSubsequence(self::ORDER, array_column($rows, 'type'));
         $titles = array_column($rows, 'title');
         foreach (['Popüler kategoriler', 'Günün fırsatları', 'Çok satanlar', 'Yeni gelenler', 'Öne çıkan mağazalar', 'Sana özel öneriler', 'Markalar', 'Kampanyalar ve avantajlar', 'Güvenli alışveriş'] as $t) {
             $this->assertTrue(in_array($t, $titles, true), $t);
         }
         $filters = array_map(fn($r) => (json_decode($r['config'], true) ?: [])['filter'] ?? null, array_values(array_filter($rows, fn($r) => $r['type'] === 'products')));
-        $this->assertSame(['cok-satan', 'yeni'], $filters);
+        self::assertSubsequence(['cok-satan', 'yeni'], $filters);
     }
 
     public function testEmptySiteMakesNoFalseClaimsAndShowsSloganOnce(): void
@@ -126,7 +140,8 @@ final class HomeShowcaseTest extends TestCase
         }
         $m = require dirname(__DIR__) . '/modules/storefront/migrations/2026_12_29_100001_home_fourteen.php';
         $m['up'](new \Sp\Core\Database\Schema($db));
-        $this->assertSame(self::ORDER, array_column($db->all('SELECT type FROM home_sections WHERE active = 1 ORDER BY sort, id'), 'type'));
+        $types = array_column($db->all('SELECT type FROM home_sections WHERE active = 1 ORDER BY sort, id'), 'type');
+        $this->assertSame(self::ORDER, $types);
         // elle değiştirilmiş düzene dokunulmaz
         $db->update('home_sections', ['title' => 'Benim başlığım'], ['type' => 'hero']);
         $before = $db->all('SELECT id, type, title, sort, active FROM home_sections ORDER BY id');

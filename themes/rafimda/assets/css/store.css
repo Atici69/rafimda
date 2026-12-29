@@ -670,3 +670,11 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .popular-searches{margin:14px 0}.popular-searches strong{display:block;margin-bottom:8px}
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 14px}.sg-chips a{padding:8px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px}
 .sg-chips a:hover{border-color:var(--action);color:var(--action)}
+/* ara slider (Ara slider 1-3): ana slider'dan kısa, 7:2 */
+.carousel .slider.ratio{aspect-ratio:7/2;border-radius:18px}
+.carousel .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:768px){.carousel .slider.ratio{aspect-ratio:5/2}.carousel .slider.ratio.has-mobile{aspect-ratio:4/3}}
+/* üst şeritte satıcı bağlantıları; masaüstü menüde gizli, telefon menüsünde görünür */
+.topbar nav .tb-seller{color:#fff;font-weight:600}.topbar nav .tb-seller:first-child{color:#ffb27a}
+.nav-seller{display:none}
+@media (max-width:768px){.nav-seller{display:block}.nav-seller a{font-weight:600;color:var(--action)}}

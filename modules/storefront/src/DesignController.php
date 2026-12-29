@@ -28,13 +28,15 @@ final class DesignController extends AdminController
         'products' => 'Ürün vitrini (çok satan, yeni, indirimli, öne çıkan ya da elle seçilen ürünler)',
         'banners' => 'Kampanya bannerları',
         'brands' => 'Marka şeridi (seçilen markalar, yoksa ürünü olanlar)',
+        'carousel' => 'Ara slider (kayan kampanya görselleri; görsel yoksa görünmez)',
         'foryou' => 'Sana özel öneriler (ziyaretçinin gezdiği ürünlere göre; gezinme yoksa görünmez)',
         'popular' => 'Popüler markalar ve kategoriler (son 30 günün satışına göre)',
         'why' => 'Neden Rafımda?',
         'faq' => 'Sık sorulan sorular',
         'newsletter' => 'E-bülten',
     ];
-    public const POSITIONS = ['hero' => 'Ana slider (1750×750, 7:3)', 'side' => 'Slider yanı (1750×750, 7:3)', 'campaign' => 'Kampanya bandı (1750×750, 7:3)'];
+    public const POSITIONS = ['hero' => 'Ana slider (1750×750, 7:3)', 'side' => 'Slider yanı (1750×750, 7:3)', 'campaign' => 'Kampanya bandı (1750×750, 7:3)',
+        'band1' => 'Ara slider 1 (1750×500, 7:2)', 'band2' => 'Ara slider 2 (1750×500, 7:2)', 'band3' => 'Ara slider 3 (1750×500, 7:2)'];
 
     public function index(Request $r): Response
     {
@@ -165,7 +167,7 @@ final class DesignController extends AdminController
         return $out;
     }
 
-    public const SOURCES = ['cok-satan' => 'Çok satanlar', 'yeni' => 'Yeni gelenler', 'firsat' => 'İndirimdekiler', 'one-cikan' => 'Öne çıkanlar', 'manual' => 'Elle seçilen ürünler'];
+    public const SOURCES = ['cok-satan' => 'Çok satanlar', 'yeni' => 'Yeni gelenler', 'firsat' => 'İndirimdekiler', 'one-cikan' => 'Öne çıkanlar', 'kategori' => 'Bir kategorinin ürünleri', 'manual' => 'Elle seçilen ürünler'];
 
     /**
      * Bölüme elle seçilen ürün, kategori, mağaza ve markalar. Ürünler ID ya da stok kodu ile yazılır (virgül, boşluk ya da satır).
@@ -190,6 +192,12 @@ final class DesignController extends AdminController
                 }
             }
             $config['ids'] = array_slice($ids, 0, 48);
+            if (isset($s['category'])) {
+                $config['category'] = (int) $s['category'];
+            }
+        }
+        if ($type === 'carousel' && in_array((string) ($s['position'] ?? ''), ['band1', 'band2', 'band3'], true)) {
+            $config['position'] = (string) $s['position'];
         }
         if (in_array($type, ['catstrip', 'categories', 'popular'], true) && array_key_exists('categories', $s)) {
             $config['categories'] = $ints($s['categories']);
