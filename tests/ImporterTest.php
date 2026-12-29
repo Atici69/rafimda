@@ -389,4 +389,17 @@ final class ImporterTest extends TestCase
         @unlink($f);
         return $c;
     }
+
+    public function testUnresolvableHostGivesClearMessage(): void
+    {
+        $app = $this->installedApp(['system', 'media', 'catalog', 'importer']);
+        $msg = '';
+        try {
+            $app->container->get('importer')->download('https://olmayan-alan-adi.invalid/urunler.xml', tempnam(sys_get_temp_dir(), 'dl'));
+        } catch (\RuntimeException $e) {
+            $msg = $e->getMessage();
+        }
+        $this->assertContains('bulunamadı', $msg);
+        $this->assertNotContains('iç ağa ait', $msg);
+    }
 }
