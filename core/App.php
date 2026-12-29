@@ -147,6 +147,7 @@ final class App
             $qs = (string) ($request->server['QUERY_STRING'] ?? '');
             return new Response('', 301, ['Location' => rtrim($base, '/') . $request->path . ($qs !== '' ? '?' . $qs : '')]);
         }
+        $this->view()->share('currentPath', $request->path);   // temada bulunulan sayfayı işaretlemek için
         try {
             [$route, $params, $wrongMethod] = $this->router()->match($request->method, $request->path);
             // Ödeme sağlayıcılarının siteler arası POST dönüşlerinde oturum açılmaz: tarayıcı oturum çerezini

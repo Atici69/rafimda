@@ -389,9 +389,9 @@ main{min-height:50vh}
   .why{grid-template-columns:1fr}.faq{grid-template-columns:1fr}.newsletter{grid-template-columns:1fr;padding:24px}
   .newsletter form{grid-template-columns:1fr}
   .ftr-top{grid-template-columns:1fr 1fr}.ftr-bottom{flex-direction:column}
-  .wa-float span{display:none}.wa-float{padding:14px}
+  .wa-float span{display:none}.wa-float{padding:14px;bottom:calc(var(--bnav-h) + 16px + env(safe-area-inset-bottom))}
   .pd-price b{font-size:27px}.assure{grid-template-columns:1fr}
-  .sticky-buy{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:12px;align-items:center;box-shadow:0 -8px 24px rgba(11,31,58,.08)}
+  .sticky-buy{display:flex;position:fixed;left:0;right:0;bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom));z-index:70;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:12px;align-items:center;box-shadow:0 -8px 24px rgba(11,31,58,.08)}
   .sticky-buy b{font-size:18px}.sticky-buy .btn{flex:1}
   .page-box{padding:24px}
 }
@@ -646,3 +646,15 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .offers-table th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
 .offers-table td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:middle}.offers-table td a{color:var(--action)}
 .btn-small{padding:7px 12px;font-size:13px}
+/* telefonda alt navigasyon (talimat madde 7) */
+:root{--bnav-h:0px}
+.bottom-nav{display:none}
+@media (max-width:768px){
+  :root{--bnav-h:60px}
+  body{padding-bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom))}
+  .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:66;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(11,31,58,.06);padding-bottom:env(safe-area-inset-bottom)}
+  .bottom-nav a,.bottom-nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink-2);background:none;border:0;padding:6px 2px;cursor:pointer}
+  .bottom-nav [aria-current="page"]{color:var(--action);font-weight:600}
+  .bottom-nav .bn-ico{position:relative;display:inline-flex}.bottom-nav .cart-count{position:absolute;top:-6px;right:-10px}
+  .cookie-bar,.consent-bar{bottom:calc(var(--bnav-h) + 10px)}
+}

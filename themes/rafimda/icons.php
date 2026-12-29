@@ -50,6 +50,7 @@ if (!function_exists('ic')) {
             'insta' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/>',
             'fb' => '<path d="M14 21v-8h2.8l.4-3.2H14V7.9c0-.9.3-1.6 1.6-1.6h1.7V3.5a22 22 0 0 0-2.5-.1c-2.5 0-4.2 1.5-4.2 4.3v2.1H7.8V13h2.8v8"/>',
             'yt' => '<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10 9 5 3-5 3z"/>',
+            'home' => '<path d="m3 11 9-7.5 9 7.5"/><path d="M5.5 9.5V20.5h13V9.5"/>',
             // ana kategori simgeleri (Rafımda için çizildi)
             'c-dress' => '<path d="M9 3h6l-1.2 4.5L18 21H6l4.2-13.5z"/><path d="M9 3c.8 1.6 5.2 1.6 6 0"/>',
             'c-shirt' => '<path d="M8.5 3.5 3 6.5l2 4 3-1.2V20.5h8V9.3l3 1.2 2-4-5.5-3c-.9 1.8-6.1 1.8-7 0z"/>',
