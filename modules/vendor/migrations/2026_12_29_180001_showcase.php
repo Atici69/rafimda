@@ -43,7 +43,7 @@ return [
                 $t->string('status', 20)->default('pending')->index();   // awaiting_payment | pending | approved | ended | cancelled | rejected
                 $t->dateTime('starts_at')->nullable()->index();
                 $t->dateTime('ends_at')->nullable()->index();
-                $t->integer('cursor')->default(0);             // sıradaki ürün (bütün ürünler sırayla gösterilir)
+                $t->integer('next_index')->default(0);         // sıradaki ürün (bütün ürünler sırayla gösterilir)
                 $t->integer('impressions')->default(0);
                 $t->integer('clicks')->default(0);
                 $t->integer('sales_count')->default(0);
