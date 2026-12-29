@@ -51,7 +51,8 @@ Tarayıcıda siteyi açın, sihirbaz kendiliğinden gelir:
 - Yönetici adı, e-postası ve şifresi (en az 10 karakter; 12 ve üstü önerilir)
 
 Sihirbaz `config/config.php` dosyasını yazar, tabloları ve kategori ağacını kurar, KVKK, çerez, iade, ödeme ve kargo, hakkımızda ve
-satıcı sözleşmesi sayfalarını **taslak** metinlerle açar. Panel adresi: `https://ALAN-ADI/yonetim`.
+satıcı sözleşmesi sayfalarını **taslak** metinlerle açar. Site **boş** gelir: örnek mağaza, ürün ya da sipariş yoktur; ürünleri satıcılar
+kendi panelinden yükler. Panel adresi: `https://ALAN-ADI/yonetim`.
 
 Test kurulumunda `config/config.php` içinde `'env' => 'production'` satırını `'env' => 'staging'` yapın; site arama motorlarına kapanır.
 Canlıya alırken yeniden `production` yapın.

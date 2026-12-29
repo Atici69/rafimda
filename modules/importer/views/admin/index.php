@@ -39,8 +39,8 @@ $types = app()->container->get('importer')->types(); ?>
             <h2>Kaynak ekle</h2>
             <form class="form" method="post" action="<?= e(url('/yonetim/aktarim/yeni')) ?>" enctype="multipart/form-data">
                 <?= csrf_field() ?>
-                <label>Ad<input name="name" maxlength="120" placeholder="ör. Bezos ürünleri"></label>
-                <label>Tedarikçi<input name="supplier" maxlength="120" placeholder="ör. Bezos"></label>
+                <label>Ad<input name="name" maxlength="120" placeholder="ör. Tedarikçi XML ürünleri"></label>
+                <label>Tedarikçi<input name="supplier" maxlength="120" placeholder="ör. Tedarikçi adı"></label>
                 <label>Tür<select name="type" data-toggle-type>
                     <?php foreach (\Sp\Modules\Importer\Importer::TYPES as $k => $v): ?><option value="<?= e($k) ?>"><?= e($v) ?></option><?php endforeach; ?>
                 </select></label>

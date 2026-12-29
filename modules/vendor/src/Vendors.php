@@ -44,7 +44,7 @@ final class Vendors
         return $this->app->db()->first('SELECT * FROM vendors WHERE slug = ?', [$slug]);
     }
 
-    /** Rafımda'nın kendi mağazası (Bezos ve yönetimden eklenen ürünler). Yoksa oluşturulur. @return array<string, mixed> */
+    /** Rafımda'nın kendi mağazası (yönetimden eklenen ürünler). Yoksa oluşturulur. @return array<string, mixed> */
     public function platform(): array
     {
         if ($this->platform !== null) {
