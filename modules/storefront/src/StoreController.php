@@ -172,7 +172,7 @@ class StoreController extends Controller
             'description' => Seo::productDescription($p, $path ? (string) end($path)['name'] : ''),
             'keywords' => Seo::productKeywords($p, $path ? (string) end($path)['name'] : ''),
             'category_name' => $path ? (string) end($path)['name'] : '',
-            'canonical' => Catalog::productUrl($p),
+            'canonical' => (string) $this->app->events()->filter('storefront.product_canonical', Catalog::productUrl($p), ['product' => $p]),
             'breadcrumbs' => array_merge(array_map(fn($x) => ['label' => $x['name'], 'url' => Catalog::categoryUrl($x)], $path), [['label' => $p['name'], 'url' => Catalog::productUrl($p)]]),
             'related' => array_slice($related, 0, 8),
             'og_image' => $p['images'] ? $this->app->container->get('media')->url($p['images'][0]['path'], 'large') : '',

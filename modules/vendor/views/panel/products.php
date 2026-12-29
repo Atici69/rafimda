@@ -3,7 +3,7 @@ $f = fn(string $k) => is_scalar($filters[$k] ?? null) ? (string) $filters[$k] : 
 $tabs = ['' => 'Tümü', 'yayinda' => 'Yayında', 'pending' => 'Onay bekleyen', 'draft' => 'Eksik bilgili', 'rejected' => 'Onaylanmayan', 'locked' => 'Kilitli', 'stoksuz' => 'Stoğu biten', 'arsiv' => 'Arşiv'];
 $approval = ['approved' => 'Onaylı', 'pending' => 'Onay bekliyor', 'rejected' => 'Onaylanmadı', 'draft' => 'Eksik bilgi', 'locked' => 'Kilitli'];
 ?>
-<div class="toolbar"><a class="btn btn-primary" href="<?= e(url('/satici-paneli/urunler/yeni')) ?>">Yeni ürün</a><?php foreach ($tools as $t): ?><a class="btn" href="<?= e(url($t['url'])) ?>"><?= e($t['label']) ?></a><?php endforeach; ?></div>
+<div class="toolbar"><a class="btn btn-primary" href="<?= e(url('/satici-paneli/urunler/yeni')) ?>">Yeni ürün</a><a class="btn" href="<?= e(url('/satici-paneli/urunler/teklif')) ?>">Var olan ürüne teklif ver</a><?php foreach ($tools as $t): ?><a class="btn" href="<?= e(url($t['url'])) ?>"><?= e($t['label']) ?></a><?php endforeach; ?></div>
 <div class="tabs"><?php foreach ($tabs as $k => $l): ?><a href="<?= e(url('/satici-paneli/urunler' . ($k !== '' ? '?durum=' . $k : ''))) ?>" class="<?= $f('durum') === $k ? 'is-on' : '' ?>"><?= e($l) ?></a><?php endforeach; ?></div>
 <form class="filters" method="get"><?php if ($f('durum') !== ''): ?><input type="hidden" name="durum" value="<?= e($f('durum')) ?>"><?php endif; ?>
     <input name="q" value="<?= e($f('q')) ?>" placeholder="Ürün adı, stok kodu ya da barkod"><button class="btn">Ara</button></form>

@@ -61,6 +61,7 @@ final class Module extends BaseModule
         $c->set('vendor.reconciliation', fn() => new Reconciliation($app));
         $c->set('vendor.questions', fn() => new SellerQuestions($app));
         $c->set('vendor.reviews', fn() => new SellerReviews($app));
+        $c->set('vendor.buybox', fn() => new Buybox($app));
         $c->set('vendor.followers', fn() => new Followers($app));
         $c->set('vendor.scores', fn() => new Scores($app));
         $c->set('vendor.finance', fn() => new Finance($app));
@@ -158,12 +159,21 @@ final class Module extends BaseModule
             $v = $app->container->get('vendors')->find((int) ($p['vendor_id'] ?? 0));
             $cust = $app->container->has('customers') ? $app->container->get('customers')->id() : 0;
             $blocks[] = $app->view()->render('vendor::store/product-seller', [
-                'v' => $v, 'p' => $p, 'others' => (new StoreQuery($app))->otherSellers($p), 'rating' => $v ? (new StoreQuery($app))->rating((int) $v['id']) : null,
+                'v' => $v, 'p' => $p, 'others' => $app->container->get('vendor.buybox')->offers((int) $p['id']), 'rating' => $v ? (new StoreQuery($app))->rating((int) $v['id']) : null,
                 'badges' => $v ? $app->container->get('vendors')->badges($v, (int) ($p['brand_id'] ?? 0)) : [],
                 'following' => $v && $cust ? $app->container->get('vendor.followers')->follows((int) $v['id'], $cust) : false,
                 'estimate' => $v && !empty($ctx['in_stock']) ? Delivery::estimate(Delivery::shipDays($p, $v)) : null,
             ]);
             return $blocks;
+        });
+        // tek ürün sayfasında çok satıcı: aynı ürünün bütün sayfaları arama motoruna öne çıkan teklifin adresini gösterir
+        $ev->on('storefront.product_canonical', function (string $url, array $ctx) use ($app) {
+            $win = $app->container->get('vendor.buybox')->winner((int) $ctx['product']['id']);
+            if ($win === (int) $ctx['product']['id']) {
+                return $url;
+            }
+            $w = $app->db()->first('SELECT id, slug FROM products WHERE id = ?', [$win]);
+            return $w ? \Sp\Modules\Catalog\Catalog::productUrl($w) : $url;
         });
         // Sepet: birden çok satıcı varsa paket paket kargo
         $ev->on('storefront.cart_summary', function (array $blocks) use ($app) {
@@ -282,6 +292,10 @@ final class Module extends BaseModule
             // vitrin: hiç onaylanmamış (onay bekleyen, taslak, reddedilen) satıcı ürünü yayında olsa bile listelenmez ve sayılmaz
             if (!array_key_exists('active', $f) || $f['active'] === true) {
                 $where[] = "(p.approval_status = 'approved' OR p.approved_at IS NOT NULL) AND p.approval_status <> 'locked'";
+                // aynı barkodlu ürünlerden yalnızca öne çıkan teklif listelenir (mağaza sayfası satıcının kendi ürünlerini gösterir)
+                if (empty($f['vendors']) && empty($f['vendor'])) {
+                    $where[] = 'p.buybox = 1';
+                }
                 // satıcılara kapalı kategorideki satıcı ürünleri vitrinden çekilir (Rafımda'nın kendi ürünleri kalır)
                 if (Compliance::bannedCategories() && ($tree = app()->container->get('vendor.compliance')->bannedCategoryTree())) {
                     $where[] = '(p.category_id NOT IN (' . implode(',', $tree) . ') OR p.vendor_id = ' . (int) app()->container->get('vendors')->platformId() . ')';
@@ -429,6 +443,16 @@ final class Module extends BaseModule
         });
         // satıcı puanı her gün yeniden hesaplanır
         $app->scheduler()->every('vendor.scores', 1440, fn() => $app->container->get('vendor.scores')->refreshAll());
+        // tek ürün sayfasında çok satıcı: öne çıkan teklif fiyat, stok, puan ve onay değişince yeniden seçilir
+        $app->scheduler()->every('vendor.buybox', 60, fn() => $app->container->get('vendor.buybox')->refreshAll());
+        foreach (['product.created', 'product.updated', 'product.price_changed', 'product.stock_changed'] as $bbEvent) {
+            $app->events()->on($bbEvent, function (array $p) use ($app) {
+                if (!empty($p['id']) && $app->db()->tableExists('products')) {
+                    $app->container->get('vendor.buybox')->refresh((int) $p['id']);
+                }
+            }, 50);
+        }
+        $app->events()->on('importer.finished', fn() => $app->container->get('vendor.buybox')->refreshAll(), 50);
         // satıcıya sor: soru ürünün satıcısına düşer; Rafımda dışı satıcının sorusu yönetime e-posta olarak gitmez
         $ev->on('question.asked', fn(array $p) => $app->container->get('vendor.questions')->onAsked((int) $p['id'], (int) $p['product_id']));
         $ev->on('growth.question_admin_mail', fn($send, array $ctx) => $send && $app->container->get('vendor.questions')->isPlatformProduct((int) $ctx['product_id']));
@@ -472,6 +496,9 @@ final class Module extends BaseModule
                 ['key' => 'vendor.commission_on_shipping', 'label' => 'Kargo ücretine de komisyon uygula', 'type' => 'bool', 'help' => 'Kapalıyken (varsayılan) müşterinin ödediği kargo ücretinden komisyon alınmaz.'],
                 ['key' => 'vendor.payout_hold_days', 'label' => 'Teslimden sonra hakediş bekleme süresi (gün)', 'type' => 'number', 'help' => 'Satıcının parası teslimden bu kadar gün sonra ödenebilir olur. Varsayılan: 15'],
                 ['key' => 'vendor.product_approval', 'label' => 'Satıcı ürünleri yayına girmeden önce onaylansın', 'type' => 'bool', 'help' => 'Açıkken yeni satıcı ürünleri Pazaryeri › Ürün onayı ekranında bekler.'],
+                ['key' => 'vendor.buybox_rule', 'label' => 'Aynı üründe öne çıkan satıcı (Buybox) kuralı', 'type' => 'select', 'options' => Buybox::RULES, 'help' => 'Aynı barkodlu ürünler tek sayfada birleşir; listede öne çıkan teklif görünür, ürün sayfasında bütün satıcılar yan yana çıkar.'],
+                ['key' => 'vendor.buybox_score_weight', 'label' => 'Buybox: satıcı puanının her eksik puanı için fiyata eklenen pay (%)', 'type' => 'number', 'help' => 'Dengeli kuralda kullanılır. Varsayılan: 1 (puanı 7 olan satıcının fiyatı karşılaştırmada %3 yüksek sayılır).'],
+                ['key' => 'vendor.buybox_speed_weight', 'label' => 'Buybox: kargoya vermede her ek gün için fiyata eklenen pay (%)', 'type' => 'number', 'help' => 'Dengeli kuralda kullanılır. Varsayılan: 1.'],
                 ['key' => 'vendor.reapprove_on_edit', 'label' => 'Onaylı ürünün adı, açıklaması, kategorisi, özellikleri ya da görseli değişince yeniden onaya gitsin', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) düzenleme onay kuyruğuna düşer; ürün bu sırada satışta kalır. Fiyat ve stok değişikliği onaya gitmez.'],
                 ['key' => 'vendor.cargo_carrier', 'label' => 'Rafımda anlaşmalı kargo firması (kod)', 'type' => 'text', 'help' => 'Satıcılar gönderiyi bu firmayla verir. Kodlar Kargo bölümündeki listede (ör. aras, yurtici, mng).'],
                 ['key' => 'vendor.cargo_code', 'label' => 'Rafımda kargo anlaşma kodu', 'type' => 'text', 'help' => 'Satıcı paneline ve yeni sipariş e-postasına yazılır. Firmaya özel kod için ayara vendor.cargo_code.{firma} eklenebilir.'],
@@ -533,6 +560,8 @@ final class Module extends BaseModule
         });
         $r->group('/satici-paneli/urunler', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [ProductsController::class, 'index']);
+            $r->get('/teklif', [\Sp\Modules\Vendor\Panel\OfferController::class, 'find']);
+            $r->post('/teklif', [\Sp\Modules\Vendor\Panel\OfferController::class, 'create']);
             $r->get('/yeni', [ProductsController::class, 'form']);
             $r->post('/yeni', [ProductsController::class, 'save']);
             $r->get('/{id:int}', [ProductsController::class, 'form']);

@@ -27,7 +27,7 @@ Süpürgeci yazılımının 28 Aralık 2026 tarihli en güncel dalıdır.
 - **Depo:** bu yeni depo (Atici69/rafimda). Eski rafimda-platform deposu, her şey buraya geçtikten sonra
   Yakup'un onayıyla silinecek.
 - **Kapsam:** Süpürgeci'den daha ileri, tam bir pazaryeri.
-- **Aynı ürün:** her satıcının kendi ürün sayfası; ürün sayfasında "Bu ürün diğer satıcılarda" kutusu (aynı barkod).
+- **Aynı ürün:** tek sayfada çok satıcı (Yakup, 29 Aralık 2026: "Tek sayfada çok satıcı"; 28 Aralık'taki "her satıcıya ayrı sayfa" kararının yerine). Aynı barkodlu ürünler birleşir, listede ve aramada tek kart (öne çıkan teklif, Buybox) görünür, ürün sayfasında "Tüm satıcılar" tablosu çıkar. Buybox kuralı Ayarlar › Pazaryeri'nden: yalnızca fiyat ya da fiyat + satıcı puanı + kargo hızı (varsayılan). Satıcı var olan ürüne barkodla yalnızca fiyat ve stok girerek teklif verir.
 - **Komisyon:** kategoriye göre, varsayılan %10 (yönetimden değişir), ürüne özel oran; kargo ücretine varsayılan olarak komisyon yok.
 - **Kargo:** bütün satıcılar Rafımda'nın kargo anlaşma koduyla gönderir; kargo bedeli satıcı bakiyesinden düşülür.
 - **Hakediş:** teslimden 15 gün sonra ödenebilir.
@@ -79,7 +79,7 @@ Kaynak: Rafımda inceleme raporu (28 Aralık 2026). Boyutlar kaba tahmindir.
 1. ✓ **Satıcı başvurusu ve hesabı:** form, vergi ve IBAN bilgisi, belge yükleme, sözleşme onayı, yönetici onayı.
 2. ✓ **Satıcı paneli:** ayrı giriş, personel rolleri, yönetim paneliyle aynı görünüm.
 3. ✓ **Satıcıya ait ürün:** her ürün bir satıcının; her satıcının kendi ürün sayfası, ürün sayfasında satıcı adı ve
-   aynı barkodlu ürün için "Bu ürün diğer satıcılarda" kutusu. (Tek sayfada teklif birleştirme yapılmayacak.)
+   aynı barkodlu ürünler tek sayfada birleşir: "Tüm satıcılar" tablosu ve panelden ayarlanan Buybox (29 Aralık kararı).
 4. **Satıcılar arası sıralama:** aynı ürünü satanlar arasında hangisinin önce çıkacağı (fiyat, satıcı puanı, kargo hızı, stok);
    şimdilik diğer satıcılar kutusu fiyata göre sıralı. Sıralama kuralları yazılı olarak açıklanmalı. (Orta)
 5. Kısmen ✓ **Ürün onayı ve katalog düzeni:** onay kuyruğu ve ret sebebi var; yasaklı kelime ve kopya ürün denetimi yok. (Orta)
