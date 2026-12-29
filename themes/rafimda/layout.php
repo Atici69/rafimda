@@ -188,5 +188,15 @@ $navOn = fn(string $prefix): string => ($prefix === '/' ? $navRel === '/' : str_
 <script src="<?= e(asset('themes/rafimda/assets/js/store.js')) ?>" defer></script>
 <?= $this->section('scripts') ?>
 <?= implode('', (array) app()->events()->filter('storefront.body_end', [], ['path' => (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH)])) ?>
+<?php if (setting('storefront.rafi', '1') === '1'): ?>
+<div class="rafi" data-rafi data-url="<?= e(url('/rafi')) ?>">
+    <button type="button" class="rafi-open" aria-expanded="false" aria-controls="rafi-panel"><span aria-hidden="true">✦</span> Rafi'ye sor</button>
+    <div class="rafi-panel" id="rafi-panel" role="dialog" aria-label="Rafi alışveriş asistanı" hidden>
+        <div class="rafi-head"><strong>Rafi</strong><span class="small">Alışveriş asistanı</span><button type="button" class="rafi-close" aria-label="Kapat">×</button></div>
+        <div class="rafi-log" aria-live="polite"><p class="rafi-msg">Merhaba, ne arıyorsunuz? Örneğin "5000 TL altı kulaklık" ya da "en çok satan termos" yazabilirsiniz.</p></div>
+        <form class="rafi-form"><label class="sr-only" for="rafi-q">Rafi'ye yazın</label><input id="rafi-q" name="q" maxlength="200" autocomplete="off" placeholder="Ne arıyorsunuz?" required><button class="btn btn-primary">Sor</button></form>
+    </div>
+</div>
+<?php endif; ?>
 </body>
 </html>

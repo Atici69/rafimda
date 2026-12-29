@@ -299,3 +299,38 @@ document.querySelectorAll('[data-mega]').forEach((mega) => {
         a.addEventListener('focus', () => show(a.dataset.megaRoot));
     });
 });
+
+// Rafi alışveriş asistanı: yanıt yalnızca katalogdan gelen ürünlerle kurulur
+(() => {
+  const box = document.querySelector('[data-rafi]');
+  if (!box) return;
+  const panel = box.querySelector('.rafi-panel'), open = box.querySelector('.rafi-open'), log = box.querySelector('.rafi-log'), form = box.querySelector('.rafi-form');
+  const toggle = (on) => { panel.hidden = !on; open.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) form.q.focus(); };
+  open.addEventListener('click', () => toggle(panel.hidden));
+  box.querySelector('.rafi-close').addEventListener('click', () => { toggle(false); open.focus(); });
+  const add = (cls, build) => { const d = document.createElement('div'); d.className = cls; build(d); log.appendChild(d); log.scrollTop = log.scrollHeight; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = form.q.value.trim();
+    if (!q) return;
+    add('rafi-msg rafi-me', (d) => { d.textContent = q; });
+    form.q.value = '';
+    try {
+      const r = await fetch(box.dataset.url + '?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } });
+      const a = await r.json();
+      add('rafi-msg', (d) => {
+        const p = document.createElement('p'); p.textContent = a.reply; d.appendChild(p);
+        (a.products || []).forEach((it) => {
+          const l = document.createElement('a'); l.href = it.url; l.className = 'rafi-item';
+          if (it.image) { const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.width = 44; im.height = 44; im.loading = 'lazy'; l.appendChild(im); }
+          const t = document.createElement('span'); t.textContent = it.name; l.appendChild(t);
+          const pr = document.createElement('strong'); pr.textContent = it.price; l.appendChild(pr);
+          d.appendChild(l);
+        });
+        if (a.search) { const s = document.createElement('a'); s.href = a.search; s.className = 'small'; s.textContent = 'Tüm sonuçları gör'; d.appendChild(s); }
+      });
+    } catch (err) {
+      add('rafi-msg', (d) => { d.textContent = 'Şu an yanıt veremedim, arama kutusunu kullanabilirsiniz.'; });
+    }
+  });
+})();
