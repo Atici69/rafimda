@@ -30,18 +30,21 @@ if (!$v) { return; } ?>
         <?php if (trim((string) $p['safety_info']) !== ''): ?><dt>Uyarılar</dt><dd><?= nl2br(e((string) $p['safety_info'])) ?></dd><?php endif; ?>
     </dl></details>
     <?php endif; ?>
-    <?php if ($others): ?>
-        <div class="pd-other-sellers">
-            <strong>Bu ürün diğer satıcılarda</strong>
+    <?php if (count($others) > 1): $winId = (int) $others[0]['id']; ?>
+        <div class="pd-other-sellers" id="saticilar">
+            <strong>Tüm satıcılar (<?= count($others) ?>)</strong>
             <div class="table-scroll"><table class="offers-table">
                 <thead><tr><th scope="col">Satıcı</th><th scope="col">Puan</th><th scope="col">Tahmini teslim</th><th scope="col">Fiyat</th><th scope="col"><span class="sr-only">İşlem</span></th></tr></thead>
                 <tbody>
                 <?php foreach ($others as $o):
                     $od = (int) ($o['ship_days'] ?? 0) > 0 ? (int) $o['ship_days'] : max(1, (int) ($o['vendor_ship_days'] ?: 2));
                     $oe = Delivery::estimate($od);
-                    $oIn = Catalog::inStock($o); ?>
-                    <tr>
-                        <td><a href="<?= e(Catalog::productUrl($o)) ?>"><?= e($o['vendor_name']) ?></a></td>
+                    $oIn = Catalog::inStock($o);
+                    $isHere = (int) $o['id'] === (int) $p['id']; ?>
+                    <tr<?= $isHere ? ' class="offer-current" aria-current="true"' : '' ?>>
+                        <td><a href="<?= e(Catalog::productUrl($o)) ?>"><?= e($o['vendor_name']) ?></a>
+                            <?php if ((int) $o['id'] === $winId): ?><span class="badge badge-ok small" title="Fiyat, satıcı puanı ve kargo hızına göre seçilir">Önerilen satıcı</span><?php endif; ?>
+                            <?php if ($isHere): ?><span class="muted small"> · bu sayfadaki teklif</span><?php endif; ?></td>
                         <td><?= $o['vendor_platform'] ? '–' : e(\Sp\Modules\Vendor\Scores::format($o['vendor_score'] === null ? null : (float) $o['vendor_score'])) ?></td>
                         <td><?= $oIn ? e(Delivery::range($oe['from'], $oe['to'])) : 'Tükendi' ?></td>
                         <td><strong><?= e(money((float) $o['price'])) ?></strong></td>

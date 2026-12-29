@@ -172,10 +172,10 @@ final class VendorTest extends TestCase
         $store = $this->request('GET', '/magaza/' . $slug);
         $this->assertContains('Kulaklık X1 Siyah', $store->body);
         $this->assertNotContains('Kulaklık X1</', $store->body);
-        // ürün sayfasında satıcı adı ve aynı barkodla satan diğer satıcı
+        // ürün sayfasında satıcı adı ve aynı barkodla satan bütün satıcılar (tek sayfada çok satıcı)
         $page = $this->request('GET', '/urun/' . $p['slug']);
         $this->assertContains('Teknoloji Dükkanı', $page->body);
-        $this->assertContains('Bu ürün diğer satıcılarda', $page->body);
+        $this->assertContains('Tüm satıcılar (2)', $page->body);
         $this->assertContains('/urun/' . $app->db()->value('SELECT slug FROM products WHERE id = ?', [$own]), $page->body);
 
         // askıya alınan mağazanın ürünleri vitrinden kalkar, açılınca döner

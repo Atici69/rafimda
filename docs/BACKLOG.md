@@ -124,7 +124,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | “Hatalı içerik bildir”, “Geri bildirim ver”, “Şikâyet et” | İkisi | ✓ Var (PR #3: “Şikâyet et” formu, hatalı içerik sebebi dahil) | Küçük | Açılış |
 | Satıcı kutusu: ad, puan, takip düğmesi ve takipçi sayısı, satıcı soru sayısı, “Mağazaya git” | Trendyol | ✓ Var (PR #8 ad, puanlar, mağaza bağlantısı; PR #PR #34 ürün sayfasında takip düğmesi, takipçi sayısı ve rozetler) | Orta | Açılış |
 | Resmi satıcı rozeti | İkisi | Yok | Küçük | Sonra |
-| Aynı ürünü satan diğer satıcılar | İkisi | Var (“Bu ürün diğer satıcılarda” kutusu) | — | — |
+| Aynı ürünü satan diğer satıcılar | İkisi | ✓ Var: tek sayfada çok satıcı, "Tüm satıcılar" tablosu, ayarlanabilir Buybox, barkodla teklif ekleme | — | — |
 | Benzer ürünler | İkisi | Var | — | — |
 | “Bu ürünü alanlar bunları da aldı” | Trendyol | Yok | Orta | Sonra |
 | İlgini çekebilecek koleksiyonlar, ilgili aramalar | Trendyol | Yok | Küçük | Sonra |
@@ -442,7 +442,7 @@ Satıcı bugün panelden tek tek ve varyantsız ürün ekleyebiliyor, ürün ona
 |---|---|---|---|---|
 | Tek tek ve toplu fiyat-stok güncelleme (Excel) | İkisi | ✓ Var (PR #5) | Küçük | Açılış |
 | Stok azaldı (5 altı) uyarısı, tükenenler sekmesi | Hepsiburada | Yok | Küçük | Sonra |
-| Aynı ürünün diğer satıcılardaki en düşük fiyatını görme | İkisi | Yok | Küçük | Sonra |
+| Aynı ürünün diğer satıcılardaki en düşük fiyatını görme | İkisi | ✓ Var (ürün sayfasındaki teklif tablosu; satıcı teklif ekranında en uygun fiyatı görür) | Küçük | Sonra |
 | Otomatik fiyatlandırma kuralı: en düşük fiyatın altında veya üstünde kal, alt ve üst sınır, bitiş tarihi, stok bitince çık | Trendyol | Yok | Orta | Sonra |
 | Buybox sırasını sorgulama | İkisi | Yok (Rafımda’da buybox yerine “diğer satıcılar” kutusu; sıra kuralı yazılacak) | Küçük | Sonra |
 | Ürün bazlı komisyonu sorgulama | Hepsiburada | ✓ Var (PR #5: ürün listesinde ve formunda) | Küçük | Açılış |

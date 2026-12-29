@@ -6,7 +6,7 @@ Rafımda çok satıcılı bir pazaryeridir. Bu belge `modules/vendor` modülün�
 
 - Müşterinin ödemesini **Rafımda tahsil eder**, satıcıya hakedişini kendisi öder.
 - Aynı ürünü satan her satıcının **kendi ürün sayfası** vardır; ürün sayfasında aynı barkodlu ürün için
-  **"Bu ürün diğer satıcılarda"** kutusu çıkar (Trendyol gibi tek sayfada birleştirme yok).
+  **"Tüm satıcılar"** tablosu çıkar: aynı barkodlu ürünler tek sayfada birleşir, listede yalnızca öne çıkan teklif (Buybox) görünür. Kural Ayarlar › Pazaryeri'nde; satıcı var olan ürüne Ürünlerim › Var olan ürüne teklif ver ekranından barkodla teklif ekler.
 - Komisyon **kategoriye göre**, varsayılan **%10**; yönetimden değiştirilir, ürüne özel oran verilebilir.
   Kargo ücretine varsayılan olarak komisyon uygulanmaz (ayar).
 - Bütün satıcılar **Rafımda'nın kargo anlaşma kodu** ile gönderir; kargo bedeli satıcının bakiyesinden düşülür.
