@@ -2,7 +2,7 @@
 
 Kaynak: Yakup'un 29 Aralık 2026 tarihli "RAFIMDA.COM.TR – KAPSAMLI TASARIM, YAZILIM VE PAZARYERİ GELİŞTİRME TALİMATI".
 Bu talimat `docs/GELISTIRME-TALEBI.md` (issue #6) ve `docs/BACKLOG.md` ile birlikte ana şartnamedir.
-Durum: **Var** = çalışıyor ve testli, **Kısmi** = bir kısmı var, **Yok** = yapılacak.
+Durum: **Var** = çalışıyor ve testli, **Kısmi** = bir kısmı var, **Yok** = yapılacak. Aşağıdaki tablo başlangıç durumudur; 29 Aralık sonundaki durum en alttaki "Sonuç" bölümünde.
 
 Ortak kurallar: site boş teslim edilir (örnek ürün, yorum, puan, stok, teslimat ya da güvence bilgisi üretilmez).
 Görseller yalnızca Rafımda için bizim çizdiğimiz ya da açık lisanslı dosyalardır; kaynakları `NOTICE.md`'de yazılıdır,
@@ -37,3 +37,9 @@ her görsel panelden değiştirilebilir. Canlı siteye ve gerçek veriye dokunul
 7. **Performans ve SEO:** ürün görsellerinde srcset, sorgu ve indeks denetimi, sayfa ağırlığı ölçümü.
 8. **Testler:** PHP 8.2 ortamı, 6'lı matris (8.1/8.2/8.3 × SQLite/MariaDB), temiz kurulum ve güncelleme, uçtan uca akışlar, 360/768/1366 ekran.
 9. **Son teslim:** tamamlanan/eksik listesi, canlıya geçiş kontrol listesi, masaüstü ve mobil ekran görüntüleri, tek zip ve SHA-256.
+
+## Sonuç (29 Aralık 2026)
+
+Dokuz aşamanın hepsi tamamlandı ve ana dala alındı: PR #45 (analiz ve Süpürgeci kalıntıları), #46 (tasarım sistemi), #47 (ana sayfa 14 bölüm),
+#48 (ürün kartı ve teklif tablosu), #49 (mobil alt menü ve dokunma alanları), #50 (arama), #51 (performans), son teslim PR'ı (test ortamı,
+belgeler, ekran görüntüleri, zip). Madde madde durum: [TAMAMLANAN-EKSIK.md](TAMAMLANAN-EKSIK.md). Test sonuçları: [TEST-SONUCLARI.md](TEST-SONUCLARI.md).
