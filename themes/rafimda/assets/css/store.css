@@ -633,7 +633,7 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .muted a,.page-box p a,.help a{text-decoration:underline;text-underline-offset:2px}
 
 /* 2026-12-29 ana sayfa: kategori simgeleri, boş vitrinde raf çizimi */
-.catstrip-row .cs-ico{display:grid;place-items:center;width:100%;height:100%;background:var(--sky);color:var(--navy)}
+.catstrip-row .cs-ico{display:grid;place-items:center;width:100%;height:100%;background:var(--sky);color:var(--navy)}.catstrip-row .cs-ico .icon{width:36px;height:36px}
 .catstrip-row a:hover .cs-ico{color:var(--action)}
 .welcome-art{width:100%;max-width:360px;height:auto;justify-self:center;padding:24px}
 @media (max-width:768px){.welcome-art{display:none}}
