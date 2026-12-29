@@ -1,8 +1,8 @@
-<?php /** @var array $sections @var array $sliders @var array $types @var array $positions @var \Sp\Modules\Media\MediaService $media */ ?>
+<?php /** @var array $sections @var array $sliders @var array $types @var array $positions @var \Sp\Modules\Media\MediaService $media @var array $sources @var array $catOptions @var array $vendorOptions @var array $brandOptions @var \Closure $skus */ ?>
 <form class="card form" method="post" action="<?= e(url('/yonetim/vitrin/bolumler')) ?>">
     <?= csrf_field() ?>
     <div class="card-head"><h2>Ana sayfa bölümleri</h2><a href="<?= e(url('/')) ?>" target="_blank">Ana sayfayı aç ↗</a></div>
-    <p class="muted small">Sıra numarasına göre yukarıdan aşağı dizilir. Kapalı bölümler gösterilmez.</p>
+    <p class="muted small">Sıra numarasına göre yukarıdan aşağı dizilir. Kapalı bölümler gösterilmez. Ürün, kategori, mağaza ve marka seçimleri bölümün altındaki satırdadır; seçim yapılmazsa bölüm kendiliğinden dolar.</p>
     <table class="table">
         <thead><tr><th>Sıra</th><th>Başlık</th><th>Tür</th><th>Ürün sayısı</th><th>Açık</th><th></th></tr></thead>
         <tbody>
@@ -11,10 +11,34 @@
                 <td><input name="sections[<?= (int) $s['id'] ?>][sort]" value="<?= (int) $s['sort'] ?>" size="3" style="width:60px"></td>
                 <td><input name="sections[<?= (int) $s['id'] ?>][title]" value="<?= e($s['title']) ?>"></td>
                 <td class="small muted"><?= e($types[$s['type']] ?? $s['type']) ?></td>
-                <td><?php if (in_array($s['type'], ['products', 'categories'], true)): ?><input name="sections[<?= (int) $s['id'] ?>][limit]" value="<?= (int) ($cfg['limit'] ?? 10) ?>" style="width:70px"><?php endif; ?></td>
+                <td><?php if (in_array($s['type'], ['products', 'categories', 'catstrip', 'foryou'], true)): ?><input name="sections[<?= (int) $s['id'] ?>][limit]" value="<?= (int) ($cfg['limit'] ?? 10) ?>" style="width:70px"><?php endif; ?></td>
                 <td><input type="checkbox" name="sections[<?= (int) $s['id'] ?>][active]" value="1" <?= $s['active'] ? 'checked' : '' ?>></td>
                 <td><button class="btn btn-small btn-danger" name="delete_section" value="<?= (int) $s['id'] ?>" data-confirm="Bölüm silinsin mi?">Sil</button></td>
             </tr>
+            <?php $n = 'sections[' . (int) $s['id'] . ']'; ?>
+            <?php if ($s['type'] === 'products' && empty($cfg['tabs'])): ?>
+                <tr class="sub-row"><td></td><td colspan="5">
+                    <div class="grid-2">
+                        <label>Ürünler<select name="<?= $n ?>[source]"><?php foreach ($sources as $k => $l): ?><option value="<?= e($k) ?>" <?= ($cfg['filter'] ?? 'cok-satan') === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
+                        <label>Elle seçilen ürünler (stok kodu ya da ID; virgülle)<textarea name="<?= $n ?>[products]" rows="2" placeholder="RFM-1001, RFM-1002"><?= e(implode(', ', $skus((array) ($cfg['ids'] ?? [])))) ?></textarea></label>
+                    </div>
+                </td></tr>
+            <?php elseif (in_array($s['type'], ['catstrip', 'categories', 'popular'], true)): ?>
+                <tr class="sub-row"><td></td><td colspan="5">
+                    <label>Gösterilecek kategoriler (boş: ürünü olan ana kategoriler)<select name="<?= $n ?>[categories][]" multiple size="6"><?php foreach ($catOptions as $o): ?><option value="<?= $o['id'] ?>" <?= in_array($o['id'], (array) ($cfg['categories'] ?? []), true) ? 'selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?></select></label>
+                    <input type="hidden" name="<?= $n ?>[categories][]" value="0">
+                </td></tr>
+            <?php elseif ($s['type'] === 'stores' && $vendorOptions): ?>
+                <tr class="sub-row"><td></td><td colspan="5">
+                    <label>Gösterilecek mağazalar (boş: öne çıkanlar, yoksa puanı yüksekler)<select name="<?= $n ?>[vendors][]" multiple size="6"><?php foreach ($vendorOptions as $o): ?><option value="<?= (int) $o['id'] ?>" <?= in_array((int) $o['id'], (array) ($cfg['vendors'] ?? []), true) ? 'selected' : '' ?>><?= e($o['name']) ?></option><?php endforeach; ?></select></label>
+                    <input type="hidden" name="<?= $n ?>[vendors][]" value="0">
+                </td></tr>
+            <?php elseif ($s['type'] === 'brands' && $brandOptions): ?>
+                <tr class="sub-row"><td></td><td colspan="5">
+                    <label>Gösterilecek markalar (boş: ürünü olan markalar)<select name="<?= $n ?>[brands][]" multiple size="6"><?php foreach ($brandOptions as $o): ?><option value="<?= (int) $o['id'] ?>" <?= in_array((int) $o['id'], (array) ($cfg['brands'] ?? []), true) ? 'selected' : '' ?>><?= e($o['name']) ?></option><?php endforeach; ?></select></label>
+                    <input type="hidden" name="<?= $n ?>[brands][]" value="0">
+                </td></tr>
+            <?php endif; ?>
         <?php endforeach; ?>
         </tbody>
     </table>

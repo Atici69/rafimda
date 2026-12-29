@@ -2,6 +2,23 @@
 /** Tema simgeleri (çizgi tarzı, 24px). Kullanım: <?= ic('truck') ?> */
 declare(strict_types=1);
 
+if (!function_exists('cat_icon')) {
+    /** Ana kategori adresine göre simge adı; tanınmayan kategoride etiket simgesi. */
+    function cat_icon(string $slug): string
+    {
+        $map = ['kadin' => 'c-dress', 'erkek' => 'c-shirt', 'anne' => 'c-baby', 'cocuk' => 'c-baby', 'bebek' => 'c-baby', 'ev-' => 'c-home', 'mobilya' => 'c-sofa',
+            'supermarket' => 'c-basket', 'market' => 'c-basket', 'kozmetik' => 'c-beauty', 'bakim' => 'c-beauty', 'ayakkabi' => 'c-bag', 'canta' => 'c-bag',
+            'saat' => 'c-watch', 'aksesuar' => 'c-watch', 'elektronik' => 'c-screen', 'spor' => 'c-sport', 'kitap' => 'c-book', 'kirtasiye' => 'c-book',
+            'oto' => 'c-car', 'bahce' => 'c-car', 'yapi' => 'c-car', 'pet' => 'c-paw', 'saglik' => 'c-health', 'medikal' => 'c-health'];
+        foreach ($map as $needle => $icon) {
+            if (str_starts_with($slug, $needle) || str_contains($slug, '-' . $needle)) {
+                return $icon;
+            }
+        }
+        return 'c-tag';
+    }
+}
+
 if (!function_exists('ic')) {
     function ic(string $name, int $size = 22, string $class = 'icon'): string
     {
@@ -33,6 +50,23 @@ if (!function_exists('ic')) {
             'insta' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/>',
             'fb' => '<path d="M14 21v-8h2.8l.4-3.2H14V7.9c0-.9.3-1.6 1.6-1.6h1.7V3.5a22 22 0 0 0-2.5-.1c-2.5 0-4.2 1.5-4.2 4.3v2.1H7.8V13h2.8v8"/>',
             'yt' => '<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10 9 5 3-5 3z"/>',
+            // ana kategori simgeleri (Rafımda için çizildi)
+            'c-dress' => '<path d="M9 3h6l-1.2 4.5L18 21H6l4.2-13.5z"/><path d="M9 3c.8 1.6 5.2 1.6 6 0"/>',
+            'c-shirt' => '<path d="M8.5 3.5 3 6.5l2 4 3-1.2V20.5h8V9.3l3 1.2 2-4-5.5-3c-.9 1.8-6.1 1.8-7 0z"/>',
+            'c-baby' => '<path d="M3 5h2.2l1.6 8.5h10.4a4.2 4.2 0 0 0 0-8.4H12v8.4"/><circle cx="8" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/>',
+            'c-home' => '<path d="m3 11 9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+            'c-sofa' => '<path d="M4.5 10V8a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2"/><path d="M2.5 12.5a2 2 0 0 1 4 0V14h11v-1.5a2 2 0 0 1 4 0V18h-19z"/><path d="M5 18v2M19 18v2"/>',
+            'c-basket' => '<path d="M3 9.5h18l-2 10H5z"/><path d="m8 9.5 3-5.5M16 9.5l-3-5.5M9 13.5v3M12 13.5v3M15 13.5v3"/>',
+            'c-beauty' => '<path d="M8.5 10h7v11h-7z"/><path d="M10 10V5.5L14 3v7"/>',
+            'c-bag' => '<path d="M5 8.5h14l-1 12.5H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+            'c-watch' => '<circle cx="12" cy="12" r="5"/><path d="M12 10v2.2l1.5 1.3M9.2 7.6 10 3h4l.8 4.6M9.2 16.4 10 21h4l.8-4.6"/>',
+            'c-screen' => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/>',
+            'c-sport' => '<path d="M6.5 7.5v9M17.5 7.5v9M3.5 10v4M20.5 10v4M6.5 12h11"/>',
+            'c-book' => '<path d="M4.5 5.5a2 2 0 0 1 2-2h13v15.5h-13a2 2 0 0 0-2 2z"/><path d="M4.5 20.5V5.5M9 7.5h6"/>',
+            'c-car' => '<path d="M3 16.5v-3.2L5.2 8h13.6l2.2 5.3v3.2z"/><circle cx="7.3" cy="17" r="1.6"/><circle cx="16.7" cy="17" r="1.6"/><path d="M3 13.3h18"/>',
+            'c-paw' => '<circle cx="6.8" cy="9.5" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17.2" cy="9.5" r="1.8"/><path d="M8 16.3c0-3 1.8-5 4-5s4 2 4 5c0 1.8-1.8 2.9-4 2.9s-4-1.1-4-2.9z"/>',
+            'c-health' => '<path d="M10 3.5h4v6.5h6.5v4H14v6.5h-4V14H3.5v-4H10z"/>',
+            'c-tag' => '<path d="M3 12V3h9l9 9-9 9z"/><path d="M7.5 7.5h.01"/>',
         ];
         $body = $p[$name] ?? $p['check'];
         return '<svg class="' . $class . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $body . '</svg>';

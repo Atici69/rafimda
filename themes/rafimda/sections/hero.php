@@ -42,13 +42,22 @@ $close = fn(array $s): string => $s['link'] ? '</a>' : '</div>';
         <div class="welcome">
             <div class="welcome-text">
                 <span class="eyebrow">Türkiye'nin yeni pazaryeri</span>
-                <h1>Binlerce ürün, güvenilir satıcılar, tek sepet</h1>
-                <p>Aradığın ürünü bul, satıcıları karşılaştır, güvenle öde. Siparişin Rafımda güvencesinde.</p>
+                <h1>Rafında yoksa, Rafımda var!</h1>
+                <p>Aradığın ürünü bul, satıcıları karşılaştır, güvenle öde. Siparişini tek yerden takip et.</p>
                 <div class="btns">
                     <a class="btn btn-primary btn-lg" href="<?= e(url('/urunler')) ?>">Ürünleri keşfet <?= ic('arrow', 18) ?></a>
                     <a class="btn btn-light btn-lg" href="<?= e(url('/markalar')) ?>"><?= ic('tag', 18) ?> Markalar</a>
                 </div>
             </div>
+            <?php if (!($fp && $fp['image'])): ?>
+                <svg class="welcome-art" viewBox="0 0 360 280" aria-hidden="true" focusable="false">
+                    <rect x="20" y="70" width="320" height="10" rx="5" fill="#4aa3e8" opacity=".55"/><rect x="20" y="160" width="320" height="10" rx="5" fill="#4aa3e8" opacity=".55"/><rect x="20" y="250" width="320" height="10" rx="5" fill="#4aa3e8" opacity=".55"/>
+                    <rect x="44" y="18" width="62" height="52" rx="8" fill="#fff" opacity=".92"/><rect x="116" y="34" width="44" height="36" rx="8" fill="#cfe4f8"/><rect x="172" y="10" width="54" height="60" rx="8" fill="#f37021"/><rect x="238" y="28" width="72" height="42" rx="8" fill="#fff" opacity=".7"/>
+                    <rect x="56" y="104" width="48" height="56" rx="8" fill="#cfe4f8"/><rect x="116" y="96" width="70" height="64" rx="8" fill="#fff" opacity=".92"/><rect x="198" y="118" width="46" height="42" rx="8" fill="#4aa3e8"/><rect x="256" y="100" width="54" height="60" rx="8" fill="#fff" opacity=".6"/>
+                    <rect x="40" y="200" width="70" height="50" rx="8" fill="#fff" opacity=".8"/><rect x="122" y="212" width="40" height="38" rx="8" fill="#f37021" opacity=".85"/><rect x="174" y="190" width="64" height="60" rx="8" fill="#cfe4f8"/><rect x="250" y="206" width="60" height="44" rx="8" fill="#fff" opacity=".92"/>
+                    <path d="M188 30h22M188 40h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            <?php endif; ?>
             <?php if ($fp && $fp['image']): ?>
                 <a class="welcome-product" href="<?= e(\Sp\Modules\Catalog\Catalog::productUrl($fp)) ?>">
                     <img src="<?= e($store->img($fp['image'], 'medium')) ?>" alt="<?= e($fp['name']) ?>" width="400" height="400">
@@ -74,9 +83,9 @@ $close = fn(array $s): string => $s['link'] ? '</a>' : '</div>';
                 <div><h3>Kampanyalar</h3><p>Satıcıların indirimli ürünleri tek sayfada</p></div>
                 <span class="btn btn-navy" style="align-self:flex-start">Fırsatları gör <?= ic('arrow', 18) ?></span>
             </a>
-            <a class="side-tile navy" href="<?= e(url('/ikinci-el')) ?>">
-                <div><h3>İkinci el ürünler</h3><p>Kondisyonu açıkça yazılmış, uygun fiyatlı ürünler</p></div>
-                <span class="btn btn-primary" style="align-self:flex-start">İncele <?= ic('arrow', 18) ?></span>
+            <a class="side-tile navy" href="<?= e(url(app()->container->has('vendors') ? '/satici-ol' : '/urunler')) ?>">
+                <div><h3>Rafımda'da satış yap</h3><p>Mağazanı ücretsiz aç, ürünlerini Türkiye'ye ulaştır</p></div>
+                <span class="btn btn-light" style="align-self:flex-start">Mağaza aç <?= ic('arrow', 18) ?></span>
             </a>
         </div>
     <?php endif; ?>

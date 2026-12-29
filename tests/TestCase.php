@@ -106,6 +106,11 @@ abstract class TestCase
         $this->assertSame(302, $r->status, 'giriş yönlendirmesi');
     }
 
+    protected function logout(): void
+    {
+        $this->request('POST', '/yonetim/cikis');
+    }
+
     protected function assertNotSame(mixed $unexpected, mixed $actual, string $message = ''): void
     {
         if ($unexpected === $actual) {

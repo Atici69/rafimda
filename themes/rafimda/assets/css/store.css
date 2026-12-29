@@ -16,7 +16,8 @@ body{margin:0;font:400 15px/1.6 var(--font);color:var(--ink);background:var(--bg
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--navy)}
+h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.section-head h2,.list-head h1,.page-box h1,.pd h1,.box h2,.box h3{color:var(--navy)}
 .container{width:min(var(--container),100% - 32px);margin-inline:auto}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .muted{color:var(--muted)}
@@ -630,3 +631,9 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 
 /* Erişilebilirlik: metin içindeki bağlantılar renkten başka bir işaretle de ayırt edilir */
 .muted a,.page-box p a,.help a{text-decoration:underline;text-underline-offset:2px}
+
+/* 2026-12-29 ana sayfa: kategori simgeleri, boş vitrinde raf çizimi */
+.catstrip-row .cs-ico{display:grid;place-items:center;width:100%;height:100%;background:var(--sky);color:var(--navy)}.catstrip-row .cs-ico .icon{width:36px;height:36px}
+.catstrip-row a:hover .cs-ico{color:var(--action)}
+.welcome-art{width:100%;max-width:360px;height:auto;justify-self:center;padding:24px}
+@media (max-width:768px){.welcome-art{display:none}}

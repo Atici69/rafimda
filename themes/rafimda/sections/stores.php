@@ -4,7 +4,16 @@ if (!app()->container->has('vendors')) {
     return;
 }
 $q = new \Sp\Modules\Vendor\StoreQuery(app());
-$stores = $q->stores(8, true) ?: $q->stores(8);
+$picked = array_map('intval', (array) ($section['config']['vendors'] ?? []));
+if ($picked) {
+    $byId = [];
+    foreach ($q->stores(200) as $v) {
+        $byId[(int) $v['id']] = $v;
+    }
+    $stores = array_values(array_filter(array_map(fn($id) => $byId[$id] ?? null, $picked)));
+} else {
+    $stores = $q->stores(8, true) ?: $q->stores(8);
+}
 if (!$stores) {
     return;
 }

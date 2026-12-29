@@ -198,6 +198,73 @@ final class Storefront
         return $picked;
     }
 
+    /** Elle seçilen ürünler, seçim sırasıyla (vitrinde görünmeyenler atlanır). @param list<int> $ids @return list<array<string, mixed>> */
+    public function pickedProducts(array $ids, int $limit): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+        $rows = $this->catalog()->query(['ids' => $ids], 1, count($ids))['rows'];
+        $byId = [];
+        foreach ($rows as $r) {
+            $byId[(int) $r['id']] = $r;
+        }
+        $out = [];
+        foreach ($ids as $id) {
+            if (isset($byId[$id]) && count($out) < $limit) {
+                $out[] = $byId[$id];
+                $this->shown[$id] = true;
+            }
+        }
+        return $out;
+    }
+
+    public const RECENT_KEY = 'recent_products';
+
+    /** Ziyaretçinin son gezdiği ürünü oturumda tutar (en çok 20, en yenisi başta). */
+    public function rememberViewed(int $productId): void
+    {
+        $session = $this->app->session();
+        $list = array_values(array_filter(array_map('intval', (array) $session->get(self::RECENT_KEY, [])), fn($id) => $id !== $productId));
+        array_unshift($list, $productId);
+        $session->set(self::RECENT_KEY, array_slice($list, 0, 20));
+    }
+
+    /**
+     * Sana özel öneriler: ziyaretçinin bu oturumda gezdiği ürünlerin kategorilerinden, gezmediği ürünler (çok satana göre).
+     * Gezinme yoksa boş döner; uydurma kişiselleştirme yapılmaz.
+     * @return list<array<string, mixed>>
+     */
+    public function forYou(int $limit): array
+    {
+        $viewed = array_values(array_filter(array_map('intval', (array) $this->app->session()->get(self::RECENT_KEY, []))));
+        if (!$viewed) {
+            return [];
+        }
+        $cats = [];
+        foreach ($this->catalog()->query(['ids' => $viewed], 1, count($viewed))['rows'] as $r) {
+            if ((int) $r['category_id']) {
+                $cats[(int) $r['category_id']] = array_search((int) $r['id'], $viewed, true);
+            }
+        }
+        asort($cats);
+        $out = [];
+        $seen = array_flip($viewed);
+        foreach (array_keys($cats) as $cat) {
+            foreach ($this->catalog()->query(['category' => $cat, 'in_stock' => true, 'sort' => 'cok-satan'], 1, $limit * 2)['rows'] as $r) {
+                if (!isset($seen[(int) $r['id']]) && count($out) < $limit) {
+                    $seen[(int) $r['id']] = true;
+                    $out[] = $r;
+                }
+            }
+            if (count($out) >= $limit) {
+                break;
+            }
+        }
+        return $out;
+    }
+
     /** @param list<array<string, mixed>> $rows @return list<array<string, mixed>> */
     public function diversify(array $rows, int $limit): array
     {

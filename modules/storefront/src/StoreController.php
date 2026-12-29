@@ -27,8 +27,8 @@ class StoreController extends Controller
     public function home(Request $r): Response
     {
         return $this->maintenance() ?? $this->view('home', [
-            'title' => setting('seo.title', setting('site.name', 'Rafımda') . ' · Güvenilir satıcılar, binlerce ürün'),
-            'description' => setting('seo.description', 'Rafımda pazaryerinde binlerce ürünü satıcılar arasında karşılaştır, güvenle satın al.'),
+            'title' => setting('seo.title', setting('site.name', 'Rafımda') . ' · Rafında yoksa, Rafımda var!'),
+            'description' => setting('seo.description', 'Rafımda pazaryerinde ürünleri satıcılar arasında karşılaştır, güvenle öde, siparişini tek yerden takip et.'),
             'canonical' => url('/'),
         ]);
     }
@@ -135,6 +135,7 @@ class StoreController extends Controller
             throw new HttpException(404);
         }
         $this->app->events()->dispatch('storefront.product_viewed', ['id' => (int) $p['id']]);
+        $this->app->container->get('storefront')->rememberViewed((int) $p['id']);
         $path = $this->catalog()->categoryPath((int) $p['category_id']);
         $related = $p['category_id'] ? array_values(array_filter($this->catalog()->query(['category' => (int) $p['category_id'], 'in_stock' => true], 1, 9)['rows'],
             fn($x) => (int) $x['id'] !== (int) $p['id'])) : [];
