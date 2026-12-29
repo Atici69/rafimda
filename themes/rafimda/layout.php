@@ -43,14 +43,17 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
 <meta property="og:type" content="<?= isset($p) ? 'product' : 'website' ?>">
 <meta name="theme-color" content="#0b1f3a">
 <?php if ($v = setting('seo.google_verification')): ?><meta name="google-site-verification" content="<?= e($v) ?>"><?php endif; ?>
+<link rel="icon" href="<?= e(asset('themes/rafimda/assets/img/favicon.ico')) ?>" sizes="48x48">
+<link rel="icon" href="<?= e(asset('themes/rafimda/assets/img/favicon-32x32.png')) ?>" type="image/png" sizes="32x32">
 <link rel="icon" href="<?= e(asset('themes/rafimda/assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="apple-touch-icon" href="<?= e(asset('themes/rafimda/assets/img/apple-touch-icon.png')) ?>">
+<link rel="manifest" href="<?= e(asset('themes/rafimda/assets/img/site.webmanifest')) ?>">
 <link rel="preload" href="<?= e(url('themes/rafimda/assets/fonts/poppins-400-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('themes/rafimda/assets/css/fonts.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('themes/rafimda/assets/css/store.css')) ?>">
 <?php if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary) && strtolower($primary) !== '#0b5fff'): ?><style>:root{--action:<?= e($primary) ?>}</style><?php endif; ?>
 <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => url('/'),
-    'logo' => url('themes/rafimda/assets/img/logo-original.webp')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+    'logo' => url('themes/rafimda/assets/img/icon-512.png')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <?= $this->section('head') ?>
 <?= implode('', (array) app()->events()->filter('storefront.head', [])) ?>
 </head>
@@ -74,7 +77,7 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
 <header class="hdr">
     <div class="container hdr-main">
         <button class="burger" type="button" data-open="#site-nav" aria-label="Menüyü aç"><?= ic('menu', 26) ?></button>
-        <a class="logo" href="<?= e(url('/')) ?>" aria-label="<?= e($siteName) ?> ana sayfa"><img src="<?= e(asset('themes/rafimda/assets/img/logo.svg')) ?>" alt="<?= e($siteName) ?>" width="244" height="52"></a>
+        <a class="logo" href="<?= e(url('/')) ?>" aria-label="<?= e($siteName) ?> ana sayfa"><img src="<?= e(asset('themes/rafimda/assets/img/logo.svg')) ?>" alt="<?= e($siteName) ?>" width="173" height="52"></a>
         <form class="search" action="<?= e(url('/ara')) ?>" method="get" role="search" data-suggest="<?= e(url('/ara/oneri')) ?>">
             <label class="sr-only" for="q">Ürün ara</label>
             <input id="q" name="q" value="<?= e($query['q'] ?? '') ?>" placeholder="Ürün, marka veya kategori ara" autocomplete="off">
@@ -131,7 +134,7 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
 <footer class="ftr">
     <div class="container ftr-top">
         <div class="about">
-            <img src="<?= e(asset('themes/rafimda/assets/img/logo-light.svg')) ?>" alt="<?= e($siteName) ?>" width="244" height="52">
+            <img src="<?= e(asset('themes/rafimda/assets/img/logo-light.svg')) ?>" alt="<?= e($siteName) ?>" width="200" height="60">
             <p><?= e(setting('store.footer_text', 'Rafımda, satıcılarla alıcıları güvenle buluşturan pazaryeri.')) ?></p>
             <div class="socials">
                 <?php foreach (['store.instagram' => 'insta', 'store.facebook' => 'fb', 'store.youtube' => 'yt'] as $k => $icon): if ($link = setting($k)): ?>
