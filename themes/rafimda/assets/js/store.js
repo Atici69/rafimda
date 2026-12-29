@@ -61,6 +61,7 @@
           const r = await fetch(form.dataset.suggest + '?q=' + encodeURIComponent(q), { signal: ctrl.signal, headers: { Accept: 'application/json' } });
           const d = await r.json();
           box.innerHTML = '';
+          if (d.corrected) { const n = document.createElement('div'); n.className = 'sg-head'; n.textContent = '“' + d.corrected + '” için sonuçlar'; box.append(n); }
           d.items.forEach((it) => {
             const a = document.createElement('a'); a.href = it.url;
             const img = it.image ? Object.assign(document.createElement('img'), { src: it.image, alt: '' }) : Object.assign(document.createElement('span'), { className: 'ph' });
@@ -82,13 +83,27 @@
           group('Markalar', d.brands, 'sg-brand');
           group('Mağazalar', d.stores, 'sg-store');
           if (d.total > d.items.length) {
-            const all = document.createElement('a'); all.className = 'all'; all.href = form.action + '?q=' + encodeURIComponent(q);
+            const all = document.createElement('a'); all.className = 'all'; all.href = d.all_url || (form.action + '?q=' + encodeURIComponent(q));
             all.textContent = `Tüm sonuçlar (${d.total})`; box.append(all);
           }
           if (!d.items.length && !(d.categories || []).length && !(d.brands || []).length && !(d.stores || []).length) { const n = document.createElement('div'); n.className = 'all'; n.textContent = 'Sonuç yok. Başka bir kelimeyle aramayı deneyin.'; box.append(n); }
           box.classList.add('is-open');
         } catch (_) { /* iptal */ }
       }, 220);
+    });
+    // boş arama kutusuna odaklanınca popüler aramalar
+    let popular = null;
+    input.addEventListener('focus', async () => {
+      if (input.value.trim().length) return;
+      try {
+        popular ??= (await (await fetch(form.dataset.suggest.replace(/oneri$/, 'populer'), { headers: { Accept: 'application/json' } })).json()).items;
+      } catch (_) { popular = []; }
+      if (!popular.length || input.value.trim().length) return;
+      box.innerHTML = '';
+      const h = document.createElement('div'); h.className = 'sg-head'; h.textContent = 'Popüler aramalar'; box.append(h);
+      const wrap = document.createElement('div'); wrap.className = 'sg-chips';
+      popular.forEach((it) => { const a = document.createElement('a'); a.href = it.url; a.textContent = it.term; wrap.append(a); });
+      box.append(wrap); box.classList.add('is-open');
     });
     document.addEventListener('click', (e) => { if (!form.contains(e.target)) box.classList.remove('is-open'); });
   }

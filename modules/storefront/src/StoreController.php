@@ -53,7 +53,27 @@ class StoreController extends Controller
     public function search(Request $r): Response
     {
         $q = mb_substr($r->str('q'), 0, 100);
-        return $this->listing($r, ['q' => $q], $q !== '' ? "“{$q}” için sonuçlar" : 'Arama', url('/ara?q=' . rawurlencode($q)), ['noindex' => true]);
+        $search = new Search($this->app);
+        $effective = $q;
+        $note = null;
+        $total = $q !== '' ? (int) $this->catalog()->query(['q' => $q], 1, 1)['total'] : 0;
+        // sonuç yoksa yazım hatası ya da Türkçe karakter farkı düzeltilir; "tam=1" ile kullanıcı yazdığı haliyle arar
+        if ($q !== '' && $total === 0 && $r->str('tam') !== '1' && ($c = $search->correct($q)) !== null) {
+            $ct = (int) $this->catalog()->query(['q' => $c], 1, 1)['total'];
+            if ($ct > 0) {
+                [$effective, $total, $note] = [$c, $ct, ['original' => $q, 'corrected' => $c]];
+            }
+        }
+        if ($q !== '' && $r->int('sayfa', 1) === 1 && !array_diff_key($r->query, ['q' => 1, 'tam' => 1])) {
+            $search->log($q, $total);
+        }
+        return $this->listing($r, ['q' => $effective], $effective !== '' ? "“{$effective}” için sonuçlar" : 'Arama', url('/ara?q=' . rawurlencode($q)),
+            ['noindex' => true, 'search_note' => $note, 'popular_searches' => $total === 0 ? $search->popular() : []]);
+    }
+
+    public function popularSearches(Request $r): Response
+    {
+        return Response::json(['items' => array_map(fn($t) => ['term' => $t, 'url' => url('/ara?q=' . rawurlencode($t))], (new Search($this->app))->popular())]);
     }
 
     public function suggest(Request $r): Response
@@ -63,6 +83,13 @@ class StoreController extends Controller
             return Response::json(['items' => []]);
         }
         $res = $this->catalog()->query(['q' => $q], 1, 6);
+        $corrected = null;
+        if (!$res['total'] && ($c = (new Search($this->app))->correct($q)) !== null) {
+            $alt = $this->catalog()->query(['q' => $c], 1, 6);
+            if ($alt['total']) {
+                [$res, $corrected, $q] = [$alt, $c, $c];
+            }
+        }
         $media = $this->app->container->get('media');
         // ürünlerin yanında eşleşen kategori, marka ve (pazaryerinde) mağaza
         $like = '%' . str_replace(['%', '_', '\\'], '', tr_lower($q)) . '%';
@@ -77,7 +104,7 @@ class StoreController extends Controller
             $this->app->db()->all('SELECT b.id, b.name, b.slug FROM brands b WHERE b.active = 1 AND LOWER(b.name) LIKE ? AND EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id AND p.active = 1) ORDER BY b.name LIMIT 4', [$like]));
         $groups = (array) $this->app->events()->filter('storefront.suggest_groups', ['categories' => $cats, 'brands' => $brands], ['q' => $q, 'like' => $like]);
         return Response::json(['items' => array_map(fn($p) => ['name' => $p['name'], 'url' => Catalog::productUrl($p), 'price' => money($p['price']),
-            'image' => $p['image'] ? $media->url($p['image'], 'thumb') : null], $res['rows']), 'total' => $res['total']] + $groups);
+            'image' => $p['image'] ? $media->url($p['image'], 'thumb') : null], $res['rows']), 'total' => $res['total'], 'corrected' => $corrected, 'all_url' => url('/ara?q=' . rawurlencode($q))] + $groups);
     }
 
     public function category(Request $r): Response

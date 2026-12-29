@@ -74,6 +74,7 @@ final class Module extends BaseModule
         $r->get('/ikinci-el', [StoreController::class, 'secondHand'])->name('secondhand');
         $r->get('/ara', [StoreController::class, 'search'])->name('search');
         $r->get('/ara/oneri', [StoreController::class, 'suggest']);
+        $r->get('/ara/populer', [StoreController::class, 'popularSearches']);
         $r->get('/kategori/{slug}', [StoreController::class, 'category'])->name('category');
         $r->get('/marka/{slug}', [StoreController::class, 'brand'])->name('brand');
         $r->get('/markalar', [StoreController::class, 'brands'])->name('brands');
@@ -92,6 +93,10 @@ final class Module extends BaseModule
             $r->get('/slider/{id:int}', [DesignController::class, 'sliderForm']);
             $r->post('/slider/kaydet', [DesignController::class, 'saveSlider']);
             $r->post('/slider/{id:int}/sil', [DesignController::class, 'deleteSlider']);
+        });
+        $r->group('/yonetim/aramalar', ['auth', 'perm:storefront.design'], function (Router $r) {
+            $r->get('/', [SearchTermsController::class, 'index'])->name('admin.search_terms');
+            $r->post('/{id:int}/gizle', [SearchTermsController::class, 'toggle']);
         });
         $r->group('/yonetim/sayfalar', ['auth', 'perm:storefront.pages'], function (Router $r) {
             $r->get('/', [PagesController::class, 'index'])->name('admin.pages');
@@ -143,6 +148,7 @@ final class Module extends BaseModule
     {
         return [
             ['label' => 'Ana sayfa ve slider', 'url' => '/yonetim/vitrin', 'icon' => 'layout', 'permission' => 'storefront.design', 'order' => 300, 'group' => 'Vitrin'],
+            ['label' => 'Arama terimleri', 'url' => '/yonetim/aramalar', 'icon' => 'search', 'permission' => 'storefront.design', 'order' => 305, 'group' => 'Vitrin'],
             ['label' => 'Sayfalar ve SSS', 'url' => '/yonetim/sayfalar', 'icon' => 'file', 'permission' => 'storefront.pages', 'order' => 310, 'group' => 'Vitrin'],
         ];
     }

@@ -67,6 +67,10 @@ $pageUrl = function (int $n) use ($query) {
         </form>
 
         <div>
+            <?php if (!empty($search_note)): ?>
+                <p class="search-note">“<?= e($search_note['original']) ?>” için sonuç bulunamadı. “<?= e($search_note['corrected']) ?>” sonuçlarını gösteriyoruz.
+                    <a href="<?= e(url('/ara?q=' . rawurlencode($search_note['original']) . '&tam=1')) ?>">Yazdığım gibi ara</a></p>
+            <?php endif; ?>
             <div class="list-head">
                 <div><h1><?= e($heading) ?></h1><span class="count"><?= number_format($total, 0, ',', '.') ?> ürün</span></div>
                 <div style="display:flex;gap:8px">
@@ -129,6 +133,7 @@ $pageUrl = function (int $n) use ($query) {
                     <?php if ($q('q') !== ''): ?>
                     <p><strong>"<?= e($q('q')) ?>" için ürün bulamadık.</strong></p>
                     <p>Başka bir kelimeyle ya da yalnızca model adıyla dene ya da daha genel bir kelimeyle ara.</p>
+                    <?php if (!empty($popular_searches)): ?><div class="popular-searches"><strong>Popüler aramalar</strong><div class="subcats"><?php foreach ($popular_searches as $ps): ?><a href="<?= e(url('/ara?q=' . rawurlencode($ps))) ?>"><?= e($ps) ?></a><?php endforeach; ?></div></div><?php endif; ?>
                     <?php elseif ($hasFilter): ?>
                     <p><strong>Seçtiğin filtrelere uyan ürün yok.</strong></p>
                     <p>Filtreleri azaltmayı dene.</p>
