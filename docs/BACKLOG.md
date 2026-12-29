@@ -626,7 +626,7 @@ Yönetim tarafının görünen yüzü azını görüyoruz; bu bölüm Trendyol v
 |---|---|---|---|---|
 | Hukuka aykırı içerik ve fikri mülkiyet şikâyeti formu, zorunlu alan kontrolü | İkisi (yönetmelik) | ✓ Var (PR #3) | Orta | Açılış |
 | İçeriği kaldırma, satıcıya gerekçeli bildirim, belgeyle itiraz, yeniden yayın | İkisi (yönetmelik) | ✓ Var (PR #3 kaldırma ve bildirim; PR #PR #27 belgeyle itiraz, gerekçeli ret, kabulde yeniden yayın, karar kaydı) | (üstteki işe dahil) | Açılış |
-| İade itirazında Rafımda’nın hakemliği | İkisi | Yok | Orta | Sonra |
+| İade itirazında Rafımda’nın hakemliği | İkisi | ✓ Var (PR #57: reddedilen iadeye müşteri itirazı, satıcı açıklaması, gerekçeli yönetim kararı, müşteri haklıysa iade devam eder; itiraz süresi ayarlanabilir) | Orta | Sonra |
 | Müşteri destek kuyruğu: talep, sipariş üzerinden işlem, süre hedefi, öncelikli müşteri | İkisi | ✓ Var (PR #16: siparişe bağlı talep, ilk yanıt hedefi, süresi geçenler, öncelik, atama, iç not) | Orta | Açılış |
 | Satıcı destek talepleri | İkisi | ✓ Var (PR #16) | Küçük | Açılış |
 | Tüm kararların doğrulanabilir kaydı (kim, ne zaman, neden) | İkisi (yönetmelik) | ✓ Var (PR #17) | Küçük | Açılış |

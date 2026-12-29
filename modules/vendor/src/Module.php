@@ -62,6 +62,7 @@ final class Module extends BaseModule
         $c->set('vendor.questions', fn() => new SellerQuestions($app));
         $c->set('vendor.reviews', fn() => new SellerReviews($app));
         $c->set('vendor.buybox', fn() => new Buybox($app));
+        $c->set('vendor.disputes', fn() => new Disputes($app));
         $c->set('vendor.followers', fn() => new Followers($app));
         $c->set('vendor.scores', fn() => new Scores($app));
         $c->set('vendor.finance', fn() => new Finance($app));
@@ -484,6 +485,10 @@ final class Module extends BaseModule
             if ($inv) {
                 $boxes[] = $app->view()->render('vendor::store/package-invoices', ['o' => $ctx['order'], 'packages' => $inv]);
             }
+            $disputes = $app->container->get('vendor.disputes')->forOrder((int) $ctx['order']['id']);
+            if ($disputes) {
+                $boxes[] = $app->view()->render('vendor::store/dispute-box', ['o' => $ctx['order'], 'rows' => $disputes]);
+            }
             $packages = $app->container->get('vendor.reviews')->pendingFor((int) $ctx['order']['id']);
             if ($packages) {
                 $boxes[] = $app->view()->render('vendor::store/review-box', ['o' => $ctx['order'], 'packages' => $packages]);
@@ -496,6 +501,7 @@ final class Module extends BaseModule
                 ['key' => 'vendor.commission_on_shipping', 'label' => 'Kargo ücretine de komisyon uygula', 'type' => 'bool', 'help' => 'Kapalıyken (varsayılan) müşterinin ödediği kargo ücretinden komisyon alınmaz.'],
                 ['key' => 'vendor.payout_hold_days', 'label' => 'Teslimden sonra hakediş bekleme süresi (gün)', 'type' => 'number', 'help' => 'Satıcının parası teslimden bu kadar gün sonra ödenebilir olur. Varsayılan: 15'],
                 ['key' => 'vendor.product_approval', 'label' => 'Satıcı ürünleri yayına girmeden önce onaylansın', 'type' => 'bool', 'help' => 'Açıkken yeni satıcı ürünleri Pazaryeri › Ürün onayı ekranında bekler.'],
+                ['key' => 'vendor.dispute_days', 'label' => 'Reddedilen iadeye itiraz süresi (gün)', 'type' => 'number', 'help' => 'Müşteri satıcının reddettiği talebe bu süre içinde Rafımda\'ya itiraz edebilir. Varsayılan: 14'],
                 ['key' => 'vendor.buybox_rule', 'label' => 'Aynı üründe öne çıkan satıcı (Buybox) kuralı', 'type' => 'select', 'options' => Buybox::RULES, 'help' => 'Aynı barkodlu ürünler tek sayfada birleşir; listede öne çıkan teklif görünür, ürün sayfasında bütün satıcılar yan yana çıkar.'],
                 ['key' => 'vendor.buybox_score_weight', 'label' => 'Buybox: satıcı puanının her eksik puanı için fiyata eklenen pay (%)', 'type' => 'number', 'help' => 'Dengeli kuralda kullanılır. Varsayılan: 1 (puanı 7 olan satıcının fiyatı karşılaştırmada %3 yüksek sayılır).'],
                 ['key' => 'vendor.buybox_speed_weight', 'label' => 'Buybox: kargoya vermede her ek gün için fiyata eklenen pay (%)', 'type' => 'number', 'help' => 'Dengeli kuralda kullanılır. Varsayılan: 1.'],
@@ -541,6 +547,7 @@ final class Module extends BaseModule
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
         $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
         $r->post('/siparis/{token}/iptal', [CustomerCancelController::class, 'cancel'])->middleware('throttle:10,600');
+        $r->post('/siparis/{token}/itiraz/{id:int}', [CustomerDisputeController::class, 'open'])->middleware('throttle:10,600');
         $r->get('/siparis/{token}/satici-fatura/{id:int}', [CustomerInvoiceController::class, 'show']);
         $r->post('/siparis/{token}/satici-degerlendir', [TrustController::class, 'review'])->middleware('throttle:10,600');
         $r->post('/magaza/{slug}/takip', [TrustController::class, 'follow'])->middleware('throttle:30,600');
@@ -572,6 +579,16 @@ final class Module extends BaseModule
             $r->post('/{id:int}/sil', [ProductsController::class, 'delete']);
             $r->post('/{id:int}/kilit-talebi', [ProductsController::class, 'appeal'])->middleware('throttle:10,600');
             $r->get('/ozellikler/{id:int}', [ProductsController::class, 'attributeFields']);
+        });
+        $r->group('/satici-paneli/uyusmazliklar', ['vendor', 'vendorperm:orders'], function (Router $r) {
+            $r->get('', [\Sp\Modules\Vendor\Panel\DisputesController::class, 'index']);
+            $r->get('/{id:int}', [\Sp\Modules\Vendor\Panel\DisputesController::class, 'show']);
+            $r->post('/{id:int}', [\Sp\Modules\Vendor\Panel\DisputesController::class, 'reply']);
+        });
+        $r->group('/yonetim/uyusmazliklar', ['auth', 'perm:vendor.manage'], function (Router $r) {
+            $r->get('', [\Sp\Modules\Vendor\Admin\DisputesController::class, 'index'])->name('admin.disputes');
+            $r->get('/{id:int}', [\Sp\Modules\Vendor\Admin\DisputesController::class, 'show']);
+            $r->post('/{id:int}/karar', [\Sp\Modules\Vendor\Admin\DisputesController::class, 'decide']);
         });
         $r->group('/satici-paneli/toplu-islemler', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [BulkController::class, 'index']);
@@ -783,6 +800,7 @@ final class Module extends BaseModule
             ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Marka yetkileri', 'url' => '/yonetim/marka-yetkileri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],
             ['label' => 'Marka talepleri', 'url' => '/yonetim/marka-talepleri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 27, 'group' => 'Pazaryeri'],
+            ['label' => 'Uyuşmazlıklar', 'url' => '/yonetim/uyusmazliklar', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 27, 'group' => 'Pazaryeri'],
             ['label' => 'Risk uyarıları', 'url' => '/yonetim/risk-uyarilari', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Pazaryeri raporları', 'url' => '/yonetim/pazaryeri-raporlari', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Karar kayıtları', 'url' => '/yonetim/kararlar', 'icon' => 'file', 'permission' => 'vendor.manage', 'order' => 29, 'group' => 'Pazaryeri'],
