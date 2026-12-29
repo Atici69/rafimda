@@ -90,7 +90,7 @@ final class BulkImport
             $key = ($row['Model kodu'] ?? '') !== '' ? 'm:' . mb_strtolower($row['Model kodu']) : 'r:' . $i;
             $groups[$key][] = ['n' => $i + 2, 'r' => $row];
         }
-        $needsApproval = setting('vendor.product_approval', '1') === '1';
+        $needsApproval = setting('vendor.product_approval', '1') === '1' && !\Sp\Modules\Vendor\Vendors::autoApproves($this->app, $vendorId);
         foreach ($groups as $g) {
             $first = $g[0]['r'];
             $rowNo = $g[0]['n'];

@@ -95,6 +95,28 @@ final class CategoryMatcher
         return $this->leaves;
     }
 
+    /**
+     * Adı ya da yolunun sonu bu olan kategori: "Elbise" ya da "Kadın > Giyim > Elbise".
+     * Birden çok uyarsa en alttaki (ürün konabilen) seçilir, o da birden çoksa ilki. 0: yok
+     */
+    public function byName(string $name): int
+    {
+        $want = array_map(fn($x) => mb_strtolower(trim($x)), explode('>', $name));
+        $found = 0;
+        foreach ($this->leaves() as $id => $l) {
+            $parts = array_map(fn($x) => mb_strtolower(trim($x)), explode(' > ', $l['label']));
+            if (array_slice($parts, -count($want)) === $want && ($found === 0 || ($l['leaf'] && !$this->leaves()[$found]['leaf']))) {
+                $found = $id;
+            }
+        }
+        return $found;
+    }
+
+    public function isLeaf(int $id): bool
+    {
+        return !empty($this->leaves()[$id]['leaf']);
+    }
+
     /** @return array<int, string> seçilebilen kategoriler (en alt düzey ve onun bir üstü): id => tam yol */
     public function labels(): array
     {

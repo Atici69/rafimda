@@ -73,6 +73,12 @@ final class Vendors
         return (int) $this->platform()['id'];
     }
 
+    /** Yönetim bu mağazanın ürünlerinin onaysız yayınlanmasına izin verdi mi */
+    public static function autoApproves(App $app, int $vendorId): bool
+    {
+        return $vendorId > 0 && (bool) $app->db()->value('SELECT auto_approve FROM vendors WHERE id = ?', [$vendorId]);
+    }
+
     /** Satıcının vitrinde görünüp görünmediği. @param array<string, mixed>|null $v */
     public static function visible(?array $v): bool
     {

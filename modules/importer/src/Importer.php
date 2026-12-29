@@ -402,6 +402,12 @@ final class Importer
         }
         try {
             if ($run['status'] === 'queued' || $run['local_file'] === '') {
+                $h = $this->handler($s);
+                if ($h && !$s['mapping'] && method_exists($h, 'analyze')) {
+                    // hiç incelenmemiş satıcı aktarımı (kurulumda tanımlanan, zamanlanmış): önce alanlar ve kategoriler tanınır
+                    $h->analyze((int) $s['id']);
+                    $s = $this->source((int) $s['id']) ?? $s;
+                }
                 $file = $this->fetch($s, 'run' . $runId);
                 $total = $this->reader($s, $file)->count();
                 $this->handler($s)?->checkTotal($total);

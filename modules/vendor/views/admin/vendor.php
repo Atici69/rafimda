@@ -91,6 +91,10 @@ use Sp\Modules\Vendor\VendorAuth;
     <?php if ($v['status'] === 'approved'): ?><section class="card"><h2>Vitrin</h2>
         <form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/one-cikar')) ?>"><?= csrf_field() ?><input type="hidden" name="featured" value="<?= !empty($v['featured']) ? '0' : '1' ?>">
             <button class="btn btn-light btn-block"><?= !empty($v['featured']) ? 'Öne çıkanlardan çıkar' : 'Ana sayfada öne çıkar' ?></button></form></section><?php endif; ?>
+    <section class="card"><h2>Ürün onayı</h2>
+        <p class="muted small">Ürünleri onaysız yayınlansın: <strong><?= !empty($v['auto_approve']) ? 'açık' : 'kapalı' ?></strong>. Yalnızca güvendiğiniz mağazalarda açın.</p>
+        <form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/onaysiz')) ?>"><?= csrf_field() ?><input type="hidden" name="auto" value="<?= !empty($v['auto_approve']) ? '0' : '1' ?>">
+            <button class="btn btn-light btn-block"><?= !empty($v['auto_approve']) ? 'Ürünler yeniden onaydan geçsin' : 'Ürünleri onaysız yayınla' ?></button></form></section>
     <section class="card">
         <h2>Ödeme bekletme</h2>
         <?php if (!empty($v['payout_hold'])): ?>
