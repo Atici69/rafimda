@@ -170,16 +170,17 @@ final class Storefront
      * her gün değişen karışık bir seçkiye döner, böylece "yeni gelenler"le aynı listeyi göstermez.
      * @return list<array<string, mixed>>
      */
-    public function products(string $tab, int $limit = 10): array
+    /** @param array<string, mixed> $extra ek süzgeç, ör. ['category' => 12] */
+    public function products(string $tab, int $limit = 10, array $extra = []): array
     {
-        $f = match ($tab) {
+        $f = $extra + match ($tab) {
             'yeni' => ['sort' => 'yeni'],
             'firsat' => ['discounted' => true, 'sort' => 'onerilen'],
             'one-cikan' => ['featured' => true],
             'used' => ['condition' => 'used', 'sort' => 'yeni'],
             default => ['sort' => 'cok-satan'],
         };
-        if ($tab === 'cok-satan' && !$this->hasSales()) {
+        if (in_array($tab, ['cok-satan', 'kategori'], true) && !$this->hasSales()) {
             $f['sort'] = 'karisik';
         }
         $pool = $this->catalog()->query($f + ['in_stock' => true, 'with_image' => true], 1, min(200, $limit * 8))['rows'];
