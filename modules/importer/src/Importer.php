@@ -220,6 +220,10 @@ final class Importer
             $downloader($url, $dest);   // testler için
             return;
         }
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        if ($host !== '' && !filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) && !@gethostbynamel($host)) {
+            throw new \RuntimeException('Adres bulunamadı (alan adı çözümlenemedi): ' . $host . '. Bağlantıyı ve sunucunun internet erişimini kontrol edin.');
+        }
         $pin = Webhooks::pin($url);
         if ($pin === null) {
             throw new \RuntimeException('Bu adres güvenli değil ya da iç ağa ait: ' . $url);
