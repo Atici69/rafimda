@@ -345,7 +345,7 @@ final class Showcase
     }
 
     /**
-     * Ana sayfa bandı: satıcılar arasında sırayla, her satıcının ürünlerinden sıradaki ({cursor}) ürünler.
+     * Ana sayfa bandı: satıcılar arasında sırayla, her satıcının ürünlerinden sıradaki ({next_index}) ürünler.
      * Her çağrı imleci ilerletir ve gösterim sayar; böylece her açılışta farklı ürünler görünür.
      * @return list<array<string, mixed>> ürün satırları (_campaign ile)
      */
@@ -383,7 +383,7 @@ final class Showcase
                 if ($l['taken'] >= $n) {
                     continue;
                 }
-                $p = $l['rows'][((int) $l['c']['cursor'] + $l['taken']) % $n];
+                $p = $l['rows'][((int) $l['c']['next_index'] + $l['taken']) % $n];
                 $l['taken']++;
                 $p['_campaign'] = $cid;
                 $out[] = $p;
@@ -393,8 +393,8 @@ final class Showcase
         $db = $this->app->db();
         foreach ($lists as $cid => $l) {
             if ($l['taken']) {
-                $db->query('UPDATE showcase_campaigns SET cursor = ?, impressions = impressions + ? WHERE id = ?',
-                    [((int) $l['c']['cursor'] + $l['taken']) % count($l['rows']), $l['taken'], $cid]);
+                $db->query('UPDATE showcase_campaigns SET next_index = ?, impressions = impressions + ? WHERE id = ?',
+                    [((int) $l['c']['next_index'] + $l['taken']) % count($l['rows']), $l['taken'], $cid]);
             }
         }
         return $out;

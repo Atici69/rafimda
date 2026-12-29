@@ -121,7 +121,7 @@ $pageUrl = function (int $n) use ($query) {
             if (!empty($category)) {
                 $sponsored = $page === 1 ? (array) app()->events()->filter('storefront.category_sponsored', [], ['category' => (int) $category['id']]) : [];
                 if ($sponsored) {
-                    echo $this->insert('partials/sponsored-band', ['rows' => $sponsored, 'title' => 'Sponsorlu ürünler', 'more' => null, 'store' => $store]);
+                    echo $this->insert('partials/sponsored-band', ['rows' => $sponsored, 'title' => 'Sponsorlu ürünler', 'more' => null, 'store' => $store, 'inner' => true]);
                 }
                 $rows = (array) app()->events()->filter('storefront.listing_rows', $rows, ['category' => (int) $category['id']]);
             }
