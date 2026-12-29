@@ -176,7 +176,7 @@ def save(pg, name):
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path=CH, args=['--no-sandbox'])
     for name, pos, scene, bg, light, tag, title, sub, btn in SLIDES:
-        dw, dh = (1750, 750) if pos == 'hero' else (1750, 700)
+        dw, dh = (1750, 750) if pos == 'hero' else (1750, 500)
         for mobile, (w, h) in ((False, (dw, dh)), (True, (1080, 810))):
             pg = br.new_page(viewport={'width': w, 'height': h})
             pg.set_content(page(w, h, G[bg], SCENES[scene](), title, sub, btn, mobile, light, tag))
