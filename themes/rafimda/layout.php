@@ -167,6 +167,18 @@ if ($primary && preg_match('/^#[0-9a-f]{6}$/i', $primary)) {
     </div>
 </footer>
 
+<?php
+$navRel = '/' . ltrim((string) ($currentPath ?? '/'), '/');
+$navOn = fn(string $prefix): string => ($prefix === '/' ? $navRel === '/' : str_starts_with($navRel, $prefix)) ? ' aria-current="page"' : '';
+?>
+<nav class="bottom-nav" aria-label="Alt menü">
+    <a href="<?= e(url('/')) ?>"<?= $navOn('/') ?>><?= ic('home', 22) ?><span>Ana sayfa</span></a>
+    <button type="button" data-open="#site-nav" aria-label="Kategoriler menüsünü aç"><?= ic('grid', 22) ?><span>Kategoriler</span></button>
+    <a href="<?= e(url('/favoriler')) ?>"<?= $navOn('/favoriler') ?>><?= ic('heart', 22) ?><span>Favoriler</span></a>
+    <a href="<?= e(url('/sepet')) ?>"<?= $navOn('/sepet') ?>><span class="bn-ico"><?= ic('cart', 22) ?><?php if ($n = $store->cartCount()): ?><span class="cart-count"><?= $n ?></span><?php endif; ?></span><span>Sepetim</span></a>
+    <a href="<?= e(url('/hesabim')) ?>"<?= $navOn('/hesabim') ?>><?= ic('user', 22) ?><span>Hesabım</span></a>
+</nav>
+
 <?php if ($wa): ?><a class="wa-float" href="<?= e($wa) ?>" target="_blank" rel="noopener" aria-label="WhatsApp ile yaz"><?= ic('wa', 26) ?><span>WhatsApp destek</span></a><?php endif; ?>
 <script src="<?= e(asset('themes/rafimda/assets/js/store.js')) ?>" defer></script>
 <?= $this->section('scripts') ?>
