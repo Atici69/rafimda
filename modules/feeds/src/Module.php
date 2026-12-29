@@ -77,6 +77,9 @@ final class Module extends BaseModule
         $r->group('/yonetim/satici-aktarimlari', ['auth', 'perm:feeds.manage'], function (Router $r) {
             $r->get('', [FeedsController::class, 'index'])->name('admin.vendor_feeds');
             $r->post('/{id:int}/durum', [FeedsController::class, 'toggle']);
+            $r->post('/{id:int}/baslat', [FeedsController::class, 'start']);
+            $r->get('/sonuc/{run:int}', [FeedsController::class, 'result']);
+            $r->post('/sonuc/{run:int}/ilerle', [FeedsController::class, 'progress']);
         });
     }
 

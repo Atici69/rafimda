@@ -28,7 +28,7 @@ use Sp\Modules\Feeds\Feeds; ?>
                 <?php if ($run && $run['status'] === 'failed'): ?><p class="text-danger small"><?= e($run['message']) ?></p><?php elseif ($wait): ?><p class="small"><?= count($s['waiting']) ?> kategori seçilmeyi bekliyor (yaklaşık <?= $wait ?> ürün).</p><?php endif; ?>
             </div>
             <div class="fd-act"><?php if ($live): ?><a class="btn" href="<?= e(url('/satici-paneli/aktarim/sonuc/' . $run['id'])) ?>">İlerlemeyi gör</a><?php else: ?><a class="btn" href="<?= e(url('/satici-paneli/aktarim/' . $s['id'])) ?>">Aç</a>
-                <?php if ($run): ?><form method="post" action="<?= e(url('/satici-paneli/aktarim/' . $s['id'] . '/baslat')) ?>"><?= csrf_field() ?><button class="btn">Şimdi güncelle</button></form><?php endif; endif; ?></div>
+                <?php if ($run || $s['url'] !== '' || $s['file_path'] !== ''): ?><form method="post" action="<?= e(url('/satici-paneli/aktarim/' . $s['id'] . '/baslat')) ?>"><?= csrf_field() ?><button class="btn<?= $run ? '' : ' btn-primary' ?>"><?= $run ? 'Şimdi güncelle' : 'Şimdi başlat' ?></button></form><?php endif; endif; ?></div>
         </div>
     <?php endforeach; ?>
 </section>

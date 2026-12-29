@@ -103,6 +103,9 @@ Sırayla:
 10. **ETBİS:** ETBİS doğrulama kodunu Ayarlar'daki alana yapıştırın.
 11. **Sistem › Yedekler:** otomatik yedek günde bir; ilk yedeği elle alıp indirin.
 12. **Sistem › Kullanıcılar ve roller:** çalışanlara yalnızca gereken yetkileri verin.
+13. **Pazaryeri › Satıcı aktarımları:** Süpürgeci mağazasının ürünleri (yalnızca robot ve dikey süpürgeler) buradan gelir. İlk aktarım
+    cron'la kendiliğinden başlar; beklemeden almak için Süpürgeci satırındaki **Şimdi başlat**'a basın ve açılan sayfayı ürünler ve görseller
+    bitene kadar açık tutun. Sonrasında cron her gün fiyat ve stoku günceller.
 
 Satıcı başvuru adresi `https://ALAN-ADI/satici-ol`, satıcı paneli `https://ALAN-ADI/satici-paneli`. Ayrıntılar: [PAZARYERI.md](PAZARYERI.md).
 
@@ -123,5 +126,6 @@ Satıcı başvuru adresi `https://ALAN-ADI/satici-ol`, satıcı paneli `https://
 | Sayfalar 404 veriyor | `.htaccess` yüklenmemiş (gizli dosyaları gösterin) |
 | "Site güncelleniyor" sayfası gitmiyor | 10 dakika içinde kendiliğinden geçer; geçmezse `storage/tmp/upgrade.lock` dosyasını silin |
 | Panelde "cron çalışmadı" uyarısı | Cron komutundaki yol ve PHP yolu |
+| Süpürgeci ürünleri gelmedi | Pazaryeri › Satıcı aktarımları'nda durum "Başlatılmadı" ise **Şimdi başlat**. Hata "web sayfası döndü… bot koruması" ise kaynak sitenin (supurgeci.com.tr) barındırma panelinde bot/reCAPTCHA korumasını `/feed/urunler.xml` için kapatın ya da Natro destekten Rafımda sunucusunun IP'sini izinli listeye ekletin |
 | E-posta gitmiyor | SMTP bilgileri ve e-posta hesabının şifresi |
 | Şifreli ayarlar okunamıyor | `config/config.php` içindeki `app.key` değişmiş; API bilgilerini yeniden girin |

@@ -6,6 +6,16 @@ namespace Sp\Modules\Importer\Reader;
 /** Dosyanın türünü adına değil içeriğine bakarak bulur: satıcı dosyayı seçer, türünü bilmek zorunda kalmaz. */
 final class FileKind
 {
+    /** Kaynak site, ürün listesi yerine bot doğrulama sayfası döndürdü (ör. Natro/LiteSpeed "request is being verified"). */
+    public const BOT_CHECK_MESSAGE = 'Kaynak adres ürün listesi yerine bir web sayfası döndü: sitenin bot koruması ("Please wait while your request is being verified") '
+        . 'sunucudan gelen isteği doğrulama sayfasına yönlendiriyor. Kaynak sitenin barındırma panelinde (ör. Natro, LiteSpeed bot/reCAPTCHA koruması) '
+        . 'bu adres için korumayı kapatın ya da Rafımda sunucusunun IP adresini izinli listeye ekletin, sonra aktarımı yeniden başlatın.';
+
+    public static function isBotCheck(string $page): bool
+    {
+        return (bool) preg_match('/request is being verified|checking your browser|verify you are human|cf-browser-verification|lsrecaptcha|captcha|just a moment|one moment, please/i', $page);
+    }
+
     public const LABELS = ['xml' => 'XML', 'xlsx' => 'Excel (.xlsx)', 'xls' => 'Excel (.xls)', 'html' => 'Excel (.xls)', 'csv' => 'CSV'];
 
     public static function detect(string $path): string
@@ -30,7 +40,11 @@ final class FileKind
             }
             // "<!DOCTYPE html>", "<html", "<table" ya da Excel'in HTML çıktısı
             if (preg_match('/^(<\?xml[^>]*\?>\s*)?(<!--.*?-->\s*)*<(!doctype\s+html|html|head|meta|style|table|div|body)\b/is', $text)) {
-                if (stripos((string) file_get_contents($path, false, null, 0, 2 * 1024 * 1024), '<table') === false) {
+                $page = (string) file_get_contents($path, false, null, 0, 2 * 1024 * 1024);
+                if (self::isBotCheck($page)) {
+                    throw new \RuntimeException(self::BOT_CHECK_MESSAGE);
+                }
+                if (stripos($page, '<table') === false) {
                     throw new \RuntimeException('Bu adres bir ürün dosyası değil, web sayfası açıyor. XML bağlantınızı kontrol edin.');
                 }
                 return 'html';
