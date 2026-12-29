@@ -76,7 +76,7 @@ final class StorePagesCheckTest extends TestCase
         $text = implode("\n", array_column($w, 'message'));
         $this->assertContains('Açık ödeme yöntemi yok', $text);
         $this->assertContains('Kargo ücreti girilmemiş', $text);
-        $this->assertContains('Mesafeli Satış Sözleşmesi', $text);
+        $this->assertContains('Taslak yasal metinler', $text);   // kurulumda taslakla gelen yasal sayfalar için uyarı
     }
 
     public function testEmptyListingSaysSectionIsEmptyNotFilters(): void

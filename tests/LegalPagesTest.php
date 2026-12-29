@@ -49,4 +49,19 @@ final class LegalPagesTest extends TestCase
         $app->modules()->get('vendor')->upgrade($app, '1.11.0');
         $this->assertSame('<p>Son sürüm</p>', (string) $app->db()->value("SELECT body FROM pages WHERE slug = 'satici-sozlesmesi'"));
     }
+
+    public function testDashboardWarnsAboutDraftLegalTextsNotGeneratedPages(): void
+    {
+        $app = $this->market();
+        $w = (array) $app->events()->filter('admin.dashboard.warnings', []);
+        $msgs = implode(' | ', array_column($w, 'message'));
+        $this->assertContains('Taslak yasal metinler', $msgs);
+        $this->assertContains('Satıcı sözleşmesi', $msgs);
+        $this->assertNotContains('İçeriği boş sayfalar', $msgs, 'sözleşme sayfaları genel örneği, iletişim ayarları gösterir');
+        $app->db()->update('pages', ['body' => '<p>Avukat onaylı metin</p>'], ['slug' => 'satici-sozlesmesi']);
+        $app->db()->update('pages', ['body' => ''], ['slug' => 'iade-ve-degisim']);
+        $msgs = implode(' | ', array_column((array) $app->events()->filter('admin.dashboard.warnings', []), 'message'));
+        $this->assertContains('İçeriği boş sayfalar: İade ve Değişim', $msgs);
+        $this->assertNotContains('Satıcı sözleşmesi', $msgs);
+    }
 }
