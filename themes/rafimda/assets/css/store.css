@@ -657,4 +657,10 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
   .bottom-nav [aria-current="page"]{color:var(--action);font-weight:600}
   .bottom-nav .bn-ico{position:relative;display:inline-flex}.bottom-nav .cart-count{position:absolute;top:-6px;right:-10px}
   .cookie-bar,.consent-bar{bottom:calc(var(--bnav-h) + 10px)}
+  /* dokunma alanları en az 44 px */
+  .burger,.hdr-actions>a,.search button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .fav{width:44px;height:44px}
+  .crumbs a{display:inline-block;padding:10px 0}
+  .share-btn{min-height:44px;padding:10px 14px}
+  .filters label,.box label.check,.consents label{min-height:44px;display:flex;align-items:center;gap:10px}
 }

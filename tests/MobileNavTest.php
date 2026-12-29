@@ -34,5 +34,7 @@ final class MobileNavTest extends TestCase
         $this->assertMatches('/\.bottom-nav a,\.bottom-nav button\{[^}]*min-height:(4[4-9]|[5-9]\d)px/', $css, 'en az 44 px dokunma alanı');
         $this->assertMatches('/\.sticky-buy\{[^}]*bottom:calc\(var\(--bnav-h\)/', $css, 'satın al çubuğu alt menünün üstünde');
         $this->assertContains('env(safe-area-inset-bottom)', $css);
+        $this->assertMatches('/\.burger,\.hdr-actions>a,\.search button\{min-width:44px;min-height:44px/', $css, 'başlık simgeleri 44 px');
+        $this->assertMatches('/\.fav\{width:44px;height:44px\}/', $css, 'favori düğmesi 44 px');
     }
 }
