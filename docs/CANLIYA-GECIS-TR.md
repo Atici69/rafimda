@@ -31,7 +31,9 @@ güncelleme ve geri dönüş [UPDATE-ROLLBACK-TR.md](UPDATE-ROLLBACK-TR.md) belg
 - [ ] Komisyon oranları (varsayılan %10, kategori bazlı oranlar Pazaryeri › Komisyon oranları).
 - [ ] Hakediş bekleme süresi 15 gün, kargo bedelinin satıcı bakiyesinden düşmesi açık.
 - [ ] Davet programı oranları (davet edene %2, davetliye 2 puan indirim, 12 ay) doğru.
-- [ ] Ana sayfa bölümleri (Vitrin › Ana sayfa ve slider): kampanya görselleri yüklendi, bölüm başlıkları ve seçimler istenen gibi.
+- [ ] Ana sayfa bölümleri (Vitrin › Ana sayfa ve slider): hazır gelen tanıtım sliderları (Satıcı ol, Davet et, Güvenli alışveriş vb.) istenen gibi; istemediğiniz kapatıldı ya da kendi görselinizle değiştirildi.
+- [ ] Pazaryeri › Vitrin ve sponsorluk: ana sayfa ve kategori paket fiyatları onaylandı (varsayılan 15/20/30 gün: ana sayfa 7.500/10.000/14.000 TL, kategori 2.500/3.250/4.500 TL); gerekiyorsa kategori çarpanları girildi.
+- [ ] Ayarlar › Pazaryeri: vitrin için havale bilgisi (banka, IBAN) yazıldı; aynı anda gösterilen mağaza sınırı ve 6 kartta 1 karıştırma ayarı istenen gibi.
 - [ ] Kategori görselleri ya da simgeleri kontrol edildi.
 - [ ] Süpürgeci mağazası (Pazaryeri › Satıcılar › Süpürgeci): unvan, vergi dairesi ve numarası, IBAN, iletişim bilgileri dolduruldu. Bunlar dolmadan Süpürgeci'ye hakediş ödenmez.
 - [ ] Süpürgeci aktarımı (Pazaryeri › Ürün aktarımları): cron çalıştıktan sonra ilk aktarım "tamamlandı" görünüyor; gelen robot ve dikey süpürge sayısı ve atlanan yedek parça sayısı sonuç sayfasında.

@@ -4,16 +4,21 @@ Tarih: 29 Aralık 2026. Bu belgede yalnızca gerçekten çalıştırılan deneme
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (402 test). Son tur ana dalın d86bcda commit'inde (PR #61) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (419 test). Son tur ana dalın fbaf510 commit'inde (PR #64) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 402 geçti, 0 başarısız | 83 sn |
-| 8.3.6 | MariaDB 10.11.14 | 402 geçti, 0 başarısız | 294 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 402 geçti, 0 başarısız | 100 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 402 geçti, 0 başarısız | 344 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 402 geçti, 0 başarısız | 83 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 402 geçti, 0 başarısız | 323 sn |
+| 8.3.6 | SQLite (bellekte) | 419 geçti, 0 başarısız | 89 sn |
+| 8.3.6 | MariaDB 10.11.14 | 419 geçti, 0 başarısız | 367 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 419 geçti, 0 başarısız | 102 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 419 geçti, 0 başarısız | 336 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 419 geçti, 0 başarısız | 99 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 419 geçti, 0 başarısız | 363 sn |
+
+29 Aralık akşam eklenen testler: ücretli vitrin (ana sayfa vitrini ve kategori sponsorluğu: paketler, kategori çarpanı, bakiyeden ve havaleyle ödeme,
+onay, ret ve iptalde iade, sıra sınırı ve planlama, sırayla gösterim, tıklama ve sipariş sayımı, 6 kartta 1 karıştırma, satıcılar arası ayrım) ve
+kurulumda gelen tanıtım slider ve bannerları. Önizleme kurulumunda (MariaDB) vitrin bandının ana sayfayı hataya düşürdüğü görüldü: sütun adı
+`cursor` MariaDB'de ayrılmış kelime. Ad değiştirildi (PR #64), vitrin ve tanıtım testleri MariaDB'de ayrıca koşuldu, sonra bütün matris baştan koşuldu.
 
 29 Aralık öğleden sonra eklenen testler: bol slider ve ürün vitrini (HomeRichTest), Satıcı ol ve Satıcı girişi bağlantıları, Süpürgeci mağazası
 (yalnızca robot ve dikey süpürge, sitedeki fiyat ve stok, onaysız yayın), tek sayfada çok satıcı ve Buybox, logo ve favicon'lar, uyuşmazlık,
@@ -56,7 +61,8 @@ Ortam: Docker'da Ubuntu 22.04, Apache 2.4 + mod_php 8.1.2, MariaDB 10.11.14. Nat
 
 | Adım | Sonuç |
 |---|---|
-| Zip açıldı, sihirbaz HTTP üzerinden dolduruldu (son tur, commit d86bcda) | Kuruldu; 112 tablo, 1.112 kategori; ürün ve sipariş 0; Rafımda'nın kendi (ürünsüz) mağazası ve Süpürgeci mağazası ile onun aktarım tanımı |
+| Zip açıldı, sihirbaz HTTP üzerinden dolduruldu (son tur, 29 Aralık gece) | Kuruldu; 115 tablo; ürün ve sipariş 0; Rafımda'nın kendi (ürünsüz) mağazası ve Süpürgeci mağazası ile onun aktarım tanımı; 12 tanıtım görseli (5 ana slider, 3 ara slider, 4 banner) ve 6 vitrin paketi |
+| Önizleme için örnek ürün ve iki vitrin kampanyası eklendi (yalnızca önizleme kurulumunda) | Ana sayfa bandı "Sponsorlu" etiketiyle satıcının ürünlerini sırayla gösterdi, kategori sayfasında sponsorlu bant çıktı, satıcı panelinde faydalar, paketler ve gösterim sayısı göründü |
 | Gizli klasörler (`core`, `config`, `storage/logs`, `storage/private`, `storage/labels`, `docs`, `.htaccess`, `VERSION.json`) | Hepsi 403 |
 | Yönetim panelindeki bütün bağlantılar gezildi (giriş yapılmış, son tur) | 1.996 sayfa, hatalı sayfa yok |
 | Vitrin bağlantıları gezildi | Hatalı sayfa yok (ilk turda bulunan eksik satıcı sözleşmesi sayfası PR #37 ile eklendi) |
@@ -78,6 +84,9 @@ Ortam: Docker'da Ubuntu 22.04, Apache 2.4 + mod_php 8.1.2, MariaDB 10.11.14. Nat
 | Son tur: rafimda.com.tr'deki sürümün zip'i (SHA-256 6715fa61…) kuruldu, satıcı ve ürün eklendi, yeni zip üstüne açıldı | İlk istekte güncellendi; ana sayfa 14 bölümlük düzene geçti, arama terimleri tablosu ve vitrin indeksleri eklendi, satıcı ve ürün korundu, ürün sayfası ve yazım hatası düzeltmeli arama çalıştı |
 | Son tur: güncellenmiş sitede yönetim paneli gezildi | 1.983 sayfa, hatalı sayfa yok |
 | 29 Aralık akşam turu: rafimda.com.tr'deki sürümün zip'i (SHA-256 3072b67c…) kuruldu, satıcı başvurusu eklendi, yeni zip üstüne açıldı | İlk istekte güncellendi; ana sayfa 26 bölümlük bol vitrin düzenine geçti, Süpürgeci mağazası ve aktarımı, uyuşmazlık ve mesaj tabloları geldi, eski başvuru korundu, logo yeni |
+
+| 29 Aralık gece turu: rafimda.com.tr'deki sürümün zip'i (SHA-256 3072b67c…) kuruldu, satıcı başvurusu eklendi, son zip üstüne açıldı | İlk istekte güncellendi (vitrin modülü 1.12 → 1.17, vitrin 1.5 → 1.7); ücretli vitrin tabloları ve ana sayfa bandı geldi, boş olan slider yerlerine tanıtım görselleri eklendi, satıcılar korundu |
+| 29 Aralık gece turu: güncellenmiş sitede yönetim paneli gezildi | 2.013 sayfa, hatalı sayfa yok |
 
 Geri alma son turda yeniden denenmedi; yöntem (eski dosyalar ve kendiliğinden alınan yedek) yukarıdaki turda denendi ve değişmedi.
 
