@@ -80,6 +80,16 @@ final class VendorsController extends AdminController
         return $this->redirect("/yonetim/saticilar/$id", $on ? 'Mağaza ana sayfada öne çıkanlar arasında.' : 'Mağaza öne çıkanlardan çıkarıldı.');
     }
 
+    /** Güvenilir mağaza: ürünleri onay kuyruğuna düşmeden yayınlanır (kendi mağazalarımız gibi). */
+    public function autoApprove(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $on = $r->str('auto') === '1';
+        $this->app->db()->update('vendors', ['auto_approve' => $on ? 1 : 0], ['id' => $id]);
+        Activity::log('vendor.auto_approve', 'vendor', $id, ['on' => $on]);
+        return $this->redirect("/yonetim/saticilar/$id", $on ? 'Bu mağazanın ürünleri artık onaysız yayınlanacak.' : 'Bu mağazanın ürünleri yeniden onaydan geçecek.');
+    }
+
     public function payoutHold(Request $r): Response
     {
         $id = (int) $r->param('id');

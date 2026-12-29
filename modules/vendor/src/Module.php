@@ -613,6 +613,7 @@ final class Module extends BaseModule
             $r->post('/{id:int}/kapat', [VendorsController::class, 'ban']);
             $r->post('/{id:int}/odeme-bekletme', [VendorsController::class, 'payoutHold']);
             $r->post('/{id:int}/one-cikar', [VendorsController::class, 'feature']);
+            $r->post('/{id:int}/onaysiz', [VendorsController::class, 'autoApprove']);
         });
         $r->get('/yonetim/kararlar', [AdminComplianceController::class, 'decisions'])->middleware('auth', 'perm:vendor.manage');
         $r->get('/yonetim/pazaryeri-raporlari', [AdminReportsController::class, 'index'])->middleware('auth', 'perm:vendor.payouts');

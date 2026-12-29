@@ -436,7 +436,7 @@ final class Feeds implements VendorHandler
         $vat = $vat === null ? (int) $s['options']['default_vat'] : (int) round($vat > 0 && $vat < 1 ? $vat * 100 : $vat);
         $vat = [18 => 20, 8 => 10][$vat] ?? $vat;     // eski oranlar
         $r += [
-            'name' => mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags($first('name')))), 0, 255),
+            'name' => mb_substr($this->stripPrefix($s, trim((string) preg_replace('/\s+/u', ' ', strip_tags($first('name'))))), 0, 255),
             'description' => (string) ($this->values($item, $m['description'] ?? '')[0] ?? ''), 'short_description' => mb_substr(trim(strip_tags($first('short_description'))), 0, 500),
             'brand' => mb_substr($first('brand'), 0, 120), 'category' => $this->path($item, $m), 'currency' => $first('currency') ?: $inner('currency'),
             'vat' => in_array($vat, [0, 1, 10, 20], true) ? $vat : (int) $s['options']['default_vat'],
@@ -645,7 +645,7 @@ final class Feeds implements VendorHandler
         }
         $cat = $this->category($s, $r, $runId);
         if ($cat === -1) {
-            return ['skipped', 0, 'Bu kategoriyi aktarmamayı seçtiniz: ' . implode(' > ', $r['category'])];
+            return ['skipped', 0, (!empty($o['path_rules']) ? 'Aktarım kuralının dışındaki kategori: ' : 'Bu kategoriyi aktarmamayı seçtiniz: ') . implode(' > ', $r['category'])];
         }
         if ($cat === 0) {
             return ['skipped', 0, 'Kategori seçilmesi gerekiyor: ' . ($r['category'] ? implode(' > ', $r['category']) : self::NO_CATEGORY)];
@@ -742,7 +742,7 @@ final class Feeds implements VendorHandler
             // yayındaki ürünün adı, açıklaması ya da markası değiştiyse elle düzenlemedeki gibi yeniden onaya gider; bu sırada satışta kalır
             $changed = array_filter(array_intersect_key($data, array_flip(['name', 'description', 'short_description', 'model', 'brand_id'])),
                 fn($v, $k) => trim($k === 'description' ? clean_html((string) $v) : (string) $v) !== trim((string) $p[$k]), ARRAY_FILTER_USE_BOTH);
-            if ($changed && $p['approval_status'] === 'approved' && setting('vendor.product_approval', '1') === '1' && setting('vendor.reapprove_on_edit', '1') === '1') {
+            if ($changed && $p['approval_status'] === 'approved' && setting('vendor.product_approval', '1') === '1' && setting('vendor.reapprove_on_edit', '1') === '1' && !$this->autoApprove($id)) {
                 $db->update('products', ['approval_status' => 'pending'], ['id' => $id]);
             }
         }
@@ -767,7 +767,7 @@ final class Feeds implements VendorHandler
             $this->db()->update('products', ['approval_status' => 'draft', 'active' => 0, 'reject_reason' => mb_substr('Eksik bilgi: ' . implode(', ', $missing), 0, 255)], ['id' => $id]);
             return;
         }
-        $needs = setting('vendor.product_approval', '1') === '1';
+        $needs = setting('vendor.product_approval', '1') === '1' && !$this->autoApprove($id);
         $this->db()->update('products', ['approval_status' => $needs ? 'pending' : 'approved', 'active' => $needs ? 0 : 1, 'reject_reason' => '', 'approved_at' => $needs ? null : $this->db()->now()], ['id' => $id]);
     }
 
@@ -821,6 +821,9 @@ final class Feeds implements VendorHandler
     private function category(array $s, array $r, int $runId): int
     {
         $sid = (int) $s['id'];
+        if (!empty($s['options']['path_rules'])) {
+            return $this->ruleCategory((array) $s['options']['path_rules'], $r);
+        }
         $key = $r['category'] ? implode(' > ', $r['category']) : self::NO_CATEGORY;
         if ($this->catRun !== $runId) {
             $this->catRun = $runId;      // satıcı iki aktarım arasında kategori seçmiş olabilir
@@ -845,6 +848,48 @@ final class Feeds implements VendorHandler
             return $r['category'] ? 0 : $this->matcher()->fromName($r['name']);
         }
         return $id > 0 ? $this->matcher()->refine($id, $r['name']) : $id;
+    }
+
+    /** Ürün adlarının başındaki mağaza adı ("Mağaza Marka Model" → "Marka Model"); mağaza adı zaten satıcı olarak görünür. */
+    private function stripPrefix(array $s, string $name): string
+    {
+        $p = trim((string) ($s['options']['strip_name_prefix'] ?? ''));
+        if ($p !== '' && mb_stripos($name, $p . ' ') === 0 && mb_strlen($name) > mb_strlen($p) + 3) {
+            return trim(mb_substr($name, mb_strlen($p)));
+        }
+        return $name;
+    }
+
+    /** Yönetimin "ürünleri onaysız yayınlansın" dediği mağazanın ürünü mü */
+    private function autoApprove(int $productId): bool
+    {
+        return (bool) $this->db()->value('SELECT v.auto_approve FROM products p JOIN vendors v ON v.id = p.vendor_id WHERE p.id = ?', [$productId]);
+    }
+
+    /**
+     * Kurallı aktarım: dosyadaki kategori yolunun ilk adı kurallardan birine uyarsa o Rafımda kategorisine (alt türü ürün adından),
+     * hiçbirine uymazsa ürün aktarılmaz (ör. bir mağazadan yalnızca iki ana kategorinin ürünleri alınır, aksesuarlar alınmaz).
+     * Kural: ['from' => dosyadaki ilk kategori adı, 'to' => Rafımda kategori adı, 'default' => alt tür bulunamazsa konacak en alt kategori adı]
+     */
+    private function ruleCategory(array $rules, array $r): int
+    {
+        $first = mb_strtolower(trim((string) ($r['category'][0] ?? '')));
+        foreach ($rules as $rule) {
+            if ($first === '' || mb_strtolower(trim((string) ($rule['from'] ?? ''))) !== $first) {
+                continue;
+            }
+            $id = $this->matcher()->byName((string) ($rule['to'] ?? ''));
+            if (!$id) {
+                return 0;
+            }
+            // alt tür ürün adından ya da dosyadaki alt kategoriden ("Elbiseler > Abiye Elbise")
+            $id = $this->matcher()->refine($id, $r['name'] . ' ' . implode(' ', array_slice($r['category'], 1)));
+            if (!$this->matcher()->isLeaf($id) && !empty($rule['default'])) {
+                $id = $this->matcher()->byName((string) $rule['default']) ?: $id;
+            }
+            return $this->matcher()->isLeaf($id) ? $id : 0;
+        }
+        return -1;
     }
 
     // ---------------------------------------------------------------- varyantlar

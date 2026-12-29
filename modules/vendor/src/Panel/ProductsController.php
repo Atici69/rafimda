@@ -172,7 +172,7 @@ final class ProductsController extends PanelController
         $safety = ['origin' => mb_substr(trim($r->str('origin')), 0, 60), 'manufacturer' => mb_substr(trim($r->str('manufacturer')), 0, 255),
             'importer_info' => mb_substr(trim($r->str('importer_info')), 0, 255), 'safety_info' => mb_substr(trim((string) $r->input('safety_info', '')), 0, 3000)];
         $shipDays = max(0, min(30, (int) $r->input('ship_days', 0)));
-        $needsApproval = setting('vendor.product_approval', '1') === '1';
+        $needsApproval = setting('vendor.product_approval', '1') === '1' && !\Sp\Modules\Vendor\Vendors::autoApproves($this->app, $this->vendorId());
         $db = $this->app->db();
         if ($before) {
             // bir kez onaylanmış ürün satıcının tercihine göre satışta kalır; arşivdeki, tatildeki ve askıdaki ürün açılamaz
