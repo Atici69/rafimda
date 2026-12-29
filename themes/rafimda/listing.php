@@ -116,6 +116,16 @@ $pageUrl = function (int $n) use ($query) {
                 <?php endif; ?>
             <?php endif; ?>
 
+            <?php
+            // kategori sponsorluğu: ilk sayfada üstte sponsorlu bant; ayar açıksa sonuçlarda 6 kartta en çok 1 sponsorlu kart
+            if (!empty($category)) {
+                $sponsored = $page === 1 ? (array) app()->events()->filter('storefront.category_sponsored', [], ['category' => (int) $category['id']]) : [];
+                if ($sponsored) {
+                    echo $this->insert('partials/sponsored-band', ['rows' => $sponsored, 'title' => 'Sponsorlu ürünler', 'more' => null, 'store' => $store]);
+                }
+                $rows = (array) app()->events()->filter('storefront.listing_rows', $rows, ['category' => (int) $category['id']]);
+            }
+            ?>
             <?php if ($rows): ?>
                 <div class="grid cols-4"><?php foreach ($rows as $p): ?><?= $this->insert('partials/product-card', ['p' => $p, 'store' => $store]) ?><?php endforeach; ?></div>
                 <?php if ($pages > 1): ?>

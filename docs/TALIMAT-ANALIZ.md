@@ -78,7 +78,7 @@ fiyatla); "Satıcı ol" ve "Satıcı girişi" bağlantıları; **tek ürün sayf
 | Sahte sipariş ve dolandırıcılık risk kontrolleri | Var | Risk uyarıları (Pazaryeri › Risk uyarıları) |
 | Satıcı kalite puanı | Var | Satıcı puanı (zamanında kargo, iptal, yanıt, müşteri puanı) |
 | Müşteri-satıcı mesajlaşması | Var | PR #58 |
-| Reklam ve sponsorlu ürün | **Yok** | Ücret modeli (tıklama başı mı, günlük sabit mi, satıcı bakiyesinden mi) para akışı kararı; Yakup'a soruldu |
+| Reklam ve sponsorlu ürün | Var | Yakup 29 Aralık: sabit ücretli paket. Ana sayfa vitrini (15/20/30 gün) ve kategori sponsorluğu (kategori çarpanlı fiyat); bakiyeden ya da havaleyle ödeme, yönetim onayı, sırayla gösterim, gösterim/tıklama/sipariş sayıları. Kartla ödeme yok (ödeme kuruluşu entegrasyonları siparişe bağlı). |
 | Kampanya ve kupon yönetimi | Var | Pazarlama modülü |
 | Satıcı analitik paneli | Var | Satıcı paneli › Satış raporu |
 | Bildirim altyapısı | Var | E-posta, 5 SMS firması, mobil bildirim altyapısı |

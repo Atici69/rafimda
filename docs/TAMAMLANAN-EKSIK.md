@@ -34,7 +34,7 @@ geliştirme talebi ([GELISTIRME-TALEBI.md](GELISTIRME-TALEBI.md)) ve Trendyol/He
 | İade uyuşmazlığında Rafımda hakemliği | Tamam (PR #57) |
 | Müşteri-satıcı mesajlaşması | Tamam (PR #58) |
 | Rafi alışveriş asistanı | Kısmen (PR #59): ürün önerisi var; sipariş, kargo ve iade soruları yok |
-| Reklam ve sponsorlu ürün | Yok: ücret modeli Yakup'un kararı bekleniyor |
+| Reklam ve sponsorlu ürün | Var: ana sayfa vitrini ve kategori sponsorluğu (sabit ücretli paket). Kartla ödeme ve tıklama başı reklam yok |
 
 ## Bilerek gerçek hesap olmadan bırakılanlar
 
