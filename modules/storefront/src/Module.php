@@ -47,6 +47,7 @@ final class Module extends BaseModule
                 ['key' => 'store.announcements', 'label' => 'Üst duyuru şeridi (her satır bir mesaj)', 'type' => 'textarea',
                     'help' => 'Ör. "Güvenilir satıcılar" · "750 TL üzeri ücretsiz kargo"'],
                 ['key' => 'store.free_shipping_limit', 'label' => 'Ücretsiz kargo alt sınırı (TL)', 'type' => 'number'],
+                ['key' => 'storefront.rafi', 'label' => 'Rafi alışveriş asistanı (sayfanın köşesinde "Rafi\'ye sor")', 'type' => 'bool', 'help' => 'Müşterinin isteğini bütçe ve ürün türüyle anlar, yalnızca stoktaki gerçek ürünleri önerir. Dış yapay zekâ hizmeti kullanmaz. Varsayılan: açık'],
                 ['key' => 'store.low_stock_badge', 'label' => '"Son X ürün" uyarısı (stok bu sayı ve altındaysa; 0 kapatır)', 'type' => 'number', 'help' => 'Boş bırakılırsa 3'],
                 ['key' => 'store.shipping_fee', 'label' => 'Kargo ücreti (TL)', 'type' => 'number'],
                 ['key' => 'store.dispatch_text', 'label' => 'Ürün sayfasında kargo bilgisi', 'type' => 'text', 'help' => 'Ör. "1-2 iş gününde kargoda"'],
@@ -73,6 +74,7 @@ final class Module extends BaseModule
         $r->get('/kampanyalar', [StoreController::class, 'deals'])->name('deals');
         $r->get('/ikinci-el', [StoreController::class, 'secondHand'])->name('secondhand');
         $r->get('/ara', [StoreController::class, 'search'])->name('search');
+        $r->get('/rafi', [RafiController::class, 'ask'])->middleware('nosession', 'throttle:30,60');
         $r->get('/ara/oneri', [StoreController::class, 'suggest']);
         $r->get('/ara/populer', [StoreController::class, 'popularSearches']);
         $r->get('/kategori/{slug}', [StoreController::class, 'category'])->name('category');

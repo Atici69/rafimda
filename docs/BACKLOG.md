@@ -361,7 +361,7 @@ Hesap ve sadakat tarafında Rafımda’da puan seviyeleri, doğum günü ve orta
 | Özellik | Kimde | Rafımda | Boyut | Aşama |
 |---|---|---|---|---|
 | Yardım merkezi: konu konu sık sorulan sorular | İkisi | ✓ Var (PR #PR #30: /yardim, konu konu, arama, FAQ şeması, destek talebine geçiş) | Küçük | Açılış |
-| 7/24 sohbet asistanı (sipariş, kargo, iade sorularını kendisi çözer) | İkisi (Trendyol Asistan, Hepsiburada Çözüm Merkezi) | Yok (Rafi planda) | Orta | Sonra |
+| 7/24 sohbet asistanı (sipariş, kargo, iade sorularını kendisi çözer) | İkisi (Trendyol Asistan, Hepsiburada Çözüm Merkezi) | Kısmi (PR #59: Rafi alışveriş asistanı bütçe, sıralama ve ürün türünü anlayıp yalnızca stoktaki gerçek ürünleri önerir; sipariş, kargo ve iade soruları henüz yok) | Orta | Sonra |
 | Canlı temsilciye aktarma, destek talebi açma ve takip | İkisi | Kısmen ✓ (PR #16: destek talebi açma ve takip; canlı sohbet yok) | Orta | Açılış |
 | Çağrı merkezi numarası | İkisi | ✓ Var (ayar; altbilgide ve PR #PR #35 ile yardım merkezinde) | — | Açılış |
 | Şikâyet oluşturma (ekran görüntüsüyle) | Trendyol | ✓ Var (PR #16: destek talebinde "Şikâyet" konusu ve ek) | Küçük | Açılış |
