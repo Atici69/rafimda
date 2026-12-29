@@ -664,3 +664,9 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
   .share-btn{min-height:44px;padding:10px 14px}
   .filters label,.box label.check,.consents label{min-height:44px;display:flex;align-items:center;gap:10px}
 }
+/* arama: düzeltme notu ve popüler aramalar */
+.search-note{background:var(--sky);border:1px solid var(--sky-2);border-radius:var(--r-sm);padding:10px 14px;margin:0 0 14px;font-size:14px}
+.search-note a{color:var(--action);font-weight:600;margin-left:6px;text-decoration:underline}
+.popular-searches{margin:14px 0}.popular-searches strong{display:block;margin-bottom:8px}
+.sg-chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 14px}.sg-chips a{padding:8px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+.sg-chips a:hover{border-color:var(--action);color:var(--action)}
