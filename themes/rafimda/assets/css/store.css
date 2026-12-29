@@ -176,7 +176,7 @@ main{min-height:50vh}
 .badges{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:5px;z-index:1}
 .badge{display:inline-block;padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:600;line-height:1.2}
 .b-sale{background:var(--promo-ink);color:#fff}.b-used{background:var(--navy);color:#fff}.b-ship{background:var(--sky);color:var(--action)}.b-new{background:#e7f8f1;color:var(--ok)}
-.b-sponsor{background:#fff;color:var(--ink,#1f2937);border:1px solid var(--line,#d6dde8)}.sponsor-tag{display:inline-block;margin-left:.5rem;padding:.1rem .5rem;border:1px solid var(--line,#d6dde8);border-radius:999px;font-size:.75rem;font-weight:500;color:var(--muted,#4b5563);vertical-align:middle}
+.b-sponsor{background:#fff;color:var(--ink,#1f2937);border:1px solid var(--line,#d6dde8)}.sponsored-band.in-listing{margin:0 0 24px;padding-bottom:20px;border-bottom:1px solid var(--line)}.sponsored-band.in-listing .section-head h2{font-size:18px}.sponsor-tag{display:inline-block;margin-left:.5rem;padding:.1rem .5rem;border:1px solid var(--line,#d6dde8);border-radius:999px;font-size:.75rem;font-weight:500;color:var(--muted,#4b5563);vertical-align:middle}
 .fav{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;z-index:1;color:var(--muted)}
 .fav:hover,.fav.is-on{color:var(--sale);border-color:#f6c9c2}
 .soldout{position:absolute;inset:0;background:rgba(255,255,255,.65);display:grid;place-items:center;font-weight:600;color:var(--muted)}
