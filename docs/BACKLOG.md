@@ -172,7 +172,7 @@ Trendyol havlu listesinde görülen filtre başlıkları: Kategori, Marka (arama
 | Soru sayısı ve “tüm sorular” sayfası | İkisi | Kısmen | Küçük | Sonra |
 | Sorunun yanıtlanınca alıcıya bildirim | İkisi | ✓ Var (PR #8: e-posta) | Küçük | Açılış |
 | Uygunsuz soruyu bildirme | Hepsiburada | Yok | Küçük | Sonra |
-| Sipariş sonrası satıcıya soru (siparişle ilgili mesaj) | İkisi | Yok | Orta | Sonra |
+| Sipariş sonrası satıcıya soru (siparişle ilgili mesaj) | İkisi | ✓ Var (PR #58: paket başına yazışma, sipariş sayfası ve satıcı panelinde Mesajlar, e-posta bildirimi) | Orta | Sonra |
 
 ## Alıcı: favoriler, koleksiyonlar, mağaza takibi, kuponlar, kampanyalar, flaş fırsatlar
 
@@ -536,7 +536,7 @@ Satıcı bugün paketini görüp takip numarasıyla kargoya verebiliyor ve iptal
 |---|---|---|---|---|
 | Ürün sorularını görme ve cevaplama | İkisi | ✓ Var (PR #8) | Küçük-Orta | Açılış |
 | Uygunsuz soruyu bildirme | Hepsiburada | Yok | Küçük | Sonra |
-| Siparişle ilgili müşteri soruları ve mesajlaşma | İkisi | Yok | Orta | Sonra |
+| Siparişle ilgili müşteri soruları ve mesajlaşma | İkisi | ✓ Var (PR #58: telefon, e-posta ve web adresi gizlenir, yönetim bütün yazışmaları görür) | Orta | Sonra |
 | Talebi olan müşteriyle iletişime geçme | Hepsiburada | Yok | Küçük | Sonra |
 | Cevap süresinin ölçülmesi ve puana etkisi | İkisi | ✓ Var (PR #8: 24 saatte cevap oranı puanın %15’i) | Küçük | Sonra |
 | Müşteriyi başka kanala yönlendirme yasağı (mesajlarda telefon, site adresi filtreleme) | Trendyol (ceza kuralı) | ✓ Var (PR #8: soru ve yorum cevaplarında telefon, e-posta, adres engeli) | Küçük | Sonra |

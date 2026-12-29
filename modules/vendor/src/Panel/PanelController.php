@@ -48,6 +48,7 @@ abstract class PanelController extends Controller
             ['label' => 'Ürünler', 'url' => '/satici-paneli/urunler', 'icon' => 'box', 'perm' => 'products', 'approved' => true],
             ['label' => 'Siparişler', 'url' => '/satici-paneli/siparisler', 'icon' => 'cart', 'perm' => 'orders'],
             ['label' => 'İadeler', 'url' => '/satici-paneli/iadeler', 'icon' => 'cart', 'perm' => 'orders'],
+            ['label' => 'Mesajlar', 'url' => '/satici-paneli/mesajlar', 'icon' => 'chat', 'perm' => 'orders'],
             ['label' => 'Uyuşmazlıklar', 'url' => '/satici-paneli/uyusmazliklar', 'icon' => 'chat', 'perm' => 'orders'],
             ['label' => 'Finans', 'url' => '/satici-paneli/finans', 'icon' => 'card', 'perm' => 'finance'],
             ['label' => 'Toplu işlemler', 'url' => '/satici-paneli/toplu-islemler', 'icon' => 'box', 'perm' => 'products', 'approved' => true],

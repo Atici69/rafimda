@@ -63,6 +63,7 @@ final class Module extends BaseModule
         $c->set('vendor.reviews', fn() => new SellerReviews($app));
         $c->set('vendor.buybox', fn() => new Buybox($app));
         $c->set('vendor.disputes', fn() => new Disputes($app));
+        $c->set('vendor.messages', fn() => new OrderMessages($app));
         $c->set('vendor.followers', fn() => new Followers($app));
         $c->set('vendor.scores', fn() => new Scores($app));
         $c->set('vendor.finance', fn() => new Finance($app));
@@ -485,6 +486,15 @@ final class Module extends BaseModule
             if ($inv) {
                 $boxes[] = $app->view()->render('vendor::store/package-invoices', ['o' => $ctx['order'], 'packages' => $inv]);
             }
+            $pk = $app->db()->all('SELECT vo.id, vo.number, v.name AS vendor_name FROM vendor_orders vo JOIN vendors v ON v.id = vo.vendor_id WHERE vo.order_id = ? AND v.is_platform = 0 ORDER BY vo.id',
+                [(int) $ctx['order']['id']]);
+            if ($pk && !in_array($ctx['order']['status'], ['pending'], true)) {
+                foreach ($pk as &$one) {
+                    $one['thread'] = $app->container->get('vendor.messages')->thread((int) $one['id']);
+                }
+                unset($one);
+                $boxes[] = $app->view()->render('vendor::store/messages-box', ['o' => $ctx['order'], 'packages' => $pk]);
+            }
             $disputes = $app->container->get('vendor.disputes')->forOrder((int) $ctx['order']['id']);
             if ($disputes) {
                 $boxes[] = $app->view()->render('vendor::store/dispute-box', ['o' => $ctx['order'], 'rows' => $disputes]);
@@ -547,6 +557,7 @@ final class Module extends BaseModule
         $r->get('/magaza/{slug}', [StorePageController::class, 'show'])->name('vendor.store');
         $r->post('/urun/{id:int}/sikayet', [ComplaintController::class, 'submit'])->middleware('throttle:5,600');
         $r->post('/siparis/{token}/iptal', [CustomerCancelController::class, 'cancel'])->middleware('throttle:10,600');
+        $r->post('/siparis/{token}/mesaj/{id:int}', [CustomerMessageController::class, 'post'])->middleware('throttle:20,600');
         $r->post('/siparis/{token}/itiraz/{id:int}', [CustomerDisputeController::class, 'open'])->middleware('throttle:10,600');
         $r->get('/siparis/{token}/satici-fatura/{id:int}', [CustomerInvoiceController::class, 'show']);
         $r->post('/siparis/{token}/satici-degerlendir', [TrustController::class, 'review'])->middleware('throttle:10,600');
@@ -585,6 +596,12 @@ final class Module extends BaseModule
             $r->get('/{id:int}', [\Sp\Modules\Vendor\Panel\DisputesController::class, 'show']);
             $r->post('/{id:int}', [\Sp\Modules\Vendor\Panel\DisputesController::class, 'reply']);
         });
+        $r->group('/satici-paneli/mesajlar', ['vendor', 'vendorperm:orders'], function (Router $r) {
+            $r->get('', [\Sp\Modules\Vendor\Panel\MessagesController::class, 'index']);
+            $r->get('/{id:int}', [\Sp\Modules\Vendor\Panel\MessagesController::class, 'show']);
+            $r->post('/{id:int}', [\Sp\Modules\Vendor\Panel\MessagesController::class, 'reply']);
+        });
+        $r->get('/yonetim/satici-mesajlari', [\Sp\Modules\Vendor\Admin\MessagesController::class, 'index'])->middleware('auth', 'perm:vendor.manage')->name('admin.vendor_messages');
         $r->group('/yonetim/uyusmazliklar', ['auth', 'perm:vendor.manage'], function (Router $r) {
             $r->get('', [\Sp\Modules\Vendor\Admin\DisputesController::class, 'index'])->name('admin.disputes');
             $r->get('/{id:int}', [\Sp\Modules\Vendor\Admin\DisputesController::class, 'show']);
@@ -800,6 +817,7 @@ final class Module extends BaseModule
             ['label' => 'Satıcı davetleri', 'url' => '/yonetim/satici-davetleri', 'icon' => 'users', 'permission' => 'vendor.manage', 'order' => 24, 'group' => 'Pazaryeri'],
             ['label' => 'Marka yetkileri', 'url' => '/yonetim/marka-yetkileri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 26, 'group' => 'Pazaryeri'],
             ['label' => 'Marka talepleri', 'url' => '/yonetim/marka-talepleri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 27, 'group' => 'Pazaryeri'],
+            ['label' => 'Müşteri-satıcı mesajları', 'url' => '/yonetim/satici-mesajlari', 'icon' => 'chat', 'permission' => 'vendor.manage', 'order' => 27, 'group' => 'Pazaryeri'],
             ['label' => 'Uyuşmazlıklar', 'url' => '/yonetim/uyusmazliklar', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 27, 'group' => 'Pazaryeri'],
             ['label' => 'Risk uyarıları', 'url' => '/yonetim/risk-uyarilari', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Pazaryeri raporları', 'url' => '/yonetim/pazaryeri-raporlari', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 28, 'group' => 'Pazaryeri'],
