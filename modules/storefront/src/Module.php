@@ -12,23 +12,33 @@ final class Module extends BaseModule
     public function register(App $app): void
     {
         $app->container->set('storefront', fn() => new Storefront($app));
-        // Yasal sayfalar boşsa panoda uyar (ödeme adımı bu sayfalara bağlanır)
+        // Yasal sayfalar boş ya da hâlâ taslaksa panoda uyar. Mesafeli satış ve ön bilgilendirme boşken genel sözleşme örneği,
+        // iletişim sayfası ayarlardaki iletişim bilgilerini gösterir; bunlar boş sayılmaz.
         $app->events()->on('admin.dashboard.warnings', function (array $w) use ($app) {
             $need = ['mesafeli-satis-sozlesmesi' => 'Mesafeli Satış Sözleşmesi', 'on-bilgilendirme-formu' => 'Ön Bilgilendirme Formu',
-                'gizlilik-ve-kvkk' => 'Gizlilik ve KVKK', 'iade-ve-degisim' => 'İade ve Değişim', 'odeme-ve-kargo' => 'Ödeme ve Kargo', 'iletisim' => 'İletişim'];
+                'gizlilik-ve-kvkk' => 'Gizlilik ve KVKK', 'iade-ve-degisim' => 'İade ve Değişim', 'odeme-ve-kargo' => 'Ödeme ve Kargo',
+                'cerez-politikasi' => 'Çerez Politikası', 'satici-sozlesmesi' => 'Satıcı sözleşmesi'];
+            $generated = ['mesafeli-satis-sozlesmesi', 'on-bilgilendirme-formu'];
             try {
                 $rows = $app->db()->all('SELECT slug, body FROM pages WHERE slug IN (' . implode(',', array_fill(0, count($need), '?')) . ')', array_keys($need));
             } catch (\Throwable) {
                 return $w;
             }
             $empty = [];
+            $draft = [];
             foreach ($rows as $r) {
-                if (trim(strip_tags((string) $r['body'])) === '') {
+                $text = trim(strip_tags((string) $r['body']));
+                if ($text === '' && !in_array($r['slug'], $generated, true)) {
                     $empty[] = $need[$r['slug']];
+                } elseif (str_contains($text, 'TASLAK')) {
+                    $draft[] = $need[$r['slug']];
                 }
             }
             if ($empty) {
-                $w[] = ['level' => 'warning', 'message' => 'İçeriği boş sayfalar: ' . implode(', ', $empty) . '. Müşteri bu sayfalarda "içeriği hazırlanıyor" görüyor; mesafeli satış ve ön bilgilendirme yasal olarak gerekli.', 'url' => '/yonetim/sayfalar'];
+                $w[] = ['level' => 'warning', 'message' => 'İçeriği boş sayfalar: ' . implode(', ', $empty) . '. Müşteri bu sayfalarda "içeriği hazırlanıyor" görüyor.', 'url' => '/yonetim/sayfalar'];
+            }
+            if ($draft) {
+                $w[] = ['level' => 'warning', 'message' => 'Taslak yasal metinler: ' . implode(', ', $draft) . '. Hukuki danışmana gösterip düzeltin ve sayfanın başındaki "TASLAK" satırını silin.', 'url' => '/yonetim/sayfalar'];
             }
             return $w;
         });

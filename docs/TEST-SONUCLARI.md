@@ -4,14 +4,14 @@ Tarih: 29 Aralık 2026. Bu belgede yalnızca gerçekten çalıştırılan deneme
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (348 test). Her birleşim temiz veritabanıyla baştan çalıştırıldı.
+`php tests/run.php` (351 test). Her birleşim temiz veritabanıyla baştan çalıştırıldı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 348 geçti, 0 başarısız | 66 sn |
-| 8.3.6 | MariaDB 10.11.14 | 348 geçti, 0 başarısız | 279 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 348 geçti, 0 başarısız | 68 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 348 geçti, 0 başarısız | 264 sn |
+| 8.3.6 | SQLite (bellekte) | 351 geçti, 0 başarısız | 63 sn |
+| 8.3.6 | MariaDB 10.11.14 | 351 geçti, 0 başarısız | 249 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 351 geçti, 0 başarısız | 63 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 351 geçti, 0 başarısız | 242 sn |
 
 İlk PHP 8.1 turunda 4 test (Excel dışa aktarma) başarısız oldu; neden düzeltildi (PR #36), sonraki bütün turlar temiz.
 
@@ -19,7 +19,7 @@ Takımın kapsadığı başlıca akışlar: satıcı başvurusu ve onayı, satı
 yükleme, sipariş bölme, paket başına kargo ve etiket, iptal, iade ve otomatik para iadesi, kategori bazlı komisyon, hakediş defteri ve 15 günlük
 bekleme, ödeme listesi ve mutabakat, davet ödülleri, satıcı puanı ve rozetler, şikâyet ve fikri mülkiyet süreci, soru-cevap, yorum ve satıcı
 yanıtı, yardım merkezi, yasal sayfalar ve sözleşmeler, SMS firmaları, ödeme kuruluşları (sahte sunucuyla), kargo API'leri (sahte sunucuyla),
-e-fatura (sahte entegratörle), otomatik güncelleme.
+e-fatura (sahte entegratörle), otomatik güncelleme, boş kurulum (örnek mağaza, ürün, sipariş ya da hazır ürün aktarma kaynağı gelmez).
 
 ## 2. Güvenlik (SecurityMatrixTest, takımın içinde)
 
@@ -43,7 +43,7 @@ Ortam: Docker'da Ubuntu 22.04, Apache 2.4 + mod_php 8.1.2, MariaDB 10.11.14. Nat
 
 | Adım | Sonuç |
 |---|---|
-| Zip açıldı, sihirbaz HTTP üzerinden dolduruldu | 2 saniyede kuruldu; 109 tablo, 1.112 kategori |
+| Zip açıldı, sihirbaz HTTP üzerinden dolduruldu | 2 saniyede kuruldu; 109 tablo, 1.112 kategori; ürün, sipariş ve aktarma kaynağı 0, yalnızca Rafımda'nın kendi (ürünsüz) mağazası |
 | Gizli klasörler (`core`, `config`, `storage/logs`, `storage/private`, `storage/labels`, `docs`, `.htaccess`, `VERSION.json`) | Hepsi 403 |
 | Yönetim panelindeki bütün bağlantılar gezildi (giriş yapılmış) | 1.975 sayfa, hatalı sayfa yok |
 | Vitrin bağlantıları gezildi | Hatalı sayfa yok (ilk turda bulunan eksik satıcı sözleşmesi sayfası PR #37 ile eklendi) |

@@ -132,7 +132,7 @@ Tam özellik listesi (Trendyol ve Hepsiburada'nın her özelliği, ~330 satır):
 - Rafi yardım asistanı ve yeni yardım videoları (Excel yükleme, XML yükleme, ürün ekleme, kategori eşleştirme, Trendyol, fiyat-stok). (Küçük-Orta)
 - Bayi altyapısı (pasif). (Orta)
 
-Bezos tedarikçisi iptal (28 Aralık 2026): Rafımda kendi ürün aktarmaz, ürünleri satıcılar yükler.
+Bezos tedarikçisi iptal (28 Aralık 2026): Rafımda kendi ürün aktarmaz, ürünleri satıcılar yükler. Site boş teslim edilir (29 Aralık 2026: örnek mağaza, ürün ya da sipariş gelmez; genel XML/Excel aktarma aracı yönetimde durur, hazır kaynak ya da fiyat kuralı yoktur).
 
 ## Eski Rafımda'dan taşınacak içerik (kod değil)
 
@@ -155,10 +155,9 @@ Taşınmayacaklar: eski yazılımın çekirdeği, temaları ve onlardan türeyen
 ## Açık sorular (Yakup'un kararı bekleniyor)
 
 1. **Kategori ikonları:** 106 ikonun kaynağı ne?
-2. **Bezos fiyatı:** %40 kâr maliyetin üstüne mi (maliyet × 1,40) yoksa satış fiyatının %40'ı mı? Ürün aktarımı şu an kârı maliyetin üstüne ekliyor (maliyet × 1,40).
-3. **Komisyon faturası:** komisyon tutarları KDV dahil mi hariç mi gösterilecek?
-4. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
-5. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
+2. **Komisyon faturası:** komisyon tutarları KDV dahil mi hariç mi gösterilecek?
+3. **Hukuki metinler:** aracı hizmet sağlayıcı yükümlülükleri, satıcı sözleşmesi ve diğer sözleşmeler avukata kontrol ettirilecek mi?
+4. **Davetli indirimi:** "ilk 12 ay %2" davetliye komisyondan 2 puan indirim olarak kuruldu (%10 → %8); farklı bir şey kastedildiyse ayardan değişir.
 
 Yanıtlananlar (28 Aralık 2026): aynı ürün (her satıcıya ayrı sayfa), hakediş (15 gün), komisyon (kategoriye göre, %10, kargoya yok),
 kargo (Rafımda kodu), satıcı kabulü (şirket ve şahıs şirketi, elle onay).
