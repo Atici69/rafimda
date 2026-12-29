@@ -63,6 +63,7 @@ final class Module extends BaseModule
         $c->set('vendor.reviews', fn() => new SellerReviews($app));
         $c->set('vendor.buybox', fn() => new Buybox($app));
         $c->set('vendor.disputes', fn() => new Disputes($app));
+        $c->set('vendor.showcase', fn() => new Showcase($app));
         $c->set('vendor.messages', fn() => new OrderMessages($app));
         $c->set('vendor.followers', fn() => new Followers($app));
         $c->set('vendor.scores', fn() => new Scores($app));
@@ -397,8 +398,17 @@ final class Module extends BaseModule
         // vitrin: öne çıkan mağazalar bölümü ve aramada mağaza önerisi
         $ev->on('storefront.section_types', function (array $types) {
             $types['stores'] = 'Öne çıkan mağazalar (yöneticinin seçtikleri, yoksa puanı yüksekler)';
+            $types['showcase'] = 'Öne çıkan mağaza ürünleri (ücretli vitrin, "Sponsorlu"; kampanya yoksa görünmez; ayarda: {"limit":12})';
             return $types;
         });
+        // ücretli vitrin: süre dolumu, vitrinden gelen sipariş, kategori bandı ve isteğe bağlı karıştırma
+        $app->scheduler()->every('vendor.showcase_expire', 60, fn() => $app->container->get('vendor.showcase')->expire());
+        $ev->on('order.created', fn(array $p) => $app->container->get('vendor.showcase')->attribute((int) $p['id']), 20);
+        $ev->on('storefront.category_sponsored', fn(array $rows, array $ctx) => $rows ?: $app->container->get('vendor.showcase')
+            ->band(max(1, min(12, (int) (setting('vendor.showcase_category_limit', '4') ?: 4))), 'category', (int) $ctx['category']));
+        $ev->on('storefront.listing_rows', fn(array $rows, array $ctx) => $app->container->get('vendor.showcase')->mix($rows, 'category', (int) $ctx['category']));
+        $ev->on('storefront.section_rows', fn(array $rows, array $ctx) => ($ctx['section']['type'] ?? '') === 'products'
+            ? $app->container->get('vendor.showcase')->mix($rows, 'home') : $rows);
         $ev->on('storefront.suggest_groups', function (array $groups, array $ctx) use ($app) {
             $groups['stores'] = array_map(fn($v) => ['name' => $v['name'], 'url' => url('/magaza/' . $v['slug']), 'note' => (int) $v['product_count'] . ' ürün'],
                 (new StoreQuery($app))->stores(3, false, (string) $ctx['q']));
@@ -512,6 +522,12 @@ final class Module extends BaseModule
                 ['key' => 'vendor.payout_hold_days', 'label' => 'Teslimden sonra hakediş bekleme süresi (gün)', 'type' => 'number', 'help' => 'Satıcının parası teslimden bu kadar gün sonra ödenebilir olur. Varsayılan: 15'],
                 ['key' => 'vendor.product_approval', 'label' => 'Satıcı ürünleri yayına girmeden önce onaylansın', 'type' => 'bool', 'help' => 'Açıkken yeni satıcı ürünleri Pazaryeri › Ürün onayı ekranında bekler.'],
                 ['key' => 'vendor.dispute_days', 'label' => 'Reddedilen iadeye itiraz süresi (gün)', 'type' => 'number', 'help' => 'Müşteri satıcının reddettiği talebe bu süre içinde Rafımda\'ya itiraz edebilir. Varsayılan: 14'],
+                ['key' => 'vendor.showcase', 'label' => 'Ücretli vitrin (ana sayfa ve kategori sponsorluğu) satışta', 'type' => 'bool', 'help' => 'Paketler ve kategori fiyat çarpanları: Pazaryeri › Vitrin ve sponsorluk. Varsayılan: açık'],
+                ['key' => 'vendor.showcase_max_active', 'label' => 'Ana sayfada aynı anda gösterilen en çok mağaza', 'type' => 'number', 'help' => 'Sıra doluysa yeni kampanya ilk boşalan zamana planlanır. Varsayılan: 10'],
+                ['key' => 'vendor.showcase_category_max', 'label' => 'Bir kategoride aynı anda gösterilen en çok mağaza', 'type' => 'number', 'help' => 'Varsayılan: 5'],
+                ['key' => 'vendor.showcase_category_limit', 'label' => 'Kategori sayfasındaki sponsorlu bantta kart sayısı', 'type' => 'number', 'help' => 'Varsayılan: 4. Ana sayfa bandındaki kart sayısı Vitrin › Ana sayfa bölüm ayarında.'],
+                ['key' => 'vendor.showcase_mix', 'label' => 'Organik vitrinlere sponsorlu kart karıştır (6 kartta en çok 1)', 'type' => 'bool', 'help' => 'Açıkken ana sayfadaki ürün vitrinlerinde ve kategori sonuçlarında her 6 karttan biri sponsorlu kart olur. Varsayılan: kapalı'],
+                ['key' => 'vendor.showcase_bank_info', 'label' => 'Vitrin ödemesi için havale bilgisi (satıcı paneline yazılır)', 'type' => 'text', 'help' => 'Ör. banka, IBAN ve açıklamaya yazılacak mağaza adı.'],
                 ['key' => 'vendor.buybox_rule', 'label' => 'Aynı üründe öne çıkan satıcı (Buybox) kuralı', 'type' => 'select', 'options' => Buybox::RULES, 'help' => 'Aynı barkodlu ürünler tek sayfada birleşir; listede öne çıkan teklif görünür, ürün sayfasında bütün satıcılar yan yana çıkar.'],
                 ['key' => 'vendor.buybox_score_weight', 'label' => 'Buybox: satıcı puanının her eksik puanı için fiyata eklenen pay (%)', 'type' => 'number', 'help' => 'Dengeli kuralda kullanılır. Varsayılan: 1 (puanı 7 olan satıcının fiyatı karşılaştırmada %3 yüksek sayılır).'],
                 ['key' => 'vendor.buybox_speed_weight', 'label' => 'Buybox: kargoya vermede her ek gün için fiyata eklenen pay (%)', 'type' => 'number', 'help' => 'Dengeli kuralda kullanılır. Varsayılan: 1.'],
@@ -590,6 +606,19 @@ final class Module extends BaseModule
             $r->post('/{id:int}/sil', [ProductsController::class, 'delete']);
             $r->post('/{id:int}/kilit-talebi', [ProductsController::class, 'appeal'])->middleware('throttle:10,600');
             $r->get('/ozellikler/{id:int}', [ProductsController::class, 'attributeFields']);
+        });
+        $r->get('/satici-paneli/vitrin', [\Sp\Modules\Vendor\Panel\ShowcaseController::class, 'index'])->middleware('vendor');
+        $r->post('/satici-paneli/vitrin', [\Sp\Modules\Vendor\Panel\ShowcaseController::class, 'buy'])->middleware('vendor', 'vendorperm:finance', 'throttle:20,600');
+        $r->get('/vitrin/tik/{campaign:int}/{product:int}', [ShowcaseStoreController::class, 'click'])->middleware('throttle:120,60');
+        $r->get('/one-cikan-magaza-urunleri', [ShowcaseStoreController::class, 'all']);
+        $r->group('/yonetim/ana-sayfa-vitrini', ['auth', 'perm:vendor.payouts'], function (Router $r) {
+            $r->get('', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'index'])->name('admin.showcase');
+            $r->post('/paketler', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'packages']);
+            $r->post('/carpanlar', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'rates']);
+            $r->post('/{id:int}/onayla', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'approve']);
+            $r->post('/{id:int}/reddet', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'reject']);
+            $r->post('/{id:int}/odeme-alindi', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'paid']);
+            $r->post('/{id:int}/iptal', [\Sp\Modules\Vendor\Admin\ShowcaseController::class, 'cancel']);
         });
         $r->group('/satici-paneli/uyusmazliklar', ['vendor', 'vendorperm:orders'], function (Router $r) {
             $r->get('', [\Sp\Modules\Vendor\Panel\DisputesController::class, 'index']);
@@ -819,6 +848,7 @@ final class Module extends BaseModule
             ['label' => 'Marka talepleri', 'url' => '/yonetim/marka-talepleri', 'icon' => 'tag', 'permission' => 'vendor.products', 'order' => 27, 'group' => 'Pazaryeri'],
             ['label' => 'Müşteri-satıcı mesajları', 'url' => '/yonetim/satici-mesajlari', 'icon' => 'chat', 'permission' => 'vendor.manage', 'order' => 27, 'group' => 'Pazaryeri'],
             ['label' => 'Uyuşmazlıklar', 'url' => '/yonetim/uyusmazliklar', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 27, 'group' => 'Pazaryeri'],
+            ['label' => 'Vitrin ve sponsorluk', 'url' => '/yonetim/ana-sayfa-vitrini', 'icon' => 'star', 'permission' => 'vendor.payouts', 'order' => 23, 'group' => 'Pazaryeri'],
             ['label' => 'Risk uyarıları', 'url' => '/yonetim/risk-uyarilari', 'icon' => 'alert', 'permission' => 'vendor.manage', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Pazaryeri raporları', 'url' => '/yonetim/pazaryeri-raporlari', 'icon' => 'chart', 'permission' => 'vendor.payouts', 'order' => 28, 'group' => 'Pazaryeri'],
             ['label' => 'Karar kayıtları', 'url' => '/yonetim/kararlar', 'icon' => 'file', 'permission' => 'vendor.manage', 'order' => 29, 'group' => 'Pazaryeri'],

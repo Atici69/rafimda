@@ -21,7 +21,7 @@ final class Ledger
 {
     public const TYPES = [
         'sale' => 'Satış', 'shipping_income' => 'Kargo ücreti (müşteriden)', 'commission' => 'Komisyon', 'cargo' => 'Kargo bedeli',
-        'refund' => 'İade', 'commission_reversal' => 'Komisyon iadesi', 'shipping_reversal' => 'Kargo ücreti iadesi', 'payout' => 'Ödeme', 'adjustment' => 'Düzeltme', 'invite_reward' => 'Davet payı',
+        'refund' => 'İade', 'commission_reversal' => 'Komisyon iadesi', 'shipping_reversal' => 'Kargo ücreti iadesi', 'payout' => 'Ödeme', 'adjustment' => 'Düzeltme', 'invite_reward' => 'Davet payı', 'showcase' => 'Ana sayfa vitrini', 'showcase_refund' => 'Ana sayfa vitrini iadesi',
     ];
 
     public function __construct(private App $app)
@@ -189,6 +189,15 @@ final class Ledger
         $this->app->container->get('vendor.mail')->send((string) $v['email'], 'Hakediş ödemeniz yapıldı: ' . money($amount), 'payout',
             ['v' => $v, 'amount' => $amount, 'reference' => $reference]);
         return null;
+    }
+
+    /** Hemen geçerli, tek seferlik kayıt (ör. ana sayfa vitrini ücreti ve iadesi). Aynı ref ikinci kez yazılmaz. */
+    public function record(int $vendorId, string $type, float $amount, string $ref, string $note, int $userId = 0): bool
+    {
+        if (!isset(self::TYPES[$type])) {
+            throw new \InvalidArgumentException("Bilinmeyen kayıt türü: $type");
+        }
+        return $this->add($vendorId, $type, $amount, $ref, $this->app->db()->now(), ['note' => $note, 'created_by' => $userId]);
     }
 
     /** Yönetimden elle düzeltme kaydı (ör. ceza, telafi). Hemen geçerli olur. */

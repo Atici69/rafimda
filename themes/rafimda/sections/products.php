@@ -10,6 +10,8 @@ foreach ($tabs as $key => $label) {
         'kategori' => !empty($cfg['category']) ? $store->products('kategori', $limit, ['category' => (int) $cfg['category']]) : [],
         default => $store->products((string) $key, $limit),
     };
+    // ana sayfa vitrini karıştırma ayarı açıksa organik vitrinlerde 6 kartta en çok 1 sponsorlu kart
+    $rows = (array) app()->events()->filter('storefront.section_rows', $rows, ['section' => $section]);
     if ($rows) {
         $panels[$key] = ['label' => $label, 'rows' => $rows];
     }
