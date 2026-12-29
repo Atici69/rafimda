@@ -4,7 +4,7 @@ $paths = ['cart' => 'M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 
     'chart' => 'M4 19V5M4 19h16M8 15l3-4 3 2 5-6', 'image' => 'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15 9h.01', 'return' => 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
     'upload' => 'M12 16V4M7 9l5-5 5 5M4 20h16', 'chat' => 'M4 5h16v11H8l-4 4z', 'tag' => 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', 'dot' => 'M12 12m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0'];
 $pick = function (string $u) {
-    foreach (['siparis' => 'cart', 'iade' => 'return', 'kar' => 'chart', 'gorsel' => 'image', 'aktarim' => 'upload', 'soru' => 'chat', 'robotunu' => 'return', 'kupon' => 'tag', 'urun' => 'box'] as $k => $v) {
+    foreach (['siparis' => 'cart', 'iade' => 'return', 'kar' => 'chart', 'gorsel' => 'image', 'aktarim' => 'upload', 'soru' => 'chat', 'kupon' => 'tag', 'urun' => 'box'] as $k => $v) {
         if (str_contains($u, $k)) { return $v; }
     }
     return 'dot';

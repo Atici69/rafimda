@@ -554,29 +554,6 @@ details.box summary{cursor:pointer}
 .pfields label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
 .cookie-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:95;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-h);padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:900px;margin:0 auto}
 .cookie-bar[hidden]{display:none}.cookie-bar p{margin:0;font-size:14px;flex:1 1 320px}
-/* robotunu sat */
-.bb-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 60%,#1b4f8a 100%);color:#fff;border-radius:var(--r);padding:28px 26px;margin-bottom:18px}
-.bb-hero h1{color:#fff;margin:0 0 6px}.bb-hero p{margin:0 0 14px;opacity:.9;max-width:720px}
-.bb-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.bb-steps li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
-.bb-steps b{width:24px;height:24px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:12px;flex-shrink:0}
-.bb-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
-.bb-side{position:sticky;top:90px}
-.bb-conditions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
-.box label.bb-cond{flex-direction:row;align-items:flex-start;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0;cursor:pointer;transition:border-color .2s,background .2s}
-.bb-cond input{margin-top:4px;accent-color:var(--action)}.bb-cond span{display:flex;flex-direction:column;gap:2px}.bb-cond small{color:var(--muted);font-weight:400;font-size:12.5px;line-height:1.4}
-.bb-cond:has(input:checked){border-color:var(--action);background:var(--sky)}
-.bb-options{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 14px}
-.bb-options label.check{margin-bottom:6px}.bb-options input{accent-color:var(--action)}
-.bb-estimate{text-align:center;background:linear-gradient(180deg,#fff,var(--sky))}
-.bb-range{font-size:24px;font-weight:700;color:var(--navy);margin:6px 0}
-.bb-disclaimer{font-size:12.5px;color:var(--ink-2);background:#fff;border:1px dashed var(--sky-2);border-radius:10px;padding:10px;margin:12px 0;text-align:left}
-.bb-file-msg{min-height:1em;color:var(--ok)}.bb-file-msg.is-error{color:var(--sale)}
-.bb-flow{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px}
-.bb-flow li{font-size:12.5px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
-.bb-flow li.is-done{background:var(--sky);color:var(--action);border-color:var(--sky-2)}.bb-flow li.is-now{background:var(--action);color:#fff;border-color:var(--action)}
-.bb-answer{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
-@media (max-width:900px){.bb-grid{grid-template-columns:1fr}.bb-side{position:static}.bb-steps{grid-template-columns:1fr 1fr}.bb-conditions,.bb-options{grid-template-columns:1fr}}
 /* banka sanal POS: taksit seçimi */
 .bank-pay{padding:18px}
 .bank-pay-options{display:grid;gap:10px;margin:12px 0}
@@ -603,45 +580,6 @@ body{overflow-x:clip}
 .card-media .img2{inset:0;width:100%;height:100%;padding:calc(14px + 7%);box-sizing:border-box}
 .g-main img{max-width:88%;max-height:88%}
 @media (max-width:768px){.card-media .img2{padding:calc(10px + 7%)}}
-/* ana sayfa: Robot Süpürgeler ve Dikey Süpürgeler büyük kartları */
-.cat-big{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.cat-big-tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);align-items:center;gap:16px;min-height:230px;padding:26px 24px 26px 28px;border-radius:calc(var(--r) + 4px);border:1px solid var(--line);background:linear-gradient(135deg,#f2f8ff 0%,#fff 62%);box-shadow:var(--shadow);overflow:hidden;transition:.2s}
-.cat-big-tile:nth-child(2){background:linear-gradient(135deg,#eefaf6 0%,#fff 62%)}
-.cat-big-tile:hover{box-shadow:var(--shadow-h);border-color:var(--sky-2);transform:translateY(-2px)}
-.cat-big-tile h3{font-size:24px;line-height:1.2;margin:0 0 6px}
-.cat-big-tile p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
-.cat-big-tile .cb-count{display:block;font-size:13px;font-weight:600;color:var(--action);margin-bottom:14px}
-.cat-big-tile .cb-go{display:inline-flex;pointer-events:none}
-.cat-big-tile img{width:100%;max-height:210px;object-fit:contain;justify-self:center}
-.cat-big-tile .noimg{width:100%;height:180px;border-radius:16px;background:var(--sky)}
-@media (max-width:768px){
-  .cat-big{grid-template-columns:1fr;gap:12px}
-  .cat-big-tile{min-height:0;padding:18px;grid-template-columns:minmax(0,1fr) 38%}
-  .cat-big-tile h3{font-size:19px}.cat-big-tile p{font-size:13px}
-  .cat-big-tile img{max-height:150px}
-}
-/* robotunu sat: hızlı fiyat */
-.bb-quick{max-width:760px;margin:0 auto 18px}
-.bb-send{max-width:760px;margin:0 auto}
-.bb-label{font-weight:600;margin:14px 0 8px}
-.bb-quick .bb-conditions{grid-template-columns:repeat(3,1fr)}
-.bb-result{margin-top:18px;border-radius:16px;padding:20px 18px;text-align:center;background:linear-gradient(180deg,#fff,var(--sky));border:2px solid var(--action)}
-.bb-result.is-new{animation:bbPop .45s ease-out}
-.bb-result-label{margin:0;font-weight:600;color:var(--ink-2)}
-.bb-price{font-size:clamp(26px,6vw,36px);font-weight:800;color:var(--navy);margin:6px 0 4px;line-height:1.15}
-.bb-price.is-price{animation:bbGlow 1.6s ease-in-out infinite}
-.bb-result-note{margin:0 0 10px;color:var(--ink-2)}
-@keyframes bbPop{from{transform:scale(.97);opacity:.4}to{transform:scale(1);opacity:1}}
-@keyframes bbGlow{0%,100%{color:var(--navy);text-shadow:none}50%{color:var(--action);text-shadow:0 0 18px rgba(0,120,255,.25)}}
-@media (prefers-reduced-motion:reduce){.bb-price.is-price,.bb-result.is-new{animation:none}}
-@media (max-width:700px){.bb-quick .bb-conditions{grid-template-columns:1fr}}
-/* robotunu sat: küçük ek bilgi kutucukları */
-.bb-opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.bb-opt{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line,#dfe3ea);border-radius:999px;font-size:.9rem;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
-.bb-opt input{margin:0;accent-color:var(--brand,#0b5cff)}
-.bb-opt:has(input:checked){border-color:var(--brand,#0b5cff);background:color-mix(in srgb,var(--brand,#0b5cff) 8%,#fff)}
-@media (max-width:640px){.bb-opt{font-size:.85rem;padding:6px 10px}}
-
 /* 2026-12-23 tüm sayfalar kontrolü */
 [hidden]{display:none!important}
 a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}

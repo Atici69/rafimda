@@ -251,13 +251,6 @@ final class StorefrontTest extends TestCase
         $ev = $menu[array_search('Ev Aletleri & Yaşam', $names, true)];
         $this->assertSame('Süpürgeler', $ev['kids'][0]['name']);
         $this->assertSame('Cam Silme Robotu', $ev['kids'][0]['kids'][0]['name'], 'üçüncü seviye');
-        // eski düzen uygulanmışsa: cihazlar önce, tek kollu dalın yerine ürünlerin durduğu kategori
-        $app->settings()->set('catalog.layout_applied', '1');
-        $names = array_column($app->container->get('storefront')->menu(), 'name');
-        $this->assertSame('Robot Süpürgeler', $names[0], json_encode($names, JSON_UNESCAPED_UNICODE));
-        $this->assertTrue(in_array('Cam Silme Robotu', $names, true));
-        $this->assertFalse(in_array('Ev Aletleri & Yaşam', $names, true), 'tek kollu boş dalın kökü yerine ürünlerin durduğu kategori');
-        $this->assertTrue(array_search('Cam Silme Robotu', $names, true) < array_search('Dyson Süpürge Yedek Parçaları', $names, true), 'cihazlar parçalardan önce');
     }
 
     public function testMaintenanceMode(): void

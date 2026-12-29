@@ -144,10 +144,13 @@ final class Catalog
     {
         return $this->app->cache()->remember('catalog.filled_direct', 600, function () {
             $direct = [];
-            foreach ($this->db()->all('SELECT DISTINCT category_id AS id FROM products WHERE active = 1 AND category_id > 0') as $r) {
+            // vitrinde görünen ürünlerle aynı koşul: onay bekleyen ya da kapalı kategorideki satıcı ürünleri kategoriyi dolu göstermez
+            [$where, $params] = $this->app->events()->filter('catalog.query_conditions', [['p.active = 1'], []], ['active' => true]);
+            $w = implode(' AND ', $where);
+            foreach ($this->db()->all("SELECT DISTINCT p.category_id AS id FROM products p WHERE $w AND p.category_id > 0", $params) as $r) {
                 $direct[(int) $r['id']] = true;
             }
-            foreach ($this->db()->all('SELECT DISTINCT pc.category_id AS id FROM product_categories pc JOIN products p ON p.id = pc.product_id WHERE p.active = 1') as $r) {
+            foreach ($this->db()->all("SELECT DISTINCT pc.category_id AS id FROM product_categories pc JOIN products p ON p.id = pc.product_id WHERE $w", $params) as $r) {
                 $direct[(int) $r['id']] = true;
             }
             return $direct;

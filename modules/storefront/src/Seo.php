@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Sp\Modules\Storefront;
 
-use Sp\Modules\Catalog\CategoryAudit;
 
 /**
  * Otomatik SEO: elle yazılmış SEO başlığı/açıklaması yoksa ürün adı, marka, kategori, tür ve fiyattan
@@ -75,16 +74,9 @@ final class Seo
         $name = self::cleanName((string) $p['name']);
         $price = (float) ($p['price'] ?? 0);
         $inStock = ((int) ($p['stock'] ?? 0) > 0) || !((int) ($p['track_stock'] ?? 1));
-        $type = class_exists(CategoryAudit::class) ? CategoryAudit::type((string) $p['name']) : '';
         $used = ($p['item_condition'] ?? 'new') !== 'new';
-        $parts = [];
-        if (in_array($type, ['part', 'batarya'], true)) {
-            $parts[] = "$name " . self::loc($site) . ($price > 0 ? ' ' . self::tl($price) : '') . '.';
-            $parts[] = 'Hızlı kargo, güvenli ödeme, kolay iade.';
-        } else {
-            $parts[] = "$name " . ($used ? 'ikinci el ' : '') . self::loc($site) . ($price > 0 ? ' ' . self::tl($price) : '') . '.';
-            $parts[] = ($inStock ? 'Stokta, ' : '') . 'hızlı kargo, güvenli ödeme ve WhatsApp destek.';
-        }
+        $parts = ["$name " . ($used ? 'ikinci el ' : '') . self::loc($site) . ($price > 0 ? ' ' . self::tl($price) : '') . '.',
+            $inStock ? 'Stokta, güvenli ödeme ve kolay iade.' : 'Güvenli ödeme ve kolay iade.'];
         $text = implode(' ', $parts);
         if (mb_strlen($text) > self::DESC_MAX) {
             // ad çok uzunsa adı kısaltıp kalıbı koru

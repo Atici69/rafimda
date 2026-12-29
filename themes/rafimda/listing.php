@@ -95,7 +95,7 @@ $pageUrl = function (int $n) use ($query) {
             <?php endif; ?>
             <?php if (!empty($subcategories)): ?>
                 <?php
-                // "Arçelik Robot Süpürge Yedek Parçaları" → "Arçelik" (üst kategorinin adı tekrar yazılmaz)
+                // "Erkek Ayakkabı Spor Ayakkabı" gibi adlarda üst kategorinin adı tekrar yazılmaz
                 $short = function (array $sc) use ($heading): string {
                     $n = (string) $sc['name'];
                     $s = trim((string) preg_replace('/\s*' . preg_quote((string) $heading, '/') . '\s*/iu', ' ', $n));
@@ -108,15 +108,6 @@ $pageUrl = function (int $n) use ($query) {
                 <?php if ($moreSubs): ?>
                     <details class="subcats-more"><summary><?= count($moreSubs) ?> kategori daha</summary>
                         <div class="subcats"><?php foreach ($moreSubs as $sc): ?><a href="<?= e(Catalog::categoryUrl($sc)) ?>" title="<?= e($sc['name']) ?>"><?= e($short($sc)) ?></a><?php endforeach; ?></div>
-                    </details>
-                <?php endif; ?>
-            <?php endif; ?>
-            <?php if (!empty($brand_links)): /* cihaz kökünde markalar: her marka kendi sayfasında Robot / Dikey / Yedek Parça başlıklarıyla */ ?>
-                <?php $firstBrands = array_slice($brand_links, 0, 10); $moreBrands = array_slice($brand_links, 10); ?>
-                <div class="subcats brand-links" aria-label="Markalar"><span class="subcats-label">Markalar:</span><?php foreach ($firstBrands as $bl): ?><a href="<?= e($bl['url']) ?>"><?= e($bl['label']) ?></a><?php endforeach; ?></div>
-                <?php if ($moreBrands): ?>
-                    <details class="subcats-more"><summary><?= count($moreBrands) ?> marka daha</summary>
-                        <div class="subcats"><?php foreach ($moreBrands as $bl): ?><a href="<?= e($bl['url']) ?>"><?= e($bl['label']) ?></a><?php endforeach; ?></div>
                     </details>
                 <?php endif; ?>
             <?php endif; ?>
