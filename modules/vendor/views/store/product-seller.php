@@ -33,14 +33,23 @@ if (!$v) { return; } ?>
     <?php if ($others): ?>
         <div class="pd-other-sellers">
             <strong>Bu ürün diğer satıcılarda</strong>
-            <ul style="list-style:none;margin:6px 0 0;padding:0">
-                <?php foreach ($others as $o): ?>
-                    <li style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #eef2f7">
-                        <span><?= e($o['vendor_name']) ?></span>
-                        <span><strong><?= e(money((float) $o['price'])) ?></strong> · <a href="<?= e(Catalog::productUrl($o)) ?>">Ürüne git</a></span>
-                    </li>
+            <div class="table-scroll"><table class="offers-table">
+                <thead><tr><th scope="col">Satıcı</th><th scope="col">Puan</th><th scope="col">Tahmini teslim</th><th scope="col">Fiyat</th><th scope="col"><span class="sr-only">İşlem</span></th></tr></thead>
+                <tbody>
+                <?php foreach ($others as $o):
+                    $od = (int) ($o['ship_days'] ?? 0) > 0 ? (int) $o['ship_days'] : max(1, (int) ($o['vendor_ship_days'] ?: 2));
+                    $oe = Delivery::estimate($od);
+                    $oIn = Catalog::inStock($o); ?>
+                    <tr>
+                        <td><a href="<?= e(Catalog::productUrl($o)) ?>"><?= e($o['vendor_name']) ?></a></td>
+                        <td><?= $o['vendor_platform'] ? '–' : e(\Sp\Modules\Vendor\Scores::format($o['vendor_score'] === null ? null : (float) $o['vendor_score'])) ?></td>
+                        <td><?= $oIn ? e(Delivery::range($oe['from'], $oe['to'])) : 'Tükendi' ?></td>
+                        <td><strong><?= e(money((float) $o['price'])) ?></strong></td>
+                        <td><?php if ($oIn): ?><form method="post" action="<?= e(url('/sepet/ekle')) ?>"><?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $o['id'] ?>"><button class="btn btn-light btn-small" aria-label="<?= e($o['vendor_name']) ?> satıcısından sepete ekle">Sepete ekle</button></form><?php else: ?><a href="<?= e(Catalog::productUrl($o)) ?>">İncele</a><?php endif; ?></td>
+                    </tr>
                 <?php endforeach; ?>
-            </ul>
+                </tbody>
+            </table></div>
         </div>
     <?php endif; ?>
     <details class="small" id="sikayet"><summary>Bu ürünü şikâyet et</summary>

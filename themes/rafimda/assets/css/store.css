@@ -637,3 +637,12 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .catstrip-row a:hover .cs-ico{color:var(--action)}
 .welcome-art{width:100%;max-width:360px;height:auto;justify-self:center;padding:24px}
 @media (max-width:768px){.welcome-art{display:none}}
+/* ürün kartı: satıcı, puan, tahmini teslim; diğer satıcıların teklif tablosu */
+.card-seller{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-score{display:inline-block;padding:1px 6px;border-radius:6px;background:var(--sky);color:var(--action-d);font-weight:600;font-size:11.5px}
+.card-eta{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ok)}.card-eta .icon{width:15px;height:15px}
+.table-scroll{overflow-x:auto}
+.offers-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.offers-table th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.offers-table td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:middle}.offers-table td a{color:var(--action)}
+.btn-small{padding:7px 12px;font-size:13px}

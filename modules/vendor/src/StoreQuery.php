@@ -44,7 +44,8 @@ final class StoreQuery
         if ($barcode === '') {
             return [];
         }
-        return $this->app->db()->all("SELECT p.id, p.name, p.slug, p.price, p.stock, p.track_stock, p.allow_backorder, v.name AS vendor_name, v.slug AS vendor_slug
+        return $this->app->db()->all("SELECT p.id, p.name, p.slug, p.price, p.stock, p.track_stock, p.allow_backorder, p.ship_days, v.name AS vendor_name, v.slug AS vendor_slug,
+            v.score AS vendor_score, v.ship_days AS vendor_ship_days, v.is_platform AS vendor_platform
             FROM products p JOIN vendors v ON v.id = p.vendor_id
             WHERE p.barcode = ? AND p.id != ? AND p.vendor_id != ? AND p.active = 1 AND v.status = 'approved'
             ORDER BY p.price, p.id LIMIT " . max(1, $limit), [$barcode, (int) $p['id'], (int) ($p['vendor_id'] ?? 0)]);
