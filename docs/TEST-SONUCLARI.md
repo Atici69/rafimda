@@ -4,16 +4,20 @@ Tarih: 29 Aralık 2026. Bu belgede yalnızca gerçekten çalıştırılan deneme
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (419 test). Son tur ana dalın fbaf510 commit'inde (PR #64) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (423 test). Son tur `aktarim-baslat` dalının 1df196b commit'inde koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 419 geçti, 0 başarısız | 89 sn |
-| 8.3.6 | MariaDB 10.11.14 | 419 geçti, 0 başarısız | 367 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 419 geçti, 0 başarısız | 102 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 419 geçti, 0 başarısız | 336 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 419 geçti, 0 başarısız | 99 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 419 geçti, 0 başarısız | 363 sn |
+| 8.3.6 | SQLite (bellekte) | 423 geçti, 0 başarısız | 97 sn |
+| 8.3.6 | MariaDB 10.11.14 | 423 geçti, 0 başarısız | 411 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 423 geçti, 0 başarısız | 109 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 423 geçti, 0 başarısız | 397 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 423 geçti, 0 başarısız | 104 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 423 geçti, 0 başarısız | 443 sn |
+
+30 Aralık eklenen testler: satıcı aktarımını yönetimden ve satıcı panelinden cron beklemeden başlatma, sayfa açıkken ilerletme, kaynak sitenin
+bot doğrulama sayfası döndürmesinde Türkçe açıklama (tests/FeedStartTest.php, 4 test). Canlı kurulumda (rafimda.com.tr) cron eklendikten sonra
+Süpürgeci aktarımı tarayıcıdan dışarıdan kontrol edildi: 531 ürün (244 robot, 287 dikey), supurgeci.com.tr kategorileriyle aynı sayıda; örnek fiyatlar aynı.
 
 29 Aralık akşam eklenen testler: ücretli vitrin (ana sayfa vitrini ve kategori sponsorluğu: paketler, kategori çarpanı, bakiyeden ve havaleyle ödeme,
 onay, ret ve iptalde iade, sıra sınırı ve planlama, sırayla gösterim, tıklama ve sipariş sayımı, 6 kartta 1 karıştırma, satıcılar arası ayrım) ve
