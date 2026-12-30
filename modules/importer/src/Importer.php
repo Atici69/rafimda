@@ -150,6 +150,10 @@ final class Importer
 
     private function checkContent(string $path, string $type): void
     {
+        $page = (string) file_get_contents($path, false, null, 0, 65536);
+        if (preg_match('/^\xEF?\xBB?\xBF?\s*<(!doctype\s+html|html)\b/i', $page) && \Sp\Modules\Importer\Reader\FileKind::isBotCheck($page)) {
+            throw new \RuntimeException(\Sp\Modules\Importer\Reader\FileKind::BOT_CHECK_MESSAGE);
+        }
         if ($type === 'auto') {
             FileKind::detect($path);     // türü bulur, okunamayan ya da güvensiz dosyada hata verir
             return;
