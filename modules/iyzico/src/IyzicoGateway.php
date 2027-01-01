@@ -27,13 +27,14 @@ final class IyzicoGateway implements Gateway
     public function fee(App $app, float $total): float { return 0.0; }
 
     /**
-     * Bir ödemede alınabilecek en yüksek tutar (iyzico hesabının sınırı; hata 5008: "price should not be equal to or more than 100,000").
-     * iyzico destek ekibi sınırı yükseltebilir; yükseltilince Ayarlar › Ödeme: iyzico'dan değiştirilir. 0: sınır yok.
+     * Uygulama tarafındaki tek işlem üst sınırı. Test için varsayılan 1.000.000 TL olarak ayarlanmıştır.
+     * Bu değer iyzico hesabının kendi limitini yükseltmez; gerçek hesap limiti daha düşükse iyzico 5008 hatası döndürebilir.
+     * Ayarlar › Ödeme: iyzico üzerinden farklı bir değer girilebilir. 0: uygulama tarafında sınır yok.
      */
     public function maxAmount(App $app): float
     {
-        $v = trim((string) setting('pay.iyzico.max_amount', '100000'));
-        return $v === '' ? 100000.0 : max(0.0, (float) str_replace(',', '.', $v));
+        $v = trim((string) setting('pay.iyzico.max_amount', '1000000'));
+        return $v === '' ? 1000000.0 : max(0.0, (float) str_replace(',', '.', $v));
     }
 
     public const LIMIT_MESSAGE = 'Bu siparişin tutarı kartla tek seferde ödenebilecek üst sınırı (%s) aşıyor. Lütfen başka bir ödeme yöntemi seçin ya da siparişi birkaç parçaya bölün. Yardım için bize yazabilirsiniz.';
