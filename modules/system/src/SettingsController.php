@@ -58,6 +58,7 @@ final class SettingsController extends AdminController
         $s->set('system.bool_defaults_reviewed', '1');   // kutular artık varsayılanla görünüyordu: gözden geçirildi sayılır
         $this->app->cache()->flush();
         Activity::log('settings.update', 'settings', 0, ['keys' => $changed]);
+        $this->app->events()->dispatch('settings.saved', ['keys' => $changed]);
         return $this->redirect('/yonetim/ayarlar', 'Ayarlar kaydedildi.');
     }
 

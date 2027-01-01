@@ -39,11 +39,15 @@ final class SearchExperienceTest extends TestCase
     public function testSearchPageShowsCorrectedResults(): void
     {
         $this->seed();
-        $html = $this->request('GET', '/ara?q=kulaklik')->body;
+        // i ile ı farkı düzeltme gerektirmez: doğrudan bulunur
+        $direct = $this->request('GET', '/ara?q=kulaklik')->body;
+        $this->assertContains('Kablosuz Bluetooth Kulaklık', $direct);
+        $this->assertNotContains('search-note', $direct);
+        $html = $this->request('GET', '/ara?q=kulklik')->body;
         $this->assertContains('Kablosuz Bluetooth Kulaklık', $html);
         $this->assertContains('search-note', $html);
         $this->assertContains('kulaklık', substr($html, (int) strpos($html, 'search-note'), 600));
-        $exact = $this->request('GET', '/ara?q=kulaklik&tam=1')->body;
+        $exact = $this->request('GET', '/ara?q=kulklik&tam=1')->body;
         $this->assertNotContains('search-note', $exact, 'kullanıcı tam aramayı seçebilir');
         $sug = json_decode($this->request('GET', '/ara/oneri?q=telfon')->body, true);
         $this->assertSame('telefon', $sug['corrected'] ?? null);

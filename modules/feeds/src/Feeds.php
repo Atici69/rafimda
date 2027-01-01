@@ -878,6 +878,9 @@ final class Feeds implements VendorHandler
             if ($first === '' || mb_strtolower(trim((string) ($rule['from'] ?? ''))) !== $first) {
                 continue;
             }
+            if (!empty($rule['setting']) && setting((string) $rule['setting'], '1') !== '1') {
+                return -1;   // yönetim bu bölümü kapattı: aktarılmaz
+            }
             $id = $this->matcher()->byName((string) ($rule['to'] ?? ''));
             if (!$id) {
                 return 0;
@@ -890,6 +893,45 @@ final class Feeds implements VendorHandler
             return $this->matcher()->isLeaf($id) ? $id : 0;
         }
         return -1;
+    }
+
+    /**
+     * Ayara bağlı kuralların hedef kategorilerindeki ürünleri kapatır ya da geri açar.
+     * Kapatılanlar işaretlenir; açınca yalnızca bu yüzden kapananlar satışa döner. @return int etkilenen ürün
+     */
+    public function applySectionSwitch(string $settingKey): int
+    {
+        $db = $this->db();
+        if (!$db->tableExists('import_sources')) {
+            return 0;
+        }
+        $on = setting($settingKey, '1') === '1';
+        $now = $db->now();
+        $count = 0;
+        foreach ($db->all("SELECT id, vendor_id, options FROM import_sources WHERE options LIKE ?", ['%' . $settingKey . '%']) as $src) {
+            $o = json_decode((string) $src['options'], true) ?: [];
+            $cats = [];
+            foreach ((array) ($o['path_rules'] ?? []) as $rule) {
+                if (($rule['setting'] ?? '') === $settingKey && ($id = $this->matcher()->byName((string) ($rule['to'] ?? '')))) {
+                    array_push($cats, ...$this->app->container->get('catalog')->descendantIds($id));
+                }
+            }
+            if (!$cats) {
+                continue;
+            }
+            $in = implode(',', array_map('intval', array_unique($cats)));
+            $vid = (int) $src['vendor_id'];
+            if ($on) {
+                $count += $db->query("UPDATE products SET active = 1, updated_at = ? WHERE vendor_id = ? AND source_hidden = 1 AND vendor_paused = 0 AND vendor_archived = 0
+                    AND vacation_hidden = 0 AND approval_status = 'approved'", [$now, $vid])->rowCount();
+                $db->query('UPDATE products SET source_hidden = 0 WHERE vendor_id = ? AND source_hidden = 1', [$vid]);
+            } else {
+                $count += $db->query("UPDATE products SET active = 0, source_hidden = 1, updated_at = ? WHERE vendor_id = ? AND active = 1 AND category_id IN ($in)
+                    AND id IN (SELECT product_id FROM import_links WHERE source_id = ?)", [$now, $vid, (int) $src['id']])->rowCount();
+            }
+        }
+        $this->app->container->get('catalog')->flush();
+        return $count;
     }
 
     // ---------------------------------------------------------------- varyantlar
@@ -1051,8 +1093,10 @@ final class Feeds implements VendorHandler
             return [0, ''];
         }
         $db = $this->db();
-        $all = (int) $db->value('SELECT COUNT(*) FROM import_links WHERE source_id = ?', [$s['id']]);
-        $gone = $db->all('SELECT id, product_id, variant_id FROM import_links WHERE source_id = ? AND last_run_id != ?', [$s['id'], $run['id']]);
+        // yönetimin kapattığı bölümün ürünleri bilerek aktarılmadı: eksik sayılmaz
+        $hidden = ' AND product_id NOT IN (SELECT id FROM products WHERE source_hidden = 1)';
+        $all = (int) $db->value('SELECT COUNT(*) FROM import_links WHERE source_id = ?' . $hidden, [$s['id']]);
+        $gone = $db->all('SELECT id, product_id, variant_id FROM import_links WHERE source_id = ? AND last_run_id != ?' . $hidden, [$s['id'], $run['id']]);
         if (!$gone) {
             return [0, ''];
         }

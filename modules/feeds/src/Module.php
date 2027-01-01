@@ -45,8 +45,15 @@ final class Module extends BaseModule
         $ev->on('admin.settings.sections', function (array $sections) {
             $sections[] = ['title' => 'Satıcı ürün aktarımı', 'fields' => [
                 ['key' => 'feeds.max_items', 'label' => 'Bir dosyada en fazla ürün', 'type' => 'number', 'help' => 'Varsayılan: 50000. Sunucu yavaşsa düşürün.'],
+                ['key' => 'feeds.parts', 'label' => 'Aktarımlarda yedek parçalar', 'type' => 'bool', 'default' => '1',
+                    'help' => 'Kurallı mağaza aktarımlarının yedek parça bölümleri de alınır (kurulumla gelen mağazanın yedek parçaları dahil). Kapatırsanız bu parçalar satışa kapanır, açınca geri döner.'],
             ]];
             return $sections;
+        });
+        $ev->on('settings.saved', function (array $p) use ($app) {
+            if (in_array('feeds.parts', (array) ($p['keys'] ?? []), true)) {
+                $app->container->get('feeds')->applySectionSwitch('feeds.parts');
+            }
         });
     }
 
