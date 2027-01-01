@@ -65,6 +65,24 @@ final class Catalog
     }
 
     /** @return list<int> kategorinin kendisi + tüm alt kategorileri */
+    /** @var list<int>|null */
+    private ?array $partCats = null;
+
+    /** Adı "yedek parça" ya da "aksesuar" geçen kategoriler ve altları. @return list<int> */
+    public function partCategoryIds(): array
+    {
+        if ($this->partCats === null) {
+            $ids = [];
+            foreach ($this->db()->all('SELECT id, name FROM categories') as $c) {
+                if (preg_match('/yedek\s*parça|aksesuar/u', tr_lower((string) $c['name']))) {
+                    array_push($ids, ...$this->descendantIds((int) $c['id']));
+                }
+            }
+            $this->partCats = array_values(array_unique(array_map('intval', $ids)));
+        }
+        return $this->partCats;
+    }
+
     public function descendantIds(int $id): array
     {
         $all = $this->categories();
@@ -177,6 +195,7 @@ final class Catalog
     public function flush(): void
     {
         $this->categories = null;
+        $this->partCats = null;
         $this->app->cache()->flush('catalog.');
     }
 
@@ -203,7 +222,8 @@ final class Catalog
             foreach ($terms as $i => $term) {
                 // MySQL yerel hazırlanmış ifadelerde aynı adlı parametre tekrar kullanılamaz
                 $where[] = "(LOWER(p.name) LIKE :qa$i OR LOWER(p.sku) LIKE :qb$i OR p.barcode = :b$i OR LOWER(p.model) LIKE :qc$i)";
-                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+                // i ile ı aynı sayılır: "mioji" aranınca "MIOJI" (Türkçe küçük harfle "mıojı") da bulunur
+                $like = '%' . str_replace(['i', 'ı'], '_', str_replace(['%', '_'], ['\\%', '\\_'], $term)) . '%';
                 $p["qa$i"] = $p["qb$i"] = $p["qc$i"] = $like;
                 $p["b$i"] = $term;
             }
@@ -212,6 +232,10 @@ final class Catalog
             $ids = $this->descendantIds((int) $f['category']) ?: [0];
             $in = implode(',', array_map('intval', $ids));
             $where[] = "(p.category_id IN ($in) OR p.id IN (SELECT product_id FROM product_categories WHERE category_id IN ($in)))";
+        }
+        if (!empty($f['no_parts']) && ($parts = $this->partCategoryIds())) {
+            // genel vitrinler (ana sayfa) yedek parça ve aksesuarla dolmasın: binlerce parça asıl ürünlerin önüne geçmesin
+            $where[] = 'p.category_id NOT IN (' . implode(',', $parts) . ')';
         }
         if (!empty($f['exclude_categories'])) {
             $ex = implode(',', array_map('intval', (array) $f['exclude_categories']));

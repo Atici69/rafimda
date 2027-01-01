@@ -99,7 +99,15 @@ final class CategoryMatcher
      * Adı ya da yolunun sonu bu olan kategori: "Elbise" ya da "Kadın > Giyim > Elbise".
      * Birden çok uyarsa en alttaki (ürün konabilen) seçilir, o da birden çoksa ilki. 0: yok
      */
+    /** @var array<string, int> */
+    private array $byNameCache = [];
+
     public function byName(string $name): int
+    {
+        return $this->byNameCache[$name] ??= $this->findByName($name);
+    }
+
+    private function findByName(string $name): int
     {
         $want = array_map(fn($x) => mb_strtolower(trim($x)), explode('>', $name));
         $found = 0;

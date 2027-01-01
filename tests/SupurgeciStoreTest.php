@@ -7,7 +7,8 @@ use Sp\Core\App;
 
 /**
  * Süpürgeci, Rafımda'da bir satıcı mağazası: yalnızca robot ve dikey süpürgeler, Süpürgeci sitesindeki fiyatla,
- * Süpürgeci'nin ürün beslemesinden (/feed/urunler.xml, gerçek stok adediyle) günlük aktarılır. Yedek parça ve aksesuar aktarılmaz.
+ * Süpürgeci'nin ürün beslemesinden (/feed/urunler.xml, gerçek stok adediyle) günlük aktarılır. 1 Ocak 2027'den beri robot ve dikey süpürge
+ * yedek parçaları da gelir (yönetimden kapatılabilir); temizlik malzemeleri aktarılmaz.
  */
 final class SupurgeciStoreTest extends TestCase
 {
@@ -25,6 +26,7 @@ final class SupurgeciStoreTest extends TestCase
             $cat($n, $robot);
         }
         $cat('Dikey Süpürge', $ev);
+        $cat('Süpürge Yedek Parça', $cat('Süpürge', $ev));
         $app->container->get('catalog')->flush();
         return $app;
     }
@@ -62,38 +64,107 @@ final class SupurgeciStoreTest extends TestCase
         $this->assertSame(0, (int) $app->db()->value('SELECT COUNT(*) FROM products WHERE vendor_id = ?', [(int) $v['id']]));
     }
 
-    public function testOnlyRobotAndStickVacuumsAreImportedAtSitePrices(): void
+    public function testVacuumsAndSparePartsAreImportedAtSitePrices(): void
     {
         $app = $this->app();
+        $db = $app->db();
+        [$vid, $sid] = $this->source($app);
+        $res = $app->container->get('importer')->runNow($sid);
+
+        $rows = $db->all('SELECT p.name, p.price, p.compare_price, p.stock, p.active, p.approval_status, c.name AS cat FROM products p JOIN categories c ON c.id = p.category_id WHERE p.vendor_id = ? ORDER BY p.name', [$vid]);
+        $by = array_column($rows, null, 'name');
+        $this->assertSame(['Dikey Süpürge Filtre', 'Roborock H60 Dikey Süpürge', 'Roborock Q7 Max Robot Süpürge', 'Roborock S7 Ana Fırça', 'Roborock S8 Pro Robot Süpürge'], array_column($rows, 'name'));
+        $this->assertSame('Dikey Süpürge', $by['Roborock H60 Dikey Süpürge']['cat']);
+        $this->assertSame('İstasyonlu Robot Süpürge', $by['Roborock S8 Pro Robot Süpürge']['cat']);
+        $this->assertSame('Haritalamalı Robot Süpürge', $by['Roborock Q7 Max Robot Süpürge']['cat']);
+        // yedek parçalar kendi yedek parça kategorilerinde
+        $this->assertSame('Robot Süpürge Yedek Parça', $by['Roborock S7 Ana Fırça']['cat']);
+        $this->assertSame('Süpürge Yedek Parça', $by['Dikey Süpürge Filtre']['cat']);
+        // Süpürgeci'deki satış fiyatı aynen; indirimdeyse eski fiyat üstü çizili
+        $this->assertSame(14999.0, (float) $by['Roborock Q7 Max Robot Süpürge']['price']);
+        $this->assertSame(15999.0, (float) $by['Roborock Q7 Max Robot Süpürge']['compare_price']);
+        $this->assertSame(32999.0, (float) $by['Roborock S8 Pro Robot Süpürge']['price']);
+        $this->assertSame(249.9, (float) $by['Roborock S7 Ana Fırça']['price']);
+        $this->assertSame(6, (int) $by['Roborock H60 Dikey Süpürge']['stock']);
+        $this->assertSame(30, (int) $by['Roborock S7 Ana Fırça']['stock']);
+        foreach ($rows as $r) {
+            $this->assertSame('approved', $r['approval_status']);
+            $this->assertSame(1, (int) $r['active']);
+        }
+        $this->assertSame(0, (int) $db->value("SELECT COUNT(*) FROM products WHERE name LIKE '%Sıvısı%'"), 'temizlik malzemeleri aktarılmaz');
+        $this->assertSame(5, (int) $res['created']);
+        $this->assertSame(1, (int) $res['skipped']);
+        $this->assertSame(5, (int) $db->value("SELECT COUNT(*) FROM jobs WHERE type = 'importer.images'"));
+    }
+
+    public function testSparePartsCanBeSwitchedOffAndBackOn(): void
+    {
+        $app = $this->app();
+        $db = $app->db();
+        [$vid, $sid] = $this->source($app);
+        $app->container->get('importer')->runNow($sid);
+        $this->loginAsAdmin();
+        $active = fn() => array_column($db->all('SELECT name, active FROM products WHERE vendor_id = ? ORDER BY name', [$vid]), 'active', 'name');
+
+        // kapat: parçalar satışa kapanır, süpürgeler kalır
+        $this->request('POST', '/yonetim/ayarlar', ['feeds__max_items' => '50000']);
+        $this->assertSame('0', setting('feeds.parts'));
+        $a = $active();
+        $this->assertSame(0, (int) $a['Roborock S7 Ana Fırça']);
+        $this->assertSame(0, (int) $a['Dikey Süpürge Filtre']);
+        $this->assertSame(1, (int) $a['Roborock Q7 Max Robot Süpürge']);
+        // kapalıyken aktarım parçaları açmaz; süpürgelerin stok koruması bozulmaz
+        $app->container->get('importer')->runNow($sid);
+        $this->assertSame(0, (int) $active()['Roborock S7 Ana Fırça']);
+        // yönetimin elle kapattığı bir parça açınca da kapalı kalır
+        $db->update('products', ['source_hidden' => 0], ['name' => 'Dikey Süpürge Filtre']);
+
+        // aç: yalnızca bu yüzden kapananlar geri gelir
+        $this->request('POST', '/yonetim/ayarlar', ['feeds__max_items' => '50000', 'feeds__parts' => '1']);
+        $a = $active();
+        $this->assertSame(1, (int) $a['Roborock S7 Ana Fırça']);
+        $this->assertSame(0, (int) $a['Dikey Süpürge Filtre']);
+    }
+
+    public function testPartsDoNotCrowdHomeShowcases(): void
+    {
+        $app = $this->app();
+        [$vid, $sid] = $this->source($app);
+        $app->container->get('importer')->runNow($sid);
+        $db = $app->db();
+        foreach ($db->all('SELECT id FROM products WHERE vendor_id = ?', [$vid]) as $p) {
+            $f = $this->fakeImage();
+            $m = $app->container->get('media')->storeFile($f['tmp_name'], 'urun.png');
+            $app->container->get('catalog')->attachImage((int) $p['id'], (int) $m['id'], 'ürün');
+        }
+        // parçalar en yeni olsa da genel "yeni gelenler" vitrininde önce süpürgeler gelir
+        $db->query("UPDATE products SET created_at = '2030-01-01 00:00:00' WHERE name LIKE '%Fırça%' OR name LIKE '%Filtre%'");
+        $app->container->get('catalog')->flush();
+        $names = array_column($app->container->get('storefront')->products('yeni', 3), 'name');
+        sort($names);
+        $this->assertSame(['Roborock H60 Dikey Süpürge', 'Roborock Q7 Max Robot Süpürge', 'Roborock S8 Pro Robot Süpürge'], $names);
+        // vitrin doldurulamazsa parçalar da girer
+        $this->assertSame(5, count($app->container->get('storefront')->products('yeni', 10)));
+    }
+
+    public function testSearchTreatsDottedAndDotlessIAlike(): void
+    {
+        $app = $this->app();
+        $id = $app->container->get('catalog')->save(['name' => 'MIOJI Mio 8 Plus', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1]);
+        foreach (['mioji', 'MIOJI', 'mıojı', 'Mioji mio'] as $q) {
+            $this->assertSame([$id], array_map('intval', array_column($app->container->get('catalog')->query(['q' => $q])['rows'], 'id')), $q);
+        }
+    }
+
+    /** @return array{0: int, 1: int} */
+    private function source(App $app): array
+    {
         $db = $app->db();
         $vid = (int) $db->value("SELECT id FROM vendors WHERE slug = 'supurgeci'");
         $sid = (int) $db->value('SELECT id FROM import_sources WHERE vendor_id = ?', [$vid]);
         $body = $this->feed();
         $app->container->instance('importer.downloader', fn($u, $dest) => file_put_contents($dest, $body));
-        $res = $app->container->get('importer')->runNow($sid);
-
-        $rows = $db->all('SELECT p.name, p.price, p.compare_price, p.stock, p.active, p.approval_status, c.name AS cat FROM products p JOIN categories c ON c.id = p.category_id WHERE p.vendor_id = ? ORDER BY p.name', [$vid]);
-        $names = array_column($rows, 'name');
-        $this->assertSame(['Roborock H60 Dikey Süpürge', 'Roborock Q7 Max Robot Süpürge', 'Roborock S8 Pro Robot Süpürge'], $names);
-        $by = array_column($rows, null, 'name');
-        $this->assertSame('Dikey Süpürge', $by['Roborock H60 Dikey Süpürge']['cat']);
-        $this->assertSame('İstasyonlu Robot Süpürge', $by['Roborock S8 Pro Robot Süpürge']['cat']);
-        $this->assertSame('Haritalamalı Robot Süpürge', $by['Roborock Q7 Max Robot Süpürge']['cat']);
-        // Süpürgeci'deki satış fiyatı aynen; indirimdeyse eski fiyat üstü çizili
-        $this->assertSame(14999.0, (float) $by['Roborock Q7 Max Robot Süpürge']['price']);
-        $this->assertSame(15999.0, (float) $by['Roborock Q7 Max Robot Süpürge']['compare_price']);
-        $this->assertSame(32999.0, (float) $by['Roborock S8 Pro Robot Süpürge']['price']);
-        $this->assertSame(6, (int) $by['Roborock H60 Dikey Süpürge']['stock']);
-        // güvenilir mağaza: onay kuyruğuna düşmeden yayında
-        foreach ($rows as $r) {
-            $this->assertSame('approved', $r['approval_status']);
-            $this->assertSame(1, (int) $r['active']);
-        }
-        $this->assertSame(0, (int) $db->value("SELECT COUNT(*) FROM products WHERE name LIKE '%Fırça%' OR name LIKE '%Filtre%' OR name LIKE '%Sıvısı%'"));
-        $this->assertSame(3, (int) $res['created']);
-        $this->assertSame(3, (int) $res['skipped']);
-        // fotoğraflar kuyrukta
-        $this->assertSame(3, (int) $db->value("SELECT COUNT(*) FROM jobs WHERE type = 'importer.images'"));
+        return [$vid, $sid];
     }
 
     public function testAutoApproveIsAnAdminToggle(): void

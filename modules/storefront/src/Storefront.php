@@ -183,7 +183,17 @@ final class Storefront
         if (in_array($tab, ['cok-satan', 'kategori'], true) && !$this->hasSales()) {
             $f['sort'] = 'karisik';
         }
-        $pool = $this->catalog()->query($f + ['in_stock' => true, 'with_image' => true], 1, min(200, $limit * 8))['rows'];
+        // kategori seçilmemiş genel vitrinde yedek parça ve aksesuar en son gelir (yetmezse doldurur)
+        $noParts = empty($f['category']) && empty($f['ids']) ? ['no_parts' => true] : [];
+        $pool = $this->catalog()->query($f + $noParts + ['in_stock' => true, 'with_image' => true], 1, min(200, $limit * 8))['rows'];
+        if ($noParts && count($pool) < $limit) {
+            $ids = array_column($pool, 'id');
+            foreach ($this->catalog()->query($f + ['in_stock' => true, 'with_image' => true], 1, min(200, $limit * 8))['rows'] as $r) {
+                if (!in_array($r['id'], $ids, true)) {
+                    $pool[] = $r;
+                }
+            }
+        }
         if (count($pool) < $limit) {   // fotoğraflı ürün azsa fotoğrafsızlar da girsin
             $ids = array_column($pool, 'id');
             foreach ($this->catalog()->query($f + ['in_stock' => true], 1, min(200, $limit * 8))['rows'] as $r) {
