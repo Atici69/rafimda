@@ -742,3 +742,13 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .qa-topics{margin-bottom:10px}
 .module-page h1{font-size:1.4rem;margin:6px 0 12px}
 @media (max-width:768px){.rv-row,.qa-row{grid-auto-columns:minmax(240px,82vw)}}
+/* ürün açıklaması şablonu */
+.pd-tpl{display:grid;gap:22px}
+.pd-tpl-sec h3{font-size:1.05rem;margin:0 0 10px;color:#0b1f3a;padding-bottom:6px;border-bottom:2px solid #ff7a00;display:inline-block}
+.pd-tpl-hl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pd-tpl-hl li{background:#f3f7fc;border:1px solid #e3e9f1;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.pd-tpl-hl span{font-size:.8rem;color:#5b6b82}.pd-tpl-hl strong{color:#0b1f3a}
+.pd-tpl-about{max-width:80ch;color:#24324a;line-height:1.65}
+.pd-tpl-box{background:#fff7ec;border-radius:12px;padding:10px 14px;margin:0}
+.pd-tpl-war{margin:0;padding-left:18px;display:grid;gap:4px}
+.pd-tpl-note{margin:0;color:#5b6b82;font-size:.9rem;border-top:1px solid #e3e9f1;padding-top:10px}

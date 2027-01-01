@@ -47,6 +47,10 @@ $ld = (array) app()->events()->filter('storefront.product_ld', $ld, ['product' =
 $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['product' => $p]);
 // sekmelerin üstündeki bölümler (ör. ürün değerlendirmeleri); modüller kendi kaçışladığı HTML'i verir
 $productSections = (array) app()->events()->filter('storefront.product_sections', [], ['product' => $p]);
+// açıklama şablonu: bütün ürünler aynı düzende; kapalıysa açıklama olduğu gibi. Garanti yalnızca bilinen kaynaktan.
+$descTpl = app()->container->has('catalog.description') ? app()->container->get('catalog.description') : null;
+$descHtml = $descTpl ? $descTpl->render($p) : null;
+$warrantyText = $descTpl ? $descTpl->warrantyText($p) : ((int) $p['warranty_months'] > 0 ? (int) $p['warranty_months'] . ' ay' : '');
 ?>
 <?php $this->start('head') ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php $this->stop() ?>
 <div class="container">
@@ -83,7 +87,7 @@ $productSections = (array) app()->events()->filter('storefront.product_sections'
                 <span>Stok kodu: <b><?= e($p['sku']) ?></b></span>
                 <?php if ($p['model']): ?><span>Model: <b><?= e($p['model']) ?></b></span><?php endif; ?>
                 <span>Durum: <b><?= e(Catalog::CONDITIONS[$p['item_condition']] ?? 'Sıfır') ?></b></span>
-                <?php if ((int) $p['warranty_months'] > 0): ?><span>Garanti: <b><?= (int) $p['warranty_months'] ?> ay</b></span><?php endif; ?>
+                <?php if ($warrantyText !== ''): ?><span>Garanti: <b><?= e(mb_strimwidth($warrantyText, 0, 40, '…')) ?></b></span><?php endif; ?>
             </div>
             <?php if ($p['short_description']): ?><p class="muted" style="margin:14px 0 0"><?= e($p['short_description']) ?></p><?php endif; ?>
 
@@ -155,7 +159,7 @@ $productSections = (array) app()->events()->filter('storefront.product_sections'
             <div class="assure">
                 <div><span class="ti"><?= ic('swap', 20) ?></span><span><strong>Rafımda güvencesi</strong>Ödemen ürün ulaşana kadar güvende</span></div>
                 <div><span class="ti"><?= ic('truck', 20) ?></span><span><strong><?= $free > 0 ? e(number_format($free, 0, ',', '.')) . ' TL üzeri kargo bedava' : 'Hızlı kargo' ?></strong>Kargo takip numarası e-postanda</span></div>
-                <div><span class="ti"><?= ic('shield', 20) ?></span><span><strong><?= (int) $p['warranty_months'] > 0 ? (int) $p['warranty_months'] . ' ay garanti' : 'Faturalı ürün' ?></strong>Faturalı ve belgeli</span></div>
+                <div><span class="ti"><?= ic('shield', 20) ?></span><span><strong><?= $warrantyText !== '' && preg_match('/^\d+ ay$/', $warrantyText) ? e($warrantyText) . ' garanti' : ($warrantyText !== '' ? 'Garantili ürün' : 'Faturalı ürün') ?></strong>Faturalı ve belgeli</span></div>
                 <div><span class="ti"><?= ic('lock', 20) ?></span><span><strong>Güvenli ödeme</strong><?= $exchangeDays ?> gün içinde iade hakkı</span></div>
             </div>
         </div>
@@ -165,14 +169,14 @@ $productSections = (array) app()->events()->filter('storefront.product_sections'
     <section class="pd-tabs" data-tabs>
         <nav role="tablist">
             <button type="button" class="is-active" data-tab="t-desc" role="tab">Ürün açıklaması</button>
-            <?php if ($p['specs']): ?><button type="button" data-tab="t-specs" role="tab">Teknik özellikler</button><?php endif; ?>
+            <?php if ($p['specs'] && $descHtml === null): ?><button type="button" data-tab="t-specs" role="tab">Teknik özellikler</button><?php endif; ?>
             <button type="button" data-tab="t-ship" role="tab">Kargo ve iade</button>
             <?php foreach ($extraTabs as $tab): ?><button type="button" data-tab="<?= e($tab['id']) ?>" role="tab"><?= e($tab['label']) ?><?php if (!empty($tab['badge'])): ?> <span class="qa-count"><?= (int) $tab['badge'] ?></span><?php endif; ?></button><?php endforeach; ?>
         </nav>
         <div class="tab-panel is-active" id="t-desc" role="tabpanel">
-            <?= trim(strip_tags((string) $p['description'])) !== '' ? clean_html((string) $p['description']) : '<p class="muted">Bu ürün için ayrıntılı açıklama hazırlanıyor. Sorunuzu WhatsApp hattımıza yazabilirsiniz.</p>' ?>
+            <?= $descHtml !== null && trim(strip_tags($descHtml)) !== '' ? $descHtml : (trim(strip_tags((string) $p['description'])) !== '' ? clean_html((string) $p['description']) : '<p class="muted">Bu ürün için ayrıntılı açıklama hazırlanıyor. Sorunuzu satıcıya Soru &amp; Cevap sekmesinden sorabilirsiniz.</p>') ?>
         </div>
-        <?php if ($p['specs'] || trim((string) ($p['barcode'] ?? '')) !== ''): ?>
+        <?php if ($descHtml === null && ($p['specs'] || trim((string) ($p['barcode'] ?? '')) !== '')): ?>
             <div class="tab-panel" id="t-specs" role="tabpanel">
                 <table class="specs"><tbody><?php foreach ($p['specs'] as $s): ?><tr><th><?= e($s['k']) ?></th><td><?= e($s['v']) ?></td></tr><?php endforeach; ?>
                     <?php if (trim((string) ($p['barcode'] ?? '')) !== ''): ?><tr><th>Barkod</th><td><?= e((string) $p['barcode']) ?></td></tr><?php endif; ?></tbody></table>
