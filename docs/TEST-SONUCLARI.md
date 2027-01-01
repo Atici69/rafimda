@@ -4,16 +4,22 @@ Tarih: 29 Aralık 2026. Bu belgede yalnızca gerçekten çalıştırılan deneme
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (423 test). Son tur `aktarim-baslat` dalının 1df196b commit'inde koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (443 test). Son tur ana dalın f931352 commit'inde (1 Ocak 2027) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 423 geçti, 0 başarısız | 97 sn |
-| 8.3.6 | MariaDB 10.11.14 | 423 geçti, 0 başarısız | 411 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 423 geçti, 0 başarısız | 109 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 423 geçti, 0 başarısız | 397 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 423 geçti, 0 başarısız | 104 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 423 geçti, 0 başarısız | 443 sn |
+| 8.3.6 | SQLite (bellekte) | 443 geçti, 0 başarısız | 82 sn |
+| 8.3.6 | MariaDB 10.11.14 | 443 geçti, 0 başarısız | 341 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 443 geçti, 0 başarısız | 85 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 443 geçti, 0 başarısız | 346 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 443 geçti, 0 başarısız | 84 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 443 geçti, 0 başarısız | 341 sn |
+
+1 Ocak 2027 eklenen testler: satıcı paneli ürün analizi ve veri ayrımı, yönetimde satıcı/kategori kırılımı (SellerAnalyticsTest, 3); yönetimden satıcı ekleme,
+sözleşme onayı, tamamen silme ve açık iş varken engelleme (VendorAdminManageTest, 3); Rafi hazır soruları ve yönetimden düzenleme (RafiTest, +2);
+mağaza sayfası sekmeleri, mağaza içi arama, satıcının tasarımı, site dışı bağlantı ve başka satıcının ürünü engeli, yönetimin görsel kaldırması
+(StoreDesignTest, 3); değerlendirme bölümü, faydalı oyu, hangi satıcıdan alındığı, konulu soru-cevap, Gemini özeti (ad gönderilmemesi, 429'da durma,
+anahtarsız gizlenme) (ReviewsQaSectionTest, 6). Gemini ve SMS gibi dış servisler testlerde sahte sunucuyla denendi; gerçek Gemini hesabıyla denenmedi.
 
 30 Aralık eklenen testler: satıcı aktarımını yönetimden ve satıcı panelinden cron beklemeden başlatma, sayfa açıkken ilerletme, kaynak sitenin
 bot doğrulama sayfası döndürmesinde Türkçe açıklama (tests/FeedStartTest.php, 4 test). Canlı kurulumda (rafimda.com.tr) cron eklendikten sonra

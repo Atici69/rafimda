@@ -691,8 +691,8 @@ a.btn-primary,a.btn-navy,a.btn-wa{color:#fff;text-decoration:none}
 .rafi-me{align-self:flex-end;background:var(--sky)}
 .rafi-item{display:flex;align-items:center;gap:8px;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid #e3e9f1}.rafi-item img{border-radius:6px;object-fit:cover}.rafi-item span{flex:1}
 .rafi-form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e3e9f1}.rafi-form input{flex:1;min-width:0;min-height:44px}.rafi-form .btn{flex:none}
-.rafi-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid #e3e9f1}.rafi-chip{min-height:36px;padding:6px 12px;border:1px solid #cfdcec;border-radius:999px;background:#f3f7fc;color:#0b1f3a;font:inherit;font-size:.85rem;cursor:pointer}.rafi-chip:hover,.rafi-chip:focus-visible{background:#e6effa;border-color:#1f5fbf}
-@media (max-width:768px){.rafi{bottom:calc(var(--bnav-h,0px) + 12px)}}
+.rafi-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 12px;border-top:1px solid #e3e9f1;scrollbar-width:thin}.rafi-chip{flex:none;white-space:nowrap}.rafi-chip{min-height:36px;padding:6px 12px;border:1px solid #cfdcec;border-radius:999px;background:#f3f7fc;color:#0b1f3a;font:inherit;font-size:.85rem;cursor:pointer}.rafi-chip:hover,.rafi-chip:focus-visible{background:#e6effa;border-color:#1f5fbf}
+@media (max-width:768px){.rafi{bottom:calc(var(--bnav-h,0px) + 12px + env(safe-area-inset-bottom))}body:has(.sticky-buy) .rafi{bottom:calc(var(--bnav-h,0px) + 84px + env(safe-area-inset-bottom))}body:has(#cookie-bar:not([hidden])) .rafi{display:none}}
 /* mağaza sayfası: üst bant, sekmeler, yatay ürün sıraları */
 .store-band{background:var(--band-bg,#0b1f3a);color:var(--band-fg,#fff);border-radius:16px;padding:18px 20px;margin:8px 0 0}
 .store-band-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
