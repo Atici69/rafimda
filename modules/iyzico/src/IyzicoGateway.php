@@ -111,7 +111,8 @@ final class IyzicoGateway implements Gateway
         }
         $app->logger()->log('error', 'iyzico ödeme başlatılamadı', ['order' => $order['number'], 'code' => $res['errorCode'] ?? '', 'message' => $res['errorMessage'] ?? ''], 'payment');
         if ((string) ($res['errorCode'] ?? '') === '5008') {   // iyzico hesabının tek ödeme sınırı
-            return PaymentStart::failed(sprintf(self::LIMIT_MESSAGE, money($max > 0 ? $max : 100000.0)));
+            // sınırı iyzico hesabı koyar (hata metni 100.000 TL diyor); Ayarlar'daki uygulama sınırından düşük olabilir
+            return PaymentStart::failed(sprintf(self::LIMIT_MESSAGE, money(100000.0)));
         }
         return PaymentStart::failed('Ödeme sayfası açılamadı' . (!empty($res['errorMessage']) ? ': ' . $res['errorMessage'] : '') . '. Lütfen tekrar deneyin.');
     }

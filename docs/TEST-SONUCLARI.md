@@ -4,16 +4,16 @@ Tarih: 29 Aralık 2026. Bu belgede yalnızca gerçekten çalıştırılan deneme
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (443 test). Son tur ana dalın f931352 commit'inde (1 Ocak 2027) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (454 test). Son tur ana dalın a6b58dc commit'inde (1 Ocak 2027) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 443 geçti, 0 başarısız | 82 sn |
-| 8.3.6 | MariaDB 10.11.14 | 443 geçti, 0 başarısız | 341 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 443 geçti, 0 başarısız | 85 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 443 geçti, 0 başarısız | 346 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 443 geçti, 0 başarısız | 84 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 443 geçti, 0 başarısız | 341 sn |
+| 8.3.6 | SQLite (bellekte) | 454 geçti, 0 başarısız | 99 sn |
+| 8.3.6 | MariaDB 10.11.14 | 454 geçti, 0 başarısız | 402 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 454 geçti, 0 başarısız | 80 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 454 geçti, 0 başarısız | 300 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 454 geçti, 0 başarısız | 114 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 454 geçti, 0 başarısız | 274 sn |
 
 1 Ocak 2027 eklenen testler: satıcı paneli ürün analizi ve veri ayrımı, yönetimde satıcı/kategori kırılımı (SellerAnalyticsTest, 3); yönetimden satıcı ekleme,
 sözleşme onayı, tamamen silme ve açık iş varken engelleme (VendorAdminManageTest, 3); Rafi hazır soruları ve yönetimden düzenleme (RafiTest, +2);
@@ -97,6 +97,8 @@ Ortam: Docker'da Ubuntu 22.04, Apache 2.4 + mod_php 8.1.2, MariaDB 10.11.14. Nat
 
 | 29 Aralık gece turu: rafimda.com.tr'deki sürümün zip'i (SHA-256 3072b67c…) kuruldu, satıcı başvurusu eklendi, son zip üstüne açıldı | İlk istekte güncellendi (vitrin modülü 1.12 → 1.17, vitrin 1.5 → 1.7); ücretli vitrin tabloları ve ana sayfa bandı geldi, boş olan slider yerlerine tanıtım görselleri eklendi, satıcılar korundu |
 | 29 Aralık gece turu: güncellenmiş sitede yönetim paneli gezildi | 2.013 sayfa, hatalı sayfa yok |
+| 1 Ocak akşam turu: 1 Ocak sabah zip'i (SHA-256 e2e5dec1…) kuruldu, örnek ürün ve fırsat eklendi, yeni zip üstüne açıldı | İlk istekte yedek alındı, site açıldı; ürünler korundu, ürün sayfası açıklama şablonuyla, fırsat şeridinde kopya kartlar tıklanır |
+| 1 Ocak akşam turu: güncellenmiş sitede gezinti | Yönetim 600 sayfa, satıcı paneli 62 sayfa, hatalı sayfa yok |
 
 Geri alma son turda yeniden denenmedi; yöntem (eski dosyalar ve kendiliğinden alınan yedek) yukarıdaki turda denendi ve değişmedi.
 
