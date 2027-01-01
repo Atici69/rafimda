@@ -31,7 +31,14 @@ final class AutoUpgrade
     public static function run(App $app, string $root): ?Response
     {
         $release = self::release($root);
-        if ($release === '' || !$app->installed() || $app->settings()->get('system.release') === $release) {
+        if ($release === '' || !$app->installed()) {
+            return null;
+        }
+        if ($app->settings()->get('system.release') === $release) {
+            // güncelleme yapılmış ama sunucu önbelleği hâlâ eski dosyaları çalıştırıyorsa yenile (sonraki istek yeni kodla gelir)
+            if (\Sp\Core\Support\Opcache::stale($root, $release)) {
+                \Sp\Core\Support\Opcache::refresh($root);
+            }
             return null;
         }
         $lock = $root . '/storage/tmp/upgrade.lock';
@@ -55,6 +62,7 @@ final class AutoUpgrade
             $r = Installer::upgrade($app);
             $app->settings()->set('system.release', $release);
             $app->logger()->info('Sürüm güncellendi', ['release' => $release, 'core' => $r['core'], 'modules' => $r['modules']], 'upgrade');
+            \Sp\Core\Support\Opcache::refresh($root);   // değişen PHP dosyaları bir sonraki istekte yeni hâliyle çalışsın
             return null;
         } finally {
             fclose($fh);

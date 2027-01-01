@@ -165,6 +165,40 @@ final class DescriptionTemplateTest extends TestCase
         $this->assertSame(['Sistem' => 'Torbasız', 'Özel Nitelikler' => 'Kolay Temizleme, Max: 60 dBA', 'İşletim tipi' => 'Güç Adaptörü / Batarya',
             'Ağırlık (Üreticiye Göre)' => '3.2 kg', 'Ağırlık' => '3.2', 'Üretim Yeri' => 'Fransa'], array_column($pairs, 'v', 'k'));
 
+        // canlıdaki PHILIPS metni (1 Oca 2027): tek büyük harfli birim ("0.4 LMaksimum") ve noktayla birleşen sonraki özellik ("başlığı. Paspas İşlevi")
+        $philips = \Sp\Modules\Catalog\DescriptionTemplate::parse('Teknik ÖzelliklerÜrün TipiŞarjlı Dikey SüpürgeMaksimum güç21.6Ses Seviyesi80Aralık99Elektrikli süpürge türüDikey süpürgeFiltre tipiPowercyclone 7Yıkanabilir filtreEvetToz torbası kapasitesi0.4Toz haznesi0.4 LMaksimum toz haznesi hacmi0.4Evcil Hayvan FırçasıHayırIslak/kuru emme fonksiyonuHayırSabit aksesuarlarEvetTank sayısı0Özel Nitelikler180 derecelik emiş başlığı. Paspas İşleviHayırİşletim tipiPilGiriş Voltajı21.6Maksimum batarya süresi40 dkŞarj Süresi5 SaatAkıllı Ev AlanıAdaptörGüç kablosunun uzunluğu40Ürün Genişlik77.2Ürün Yükseklik17Ürün Derinlik37Renk (Üreticiye Göre)LacivertAğırlık (Üreticiye Göre)2.4 kgAğırlık2.48Kutu İçeriğiBaşlık, Hortum, Ana GövdeÜretici Garantisi2 Yıl Resmi Üretici GarantiliÜretim YeriÇin')['pairs'];
+        $pv = array_column($philips, 'v', 'k');
+        $this->assertSame(31, count($philips));
+        $this->assertSame('0.4 L', $pv['Toz haznesi']);
+        $this->assertSame('0.4', $pv['Maksimum toz haznesi hacmi']);
+        $this->assertSame('180 derecelik emiş başlığı.', $pv['Özel Nitelikler']);
+        $this->assertSame('Hayır', $pv['Paspas İşlevi']);
+        $this->assertSame('Başlık, Hortum, Ana Gövde', $pv['Kutu İçeriği']);
+        $this->assertSame('Çin', $pv['Üretim Yeri']);
+
+        // canlı beslemeden: soru işaretinden sonraki sınır ("CE sertifikalı mı?Evet")
+        $s9 = array_column(\Sp\Modules\Catalog\DescriptionTemplate::parse('Teknik ÖzelliklerÜrün TipiRobot SüpürgeSistemİstasyonluMaksimum güç45Ses Seviyesi65Temizleme süresi (m²/dak.)446/250Filtre tipiHepaYıkanabilir filtreEvetToz haznesiEvetEvcil Hayvan FırçasıHayırEkranUygulamaŞarj göstergesiEvetToz Torbası doluluk seviyesiEvetFiltre değişim göstergesiEvetLazer navigasyonEvetEngel algılamaEvetPlanlanmış temizlikEvetSistematik temizlikEvetToz istasyonuEvetLeke temizliğiEvetWİFİEvetUygulama ile uyumluEvetZaman/hafta programlamaEvetIslak/kuru emme fonksiyonuEvetPaspas İşleviEvetOda algılamaEvetYüzey sensörüEvetKir sensörüHayırGüç ayarlamaEvetŞarj tabanıEvetOtomatik şarjEvetBatarya TipiLityumMaksimum batarya süresi5200Şarj Süresi4.5 saatÜrün CE sertifikalı mı?EvetUygulama alanıParke ZeminÜrün Genişlik353Ürün Yükseklik99Ürün Derinlik353Ağırlık (Üreticiye Göre)4.78 kgRenk (Üreticiye Göre)Beyaz')['pairs'], 'v', 'k');
+        $this->assertSame(40, count($s9));
+        $this->assertSame('Evet', $s9['Ürün CE sertifikalı mı?']);
+        $this->assertSame('Parke Zemin', $s9['Uygulama alanı']);
+        $this->assertSame('Beyaz', $s9['Renk (Üreticiye Göre)']);
+
+        // köşeli ayraçları silinmiş paragraf ve başlık etiketleri ("…yaratır./ph2Güçlü Emiş…/h2pCihazın…")
+        $qc = \Sp\Modules\Catalog\DescriptionTemplate::parse('pRoborock Qrevo C Pro istasyonlu robot süpürge, süpürme ve paspaslama işlemlerini birlikte yaparak günlük temizlik sürecini otomatik hale getirir. Yoğun yaşam temposuna sahip kullanıcılar için geliştirilen model, istasyonu sayesinde minimum bakım ihtiyacı yaratır./ph2Güçlü Emiş Performansıyla Derinlemesine Temizlik Yapın/h2pCihazın 60 W motor gücü, halı ve sert zeminlerde etkili temizlik performansı yaratır. 64 dB(A) ses seviyesi ise daha sessiz kullanım avantajı verir./pp2.5 litrelik toz haznesi ve otomatik boşaltma istasyonu bulunan model, manuel müdahale ihtiyacını azaltır./ph2Akıllı Navigasyon Sistemleriyle Kontrolü Kolaylaştırın/h2pWi-Fi bağlantısı ve mobil uygulama desteği bulunan cihaz, uzaktan yönetilebilir./ppÇok yönlü sensör sistemiyle mobilya altları gibi ulaşılması zor alanlar da temizlenebilir. /p');
+        $this->assertSame([], $qc['pairs']);
+        $this->assertContains('<p>Roborock Qrevo C Pro istasyonlu', $qc['prose']);
+        $this->assertContains('yaratır.</p><h2>Güçlü Emiş Performansıyla Derinlemesine Temizlik Yapın</h2><p>Cihazın 60 W', $qc['prose']);
+        $this->assertContains('<p>2.5 litrelik toz haznesi', $qc['prose']);
+        $this->assertNotContains('/ph2', $qc['prose']);
+        $this->assertNotContains('pRoborock', $qc['prose']);
+        // eğik çizgili gerçek yazılar bozulmaz
+        $this->assertContains('m²/dak. ve Zaman/hafta', \Sp\Modules\Catalog\DescriptionTemplate::parse('<p>Süre m²/dak. ve Zaman/hafta programlama vardır.</p>')['prose']);
+
+        // tire ile sıralanmış maddeler listeye döner
+        $rd = \Sp\Modules\Catalog\DescriptionTemplate::parse('Süpürgeci RD1 Islak-Kuru Dikey Süpürge Islak kuru sert zeminlerdeki tüm su ve kiri temizler, süpürür ve siler. Evinizin herzaman temiz ve yerlerinizin pürüzsüz olmasını sağlar. Ürün Özellikleri - 2 Yıl Resmi Türkiye Garantili. - Ürün kutu ağırlığı : 6,3 kg - Ürün ağırlığı : 4,3 kg - Kablosuz kullanım özelliği. - Hem ıslak hem kuru temizleme özelliği. - 720 ml kirli su hazne kapasitesi.')['prose'];
+        $this->assertContains('olmasını sağlar.</p><p><strong>Ürün Özellikleri</strong></p><ul><li>2 Yıl Resmi Türkiye Garantili</li><li>Ürün kutu ağırlığı: 6,3 kg</li>', $rd);
+        $this->assertContains('Islak-Kuru', $rd);
+
         // düz yazıya dokunulmaz, yalnız boşluk ve noktalama düzelir
         $prose = '<p>iRobot Roomba ile evinizi temizleyin .Güçlü emiş sağlar,sessiz çalışır.LED ekranı vardır. Akıllı haritalama yapar.</p>';
         $id2 = $app->container->get('catalog')->save(['name' => 'Robot Süpürge', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1, 'description' => $prose]);

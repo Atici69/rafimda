@@ -104,7 +104,8 @@ final class FeedController extends Controller
             $cid = (int) $p['category_id'];
             $typeCache[$cid] ??= implode(' > ', array_map(fn($c) => (string) $c['name'], $catalog->categoryPath($cid)));
             $barcode = preg_replace('/\D/', '', (string) $p['barcode']) ?? '';
-            $desc = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['<br', '</p>', '</li>'], [' <br', ' </p>', ' </li>'], (string) ($p['description'] ?: $p['short_description']))), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+            // bitişik özellik metinleri ve köşeli ayraçları silinmiş etiketler ayrılmış olarak ("Ad: değer; ...")
+            $desc = \Sp\Modules\Catalog\DescriptionTemplate::plainText((string) ($p['description'] ?: $p['short_description']));
             $price = Catalog::price($p);
             $out[] = array_merge($p, [
                 'url' => Catalog::productUrl($p), 'images' => $imgs, 'type' => $typeCache[$cid], 'price' => $price, 'compare' => Catalog::comparePrice($p),
