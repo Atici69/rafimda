@@ -135,8 +135,8 @@ document.querySelectorAll('[data-panel-search]').forEach((form) => {
   });
 });
 
-// Aramadan gelinen ayar kutusu: sayfada kaydırılır ve kısa süre vurgulanır
-(() => {
+// Aramadan gelinen ayar kutusu: sayfada kaydırılır ve kısa süre vurgulanır (tarayıcının kendi çapa atlamasından sonra)
+window.addEventListener('load', () => setTimeout(() => {
   const h = decodeURIComponent(window.location.hash || '');
   if (!h.startsWith('#ayar-')) return;
   const el = document.getElementById(h.slice(1));
@@ -145,5 +145,5 @@ document.querySelectorAll('[data-panel-search]').forEach((form) => {
   el.classList.add('is-found');
   el.scrollIntoView({ block: 'center' });
   el.querySelector('input,select,textarea')?.focus({ preventScroll: true });
-  setTimeout(() => el.classList.remove('is-found'), 4000);
-})();
+  setTimeout(() => el.classList.remove('is-found'), 5000);
+}, 60));
