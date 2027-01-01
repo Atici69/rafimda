@@ -97,4 +97,47 @@ final class DescriptionTemplateTest extends TestCase
         $this->assertNotContains('pd-tpl', $off, 'şablon kapalıyken açıklama olduğu gibi');
         $this->assertContains('Üretici Garantisi', $off);
     }
+
+    /** Canlıdaki hata (1 Oca 2027, FANTOM Hamarat P 1500): etiketleri silinmiş bitişik özellik metni "Ürün hakkında"da tek satır görünüyordu. */
+    public function testGluedSpecTextIsSplitIntoTable(): void
+    {
+        $app = $this->app();
+        $db = $app->db();
+        $glued = 'Teknik ÖzelliklerÜrün TipiDikey SüpürgeMaksimum güç500Ses Seviyesi75Filtre tipiToz HazneliMaksimum toz haznesi hacmi1Ürün Genişlik0'
+            . 'Şarj göstergesiHayırincl. HandstickHayırFrekans50 Hz / 60Renk (Üreticiye Göre)SiyahAğırlık3.0Kutu İçeriğiDikey Süpürge';
+        $id = $app->container->get('catalog')->save(['name' => 'FANTOM Hamarat P 1500 Elektrikli Dikey Süpürge Siyah', 'price' => 3325.9, 'stock' => 3, 'track_stock' => 1, 'active' => 1,
+            'barcode' => '8683684380174', 'description' => $glued]);
+        $b = $this->request('GET', $this->url($app, $id))->body;
+        $this->assertNotContains('ÖzelliklerÜrün', $b, 'bitişik metin sayfada kalmaz (arama motoru bilgisi dahil)');
+        $this->assertContains('"description":"Ürün Tipi: Dikey Süpürge; Maksimum güç: 500;', $b);
+        $this->assertNotContains('pd-tpl-about', $b, 'özellik metni "Ürün hakkında" yazısı olarak gösterilmez');
+        foreach (['<th>Ürün Tipi</th><td>Dikey Süpürge</td>', '<th>Maksimum güç</th><td>500</td>', '<th>Ses Seviyesi</th><td>75</td>', '<th>Filtre tipi</th><td>Toz Hazneli</td>',
+            '<th>incl. Handstick</th><td>Hayır</td>', '<th>Frekans</th><td>50 Hz / 60</td>', '<th>Ağırlık</th><td>3.0</td>'] as $row) {
+            $this->assertContains($row, $b);
+        }
+        $this->assertContains('<p class="pd-tpl-box">Dikey Süpürge</p>', $b, 'kutu içeriği kendi bölümünde');
+        $this->assertNotContains('Ürün Genişlik', $b, 'kaynakta 0 yazan (bilgi yok) değer gösterilmez');
+        $this->assertNotContains('500 W', $b, 'birim uydurulmaz');
+        $this->assertSame($glued, (string) $db->value('SELECT description FROM products WHERE id = ?', [$id]), 'saklı açıklama değişmez');
+
+        // düz yazıya dokunulmaz, yalnız boşluk ve noktalama düzelir
+        $prose = '<p>iRobot Roomba ile evinizi temizleyin .Güçlü emiş sağlar,sessiz çalışır.LED ekranı vardır. Akıllı haritalama yapar.</p>';
+        $id2 = $app->container->get('catalog')->save(['name' => 'Robot Süpürge', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1, 'description' => $prose]);
+        $b2 = $this->request('GET', $this->url($app, $id2))->body;
+        $this->assertContains('iRobot Roomba ile evinizi temizleyin. Güçlü emiş sağlar, sessiz çalışır. LED ekranı vardır.', $b2);
+
+        // <dl> özellik listesi de tabloya gelir
+        $id3 = $app->container->get('catalog')->save(['name' => 'Dikey', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1,
+            'description' => '<dl><dt>Ürün Tipi</dt><dd>Dikey Süpürge</dd><dt>Renk</dt><dd>Siyah</dd></dl>']);
+        // kayıtta da bitişmez: özellik listesi tabloya döner (bitişik metnin kaynağı buydu)
+        $this->assertContains('<table><tbody><tr><td>Ürün Tipi</td>', (string) $db->value('SELECT description FROM products WHERE id = ?', [$id3]));
+        $this->assertContains('<th>Renk</th><td>Siyah</td>', $this->request('GET', $this->url($app, $id3))->body);
+
+        // yönetimde kaç üründe ayrıldığı görünür
+        $this->loginAsAdmin();
+        $admin = $this->request('GET', '/yonetim/urun-aciklama-sablonu')->body;
+        $this->assertContains('Bitişik yazılmış özellik metinleri', $admin);
+        $this->assertContains('<strong>1</strong> üründe ayrıldı', $admin);
+        $this->assertContains('FANTOM Hamarat P 1500', $admin);
+    }
 }

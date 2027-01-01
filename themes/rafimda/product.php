@@ -26,7 +26,7 @@ $variantJson = array_map(fn($v) => ['id' => (int) $v['id'], 'options' => $v['opt
     'price_text' => money(Catalog::price($p, $v)), 'old_text' => Catalog::comparePrice($p, $v) ? money(Catalog::comparePrice($p, $v)) : ''], $variants);
 $ld = [
     '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'], 'sku' => $p['sku'],
-    'description' => mb_substr(trim(strip_tags((string) ($p['short_description'] ?: $p['description']))) ?: $description, 0, 500), 'url' => Catalog::productUrl($p), 'mpn' => $p['sku'],
+    'description' => mb_substr(trim($p['short_description'] ? strip_tags((string) $p['short_description']) : \Sp\Modules\Catalog\DescriptionTemplate::plainText((string) $p['description'])) ?: $description, 0, 500), 'url' => Catalog::productUrl($p), 'mpn' => $p['sku'],
     'image' => array_map(fn($i) => $store->img($i['path'], 'large'), array_slice($p['images'], 0, 5)),
     'offers' => ['@type' => 'Offer', 'url' => Catalog::productUrl($p), 'priceCurrency' => 'TRY', 'price' => number_format((float) $p['price'], 2, '.', ''),
         'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',

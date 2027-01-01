@@ -78,9 +78,127 @@ final class DescriptionTemplate
             }
             return $kept !== '' ? '<table>' . $kept . '</table>' : '';
         }, $html);
+        // <dl><dt>Ad</dt><dd>değer</dd></dl> biçimindeki özellik listeleri
+        $prose = (string) preg_replace_callback('~<dl\b[^>]*>(.*?)</dl>~is', function ($m) use (&$pairs) {
+            preg_match_all('~<dt\b[^>]*>(.*?)</dt>\s*<dd\b[^>]*>(.*?)</dd>~is', $m[1], $dl, PREG_SET_ORDER);
+            foreach ($dl as $x) {
+                $k = self::norm(html_entity_decode(strip_tags($x[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $v = self::norm(html_entity_decode(strip_tags($x[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if ($k !== '' && $v !== '') {
+                    $pairs[] = ['k' => $k, 'v' => $v];
+                }
+            }
+            return '';
+        }, $prose);
+        // izin verilmeyen blok etiketleri silinince sözcükler bitişmesin: yerlerine paragraf sonu
+        $prose = (string) preg_replace('~</?(h1|h6|section|article|header|footer|figure|figcaption|label|dt|dd|dl|address|pre)\b[^>]*>~i', '<br>', $prose);
+        // etiketleri silinmiş, bitişik yazılmış özellik metni ("Ürün TipiKablosuzMaksimum güç500...") etiket: değer çiftlerine ayrılır
+        $blocks = preg_split('~(<br\s*/?>|</?(?:p|div|li|ul|ol|h[2-5]|blockquote)\b[^>]*>)~i', $prose, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$prose];
+        foreach ($blocks as $i => $b) {
+            if ($b === '' || $b[0] === '<') {
+                continue;
+            }
+            $found = self::gluedPairs(html_entity_decode(strip_tags($b), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($found) {
+                array_push($pairs, ...$found);
+                $blocks[$i] = '';
+            }
+        }
+        $prose = implode('', $blocks);
         // tablodan hemen önceki "Teknik Özellikler" başlığı yazıda boş başlık olarak kalmasın
         $prose = (string) preg_replace('~<h[2-5]\b[^>]*>\s*(teknik\s+özellikler|ürün\s+özellikleri|özellikler)\s*</h[2-5]>~iu', '', $prose);
-        return ['pairs' => $pairs, 'prose' => trim($prose)];
+        $prose = (string) preg_replace('~^(\s*<(p|div)>\s*</\2>\s*|\s*<br\s*/?>\s*)+|(\s*<(p|div)>\s*</\4>\s*|\s*<br\s*/?>\s*)+$~i', '', trim($prose));
+        return ['pairs' => $pairs, 'prose' => self::tidy(trim($prose))];
+    }
+
+    /** Arama motoru ve beslemeler için düz metin: yazı varsa yazı, yoksa "Ad: değer; ..." (bitişik metin ayrılmış olarak). */
+    public static function plainText(string $html): string
+    {
+        $parsed = self::parse($html);
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('~<(br|/p|/div|/li)\b[^>]*>~i', ' ', $parsed['prose'])), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        if ($text !== '') {
+            return $text;
+        }
+        return implode('; ', array_map(fn($x) => $x['k'] . ': ' . $x['v'], array_filter($parsed['pairs'], fn($x) => !self::emptyValue($x['v']))));
+    }
+
+    /** Kaynakta "bilgi yok" anlamına gelen değerler */
+    public static function emptyValue(string $v): bool
+    {
+        return in_array(trim($v), ['0', '-', '—', 'Belirtilmemiş'], true);
+    }
+
+    /** Evet/Hayır gibi kısa değerler: ardından küçük harfle başlayan özellik adı bitişik gelebilir ("Hayırincl. Handstick") */
+    private const SHORT_VALUES = ['Hayır', 'Evet', 'Var', 'Yok'];
+
+    /**
+     * Boşluksuz birleşmiş "Ad + değer" dizisini çiftlere ayırır. Sınır: küçük harf ya da rakamdan sonra boşluksuz büyük harf,
+     * küçük harften sonra boşluksuz rakam. Yalnızca en az 3 çift çıkarsa ve metin düz yazı gibi görünmüyorsa uygulanır; hiçbir değer uydurulmaz.
+     * @return list<array{k: string, v: string}>
+     */
+    public static function gluedPairs(string $text): array
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text) < 20) {
+            return [];
+        }
+        $head = '';
+        if (preg_match('/^(Teknik Özellikler|Ürün Özellikleri|Özellikler)(?=\p{Lu})/u', $text, $m)) {
+            $head = $m[1];
+            $text = mb_substr($text, mb_strlen($head));
+        }
+        // sınırlar: "iRobot" gibi tek harfle başlayan sözcüklerin içi bölünmez (solda en az iki küçük harf ya da rakam/kapanış)
+        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)/u', $text) ?: [];
+        $parts = [];
+        foreach ($cuts as $c) {
+            $c = trim($c);
+            if ($c === '') {
+                continue;
+            }
+            // "Hayırincl. Handstick" → "Hayır" + "incl. Handstick"
+            foreach (self::SHORT_VALUES as $sv) {
+                if (str_starts_with($c, $sv) && mb_strlen($c) > mb_strlen($sv) && preg_match('/^\p{Ll}/u', mb_substr($c, mb_strlen($sv), 1))) {
+                    $parts[] = $sv;
+                    $c = mb_substr($c, mb_strlen($sv));
+                    break;
+                }
+            }
+            $parts[] = $c;
+        }
+        $boundaries = count($parts) - 1;
+        // düz yazıda cümle sonu noktası ve uzun parçalar olur; özellik metninde olmaz
+        if ($boundaries < ($head !== '' ? 4 : 7) || preg_match_all('/\p{Ll}{3,}[.!?] \p{Lu}/u', $text) >= 2) {
+            return [];
+        }
+        $pairs = [];
+        for ($i = 0; $i + 1 < count($parts); $i += 2) {
+            $k = self::norm($parts[$i]);
+            $v = self::norm($parts[$i + 1]);
+            if ($k === '' || $v === '' || mb_strlen($k) > 60 || !preg_match('/^\p{L}/u', $k)) {
+                return [];   // düzen bozuk: metne dokunma
+            }
+            $pairs[] = ['k' => $k, 'v' => $v];
+        }
+        return count($pairs) >= 3 ? $pairs : [];
+    }
+
+    /** Yazıda güvenli yazım düzeltmeleri: fazla boşluk, noktalamadan önceki boşluk, noktalamadan sonra eksik boşluk. Sözcüklere dokunmaz. */
+    public static function tidy(string $html): string
+    {
+        $parts = preg_split('~(<[^>]+>)~', $html, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$html];
+        foreach ($parts as $i => $t) {
+            if ($t === '' || $t[0] === '<') {
+                continue;
+            }
+            $t = (string) preg_replace('/[ \t]{2,}/u', ' ', $t);
+            $t = (string) preg_replace('/ +([,;:!?])/u', '$1', $t);
+            $t = (string) preg_replace('/(?<=\p{Ll}\p{Ll}) +\.(?=\s|$)/u', '.', $t);
+            $t = (string) preg_replace('/(?<=\p{Ll}\p{Ll}) +\.(?=\p{Lu}\p{Ll})/u', '. ', $t);   // "güçlü .Kalitesi" → "güçlü. Kalitesi"
+            $t = (string) preg_replace('/(?<=\p{L})([,;])(?=\p{L})/u', '$1 ', $t);
+            $t = (string) preg_replace('/(?<=\p{Ll}\p{Ll}[.!?])(?=\p{Lu})/u', ' ', $t);   // "kalite.Bu" → "kalite. Bu" (3.0, www.x.com dokunulmaz)
+            $parts[$i] = $t;
+        }
+        return implode('', $parts);
     }
 
     private static function norm(string $s): string
@@ -127,6 +245,9 @@ final class DescriptionTemplate
         $seen = [];
         foreach (array_merge($this->specPairs($p), $parsed['pairs']) as $pair) {
             $k = tr_lower($pair['k']);
+            if (self::emptyValue($pair['v'])) {
+                continue;   // kaynakta "0" ya da "-" bilgi yok demek: gösterilmez
+            }
             if (!isset($seen[$k])) {   // aynı özellik iki kez yazılmaz (ürün özellik listesi önce)
                 $seen[$k] = true;
                 $all[] = $pair;
@@ -174,5 +295,34 @@ final class DescriptionTemplate
         $data = ['highlights' => $highlights, 'about' => $about, 'specs' => $specs, 'box' => $box, 'warranty' => $warranty, 'dispatch' => $dispatch,
             'info' => $infoRows, 'cfg' => $cfg, 'p' => $p];
         return $this->app->view()->render('catalog::store/description', $data);
+    }
+
+    /**
+     * Yönetim için: açıklaması bitişik yazılmış özellik metni olan (sayfada tabloya ayrılan) ürünler.
+     * @return array{count: int, total: int, samples: list<array{id: int, name: string, before: string, pairs: int}>}
+     */
+    public function gluedReport(int $limit = 8): array
+    {
+        $count = 0;
+        $total = 0;
+        $samples = [];
+        foreach ($this->app->db()->all("SELECT id, name, description FROM products WHERE description <> '' ORDER BY id") as $r) {
+            $total++;
+            $text = (string) $r['description'];
+            if (!preg_match('/\p{Ll}\p{Ll}\p{Lu}/u', strip_tags($text))) {
+                continue;
+            }
+            $n = 0;
+            foreach (preg_split('~<[^>]+>~', $text) ?: [] as $b) {
+                $n += count(self::gluedPairs(html_entity_decode($b, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            }
+            if ($n > 0) {
+                $count++;
+                if (count($samples) < $limit) {
+                    $samples[] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'before' => mb_strimwidth(trim(strip_tags($text)), 0, 140, '…'), 'pairs' => $n];
+                }
+            }
+        }
+        return ['count' => $count, 'total' => $total, 'samples' => $samples];
     }
 }
