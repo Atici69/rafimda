@@ -26,5 +26,20 @@ use Sp\Modules\Shop\Address;
             </form>
             <?php if ($points): ?><table class="table"><tbody><?php foreach ($points as $p): ?><tr><td class="small"><?= e(date('d.m.Y', strtotime((string) $p['created_at']))) ?></td><td><?= e($p['note']) ?></td><td class="right"><?= (int) $p['delta'] > 0 ? '+' : '' ?><?= (int) $p['delta'] ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?>
         </section>
+        <section class="card danger-zone">
+            <h2>Müşteriyi sil</h2>
+            <p class="small">Hesap, adresler, sepet, favoriler, puanlar, yorum ve sorular, destek talepleri ve <strong>bütün siparişleri</strong> (kalemler, iade talepleri, kargo ve fatura kayıtları dahil) tamamen silinir; geri alınamaz.
+                Satıcıların cüzdan hareketleri ve hakediş ödemeleri Rafımda'nın para kaydı olduğu için kalır. Kesilmiş e-faturalar entegratörde ve GİB'de durmaya devam eder; yasal saklama süresi (10 yıl) sizin sorumluluğunuzdadır.</p>
+            <?php if ($deletion['records']): ?><p class="small">Silinecek: <?= e(implode(', ', array_map(fn($k, $n) => "$n $k", array_keys($deletion['records']), $deletion['records']))) ?>.</p><?php endif; ?>
+            <?php if ($deletion['blockers']): ?>
+                <ul class="problem small"><?php foreach ($deletion['blockers'] as $b): ?><li><?= e($b) ?></li><?php endforeach; ?></ul>
+            <?php else: ?>
+                <form class="form" method="post" action="<?= e(url('/yonetim/musteriler/' . $c['id'] . '/sil')) ?>"><?= csrf_field() ?>
+                    <label>Sebep (isteğe bağlı)<input name="reason" maxlength="500"></label>
+                    <label>Onaylamak için SİL yazın<input name="confirm" autocomplete="off"></label>
+                    <button class="btn btn-danger">Müşteriyi tamamen sil</button>
+                </form>
+            <?php endif; ?>
+        </section>
     </aside>
 </div>

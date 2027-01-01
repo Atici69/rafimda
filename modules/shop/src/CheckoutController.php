@@ -27,12 +27,19 @@ final class CheckoutController extends StoreController
         $customers = $this->app->container->get('customers');
         $customer = $customers->current();
         $gateways = $this->payments()->enabled();
-        $selected = $this->app->session()->old('payment') ?: (string) array_key_first($gateways);
+        $limited = [];
+        $fit = $this->payments()->forTotal((float) ($this->cart()->totals($items, null, $customer)['grand'] ?? 0));
+        if ($fit) {   // hiçbir yöntem almıyorsa liste olduğu gibi kalır, ödeme adımı sebebi açıkça söyler
+            $limited = array_values(array_map(fn($g) => $g->label(), array_diff_key($gateways, $fit)));
+            $gateways = $fit;
+        }
+        $selected = $this->app->session()->old('payment');
+        $selected = $selected && isset($gateways[$selected]) ? $selected : (string) array_key_first($gateways);
         return $this->view('checkout', [
             'items' => $items, 'totals' => $this->cart()->totals($items, $selected ?: null, $customer), 'gateways' => $gateways, 'selected' => $selected,
             'customer' => $customer, 'addresses' => $customer ? $customers->addresses((int) $customer['id']) : [], 'cities' => Address::CITIES,
             'feeTable' => array_map(fn($g) => $g->fee($this->app, 1000.0) !== 0.0 ? $g->fee($this->app, 1000.0) : 0.0, $gateways),
-            'title' => 'Ödeme', 'canonical' => url('/odeme'), 'noindex' => true,
+            'title' => 'Ödeme', 'canonical' => url('/odeme'), 'noindex' => true, 'limitedGateways' => $limited,
         ]);
     }
 

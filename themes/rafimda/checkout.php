@@ -67,6 +67,7 @@ $citySelect = function (string $prefix) use ($cities, $o) {
                         <label class="pay"><input type="radio" name="payment" value="<?= e($code) ?>" <?= $selected === $code ? 'checked' : '' ?>><span><strong><?= e($g->label()) ?></strong><?= e($g->description()) ?></span></label>
                     <?php endforeach; ?>
                 </div>
+                <?php if (!empty($limitedGateways)): ?><p class="small muted">Sepet tutarı üst sınırı aştığı için şu yöntem bu siparişte kullanılamıyor: <?= e(implode(', ', $limitedGateways)) ?>.</p><?php endif; ?>
             </section>
             <?php if ($customer && (int) $customer['points'] > 0 && setting('shop.points_enabled', '1') === '1'): ?>
                 <section class="box"><h2><span>★</span> Rafımda puanı</h2>

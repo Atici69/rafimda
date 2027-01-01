@@ -47,9 +47,9 @@ final class AdminController extends BaseAdmin
         [$from, $to] = $this->range($r);
         $rows = $this->app->container->get('profit')->orders($from, $to);
         $n = fn(float $v) => number_format($v, 2, ',', '');
-        $out = "\xEF\xBB\xBF" . implode(';', ['Sipariş', 'Tarih', 'Müşteri', 'Ödeme', 'Tahsilat', 'KDV', 'Net satış', 'Maliyet', 'Komisyon', 'Kargo gideri', 'Diğer', 'Net kâr', 'Marj %', 'Maliyetsiz ürün']) . "\r\n";
+        $out = "\xEF\xBB\xBF" . implode(';', ['Sipariş', 'Tarih', 'Müşteri', 'Ödeme', 'Tahsilat', 'Satıcıların satışı', 'Rafımda komisyonu', 'KDV', 'Rafımda geliri', 'Maliyet', 'Ödeme kuruluşu kesintisi', 'Kargo gideri', 'Diğer', 'Net kâr', 'Marj %', 'Maliyetsiz ürün']) . "\r\n";
         foreach ($rows as $o) {
-            $cells = [$o['number'], $o['date'], $o['customer'], $o['method'], $n($o['gross']), $n($o['vat']), $n($o['net']), $n($o['cost']), $n($o['commission']),
+            $cells = [$o['number'], $o['date'], $o['customer'], $o['method'], $n($o['gross']), $n($o['seller_sales']), $n($o['commission_income']), $n($o['vat']), $n($o['net']), $n($o['cost']), $n($o['commission']),
                 $n($o['shipping_cost']), $n($o['other']), $n($o['profit']), number_format($o['margin'], 1, ',', ''), $o['missing_cost']];
             $out .= implode(';', array_map(fn($c) => '"' . str_replace('"', '""', (string) preg_replace('/^([=+\-@])/', "'$1", (string) $c)) . '"', $cells)) . "\r\n";
         }
