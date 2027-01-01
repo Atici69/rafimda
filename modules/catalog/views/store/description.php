@@ -2,7 +2,7 @@
 $has = ['highlights' => (bool) $highlights, 'about' => $about !== '', 'specs' => (bool) $specs, 'box' => $box !== '', 'warranty' => $warranty !== '' || $dispatch !== '', 'info' => (bool) $info]; ?>
 <div class="pd-tpl">
     <?php foreach ($cfg['sections'] as $key => $s): if (!$s['on'] || empty($has[$key])) { continue; } ?>
-        <section class="pd-tpl-sec pd-tpl-<?= e($key) ?>">
+        <section class="pd-tpl-sec pd-sec-<?= e($key) ?>">
             <h3><?= e($s['title']) ?></h3>
             <?php if ($key === 'highlights'): ?>
                 <ul class="pd-tpl-hl"><?php foreach ($highlights as $h): ?><li><span><?= e($h['k']) ?></span><strong><?= e($h['v']) ?></strong></li><?php endforeach; ?></ul>
