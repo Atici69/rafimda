@@ -48,7 +48,7 @@ final class GrowthTest extends TestCase
         $this->assertSame('ali@test.local', end($app->mailer()->sent)['to']);
         $page = $this->request('GET', '/urun/' . $slugA)->body;
         $this->assertContains('S7 MaxV ile uyumludur', $page);
-        $this->assertContains('Satıcıya sor (1)', $page);
+        $this->assertContains('qa-count">1<', $page);
 
         // takım: panelden stok koduyla, sepette indirim
         $this->assertSame(200, $this->request('GET', '/yonetim/takimlar')->status);

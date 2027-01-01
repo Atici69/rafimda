@@ -28,7 +28,7 @@ final class ReviewsDeliveryExtrasTest extends TestCase
         $list = $this->request('GET', '/satici-paneli/urun-yorumlari?durum=yanitsiz')->body;
         $this->assertContains('Beğendim, kargo hızlıydı.', $list);
         $this->request('POST', '/satici-paneli/urun-yorumlari/' . $rid, ['reply' => 'Teşekkür ederiz, iyi günlerde kullanın.']);
-        $this->assertContains('Satıcının yanıtı:', $this->request('GET', $url)->body);
+        $this->assertContains('yanıtı:</strong>', $this->request('GET', $url)->body);
         $this->assertNotContains('Beğendim, kargo hızlıydı.', $this->request('GET', '/satici-paneli/urun-yorumlari?durum=yanitsiz')->body);
         $this->request('POST', '/satici-paneli/cikis');
         $this->vendor($app, 'Satıcı B', '2222222222');
@@ -46,7 +46,7 @@ final class ReviewsDeliveryExtrasTest extends TestCase
         $app->container->get('vendor.split')->setStatus($vo, 'delivered');
         $page = $this->request('GET', '/siparis/' . $o['track_token'])->body;
         $this->assertContains('Ürünü değerlendir', $page);
-        $this->assertContains('#t-reviews', $page);
+        $this->assertContains('#yorum-yaz', $page);
     }
 
     public function testOrderDeadlineOnlyOnBusinessDaysBeforeCutoff(): void

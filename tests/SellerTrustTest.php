@@ -51,7 +51,7 @@ final class SellerTrustTest extends TestCase
         $this->assertSame('ali@test.local', end($app->mailer()->sent)['to']);
         $slug = (string) $db->value('SELECT slug FROM products WHERE id = ?', [$pa]);
         $page = $this->request('GET', '/urun/' . $slug)->body;
-        $this->assertContains('<b>Satıcı A:</b>', $page);
+        $this->assertContains('Satıcı A satıcısının cevabı', $page);
         $this->assertContains('yedek bıçak var', $page);
         $this->assertSame(null, SellerQuestions::contactInfo('Ölçüsü 120 x 60 cm, 1500 W.'));
         $this->assertSame('Cevapta internet adresi paylaşılamaz.', SellerQuestions::contactInfo('Detay www.ornek.com.tr adresinde'));

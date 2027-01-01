@@ -30,9 +30,10 @@ final class Module extends BaseModule
         });
         $ev->on('storefront.product_tabs', function (array $tabs, array $ctx) use ($g, $view, $app) {
             $p = $ctx['product'];
-            $qs = $g()->publicQuestions((int) $p['id']);
-            $tabs[] = ['id' => 't-questions', 'label' => 'Satıcıya sor' . ($qs ? ' (' . count($qs) . ')' : ''),
-                'html' => $view('store/questions', ['p' => $p, 'questions' => $qs, 'customer' => $app->container->get('customers')->current()])];
+            $counts = $g()->topicCounts((int) $p['id']);
+            $tabs[] = ['id' => 't-questions', 'label' => 'Soru & Cevap', 'badge' => array_sum($counts),
+                'html' => $view('store/questions', ['p' => $p, 'questions' => $g()->publicQuestions((int) $p['id'], 10), 'counts' => $counts, 'total' => array_sum($counts),
+                    'customer' => $app->container->get('customers')->current()])];
             return $tabs;
         });
 
@@ -169,6 +170,7 @@ final class Module extends BaseModule
     {
         $r->post('/urun/{id:int}/soru', [StoreController::class, 'ask'])->middleware('throttle:5,600');
         $r->post('/soru/{id:int}/bildir', [StoreController::class, 'reportQuestion'])->middleware('throttle:10,600');
+        $r->get('/urun/{id:int}/sorular', [QuestionsPageController::class, 'index']);
         $r->post('/takim/{id:int}/sepete', [StoreController::class, 'addBundle'])->middleware('throttle:30,60');
         $r->get('/koleksiyon/{slug}', [StoreController::class, 'collection']);
         $r->get('/ortak/{token}', [StoreController::class, 'affiliateReport']);

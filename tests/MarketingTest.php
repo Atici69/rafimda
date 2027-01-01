@@ -79,7 +79,7 @@ final class MarketingTest extends TestCase
         $page = $this->request('GET', $path);
         $this->assertSame(200, $page->status);
         $this->assertContains('Gelince haber ver', $page->body);
-        $this->assertContains('Değerlendirmeler', $page->body);
+        $this->assertContains('Ürün değerlendirmeleri', $page->body);
 
         // stok alarmı
         $this->request('POST', '/urun/' . $pid . '/alarm', ['email' => 'Musteri@Test.local', 'type' => 'stock']);
