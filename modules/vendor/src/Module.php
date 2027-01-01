@@ -603,6 +603,7 @@ final class Module extends BaseModule
         $r->post('/satici-paneli/sifre-yenile/{token}', [AuthController::class, 'reset'])->middleware('throttle:10,600');
         $r->group('/satici-paneli', ['vendor'], function (Router $r) {
             $r->get('', [DashboardController::class, 'index'])->name('vendor.panel');
+            $r->get('/ara', [\Sp\Modules\Vendor\Panel\SearchController::class, 'index'])->middleware('throttle:120,60');
         });
         $r->group('/satici-paneli/urunler', ['vendor', 'vendorperm:products'], function (Router $r) {
             $r->get('', [ProductsController::class, 'index']);

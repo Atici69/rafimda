@@ -66,6 +66,10 @@ $icon = fn(string $n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="
     <header class="adm-top">
         <button class="adm-burger" type="button" data-toggle="#adm-side" aria-label="Menü">☰</button>
         <h1><?= e($title) ?></h1>
+        <form class="panel-search" method="get" action="<?= e(url('/yonetim/ara')) ?>" role="search" data-panel-search="<?= e(url('/yonetim/ara')) ?>">
+            <input type="search" name="q" placeholder="Panelde ara (Ctrl+K)" aria-label="Panelde ara" autocomplete="off" value="<?= e((string) ($_GET['q'] ?? '')) ?>">
+            <div class="panel-search-drop" hidden></div>
+        </form>
         <div class="adm-top-right">
             <a class="btn btn-ghost" href="<?= e(url('/')) ?>" target="_blank" rel="noopener">Mağazayı aç ↗</a>
             <span class="adm-user"><?= e($user['name'] ?? '') ?></span>
