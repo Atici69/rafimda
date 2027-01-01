@@ -35,7 +35,10 @@ $icon = fn(string $n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="
         <?php else: ?><span class="adm-logo">R</span><span><?= e(setting('site.name', 'Rafımda')) ?><small>Satıcı paneli</small></span><?php endif; ?>
     </a>
     <nav class="adm-nav">
-        <?php foreach ($menu as $it): $active = $it['url'] === '/satici-paneli' ? str_ends_with($current, '/satici-paneli') : str_contains($current, $it['url']); ?>
+        <?php // en uzun eşleşen menü öğesi seçili (ör. /satici-paneli/magaza/tasarim'da yalnız "Mağaza tasarımı")
+        $best = '';
+        foreach ($menu as $it) { if ($it['url'] !== '/satici-paneli' && str_contains($current, $it['url']) && strlen($it['url']) > strlen($best)) { $best = $it['url']; } }
+        foreach ($menu as $it): $active = $it['url'] === '/satici-paneli' ? str_ends_with($current, '/satici-paneli') : $it['url'] === $best; ?>
             <a href="<?= e(url($it['url'])) ?>" class="<?= $active ? 'is-active' : '' ?>"><?= $icon($it['icon']) ?><span><?= e($it['label']) ?></span></a>
         <?php endforeach; ?>
     </nav>

@@ -33,7 +33,7 @@ $others = array_values(array_filter($blocks, fn($b) => $b['type'] !== 'slide'));
         <h2>Üst bant</h2>
         <p class="small muted">Logonuz <a href="<?= e(url('/satici-paneli/magaza')) ?>">Mağaza bilgileri</a> sayfasından değişir. Bant renginin üstündeki yazı rengi, okunur olması için kendiliğinden seçilir.</p>
         <div class="form-grid">
-            <label>Bant rengi<input type="color" name="color" value="<?= e($colors['bg']) ?>"></label>
+            <label>Bant rengi<input type="color" name="color" value="<?= e($colors['bg']) ?>" style="max-width:120px;height:44px;padding:4px"></label>
             <div class="store-band-preview" style="background:<?= e($colors['bg']) ?>;color:<?= e($colors['fg']) ?>;padding:14px 16px;border-radius:12px"><strong><?= e($v['name']) ?></strong> · önizleme</div>
         </div>
     </section>

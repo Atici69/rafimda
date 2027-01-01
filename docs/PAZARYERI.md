@@ -228,6 +228,17 @@ Yakup'un kararı: satıcı sabit ücretli paket alır, paket süresince bütün 
 - **Şeffaflık:** kartta "Sponsorlu" rozeti, bant başlığında etiket, bağlantılarda `rel="sponsored nofollow"`. `/one-cikan-magaza-urunleri` sayfası ana sayfa vitrinindeki bütün ürünleri listeler (arama motorlarına kapalı).
 - **Ölçüm:** gösterim (gösterilen kart), tıklama (aynı ziyaretçi bir kez), vitrinden tıklanıp 7 gün içinde verilen sipariş adedi ve tutarı. Satıcı panelinde Vitrin ve sponsorluk sayfasında faydalar, satın alma ve kampanya sonuçları.
 
+## Ziyaretçi analizi, satıcı ekle/sil, Rafi hazır soruları, mağaza tasarımı, değerlendirmeler ve soru-cevap (1 Ocak 2027)
+
+- **Satıcı paneli › Ürün analizi:** satıcının yalnız kendi ürünleri için görüntülenme, bakan ziyaret, sepete ekleme, favori, sipariş, dönüşüm oranı, trafik kaynağı ve cihaz. Kişisel veri yok, yalnız toplu sayılar. Yönetim › Ziyaretçi analizi › "Satıcı ve kategori" sekmesi.
+- **Yönetim › Satıcılar › Satıcı ekle:** onaylı açılır; şifre bir kez gösterilir ya da satıcıya 3 gün geçerli şifre belirleme bağlantısı gider; satıcı ilk girişte sözleşmeyi onaylar.
+- **Satıcıyı sil (Yakup'un kararı, 1 Ocak 2027):** satıcı, ürünleri, belgeleri, sipariş paketleri, cüzdan defteri, hakediş ve komisyon faturası kayıtlarıyla **tamamen** silinir. Açık sipariş, sonuçlanmamış iade ya da bakiye varken silinmez. Müşterinin kendi siparişi kalır. Vergi ve ticaret mevzuatı bu kayıtların saklanmasını ister; silmeden önce dışa aktarma önerilir.
+- **Rafi hazır soruları:** İndirimli ürünler, Çok satanlar, Yeni gelenler, En beğenilenler, Hızlı kargo, Kargo bedava, 1.000 TL altı, 5.000 TL altı. Vitrin › Rafi hazır soruları'ndan düzenlenir. Yapay zekâ kullanılmaz.
+- **Mağaza sayfası:** satıcının renginde üst bant (logo, puan, takip), sekmeler (Ana sayfa, Tüm ürünler, Fırsat ürünleri), mağaza içi arama. Satıcı paneli › Mağaza tasarımı: en fazla 5 kayan görsel, en fazla 10 bölüm (ürün sırası, afiş, yazı). Bağlantılar yalnız site içine. Yönetim uygunsuz görseli kaldırır.
+- **Ürün değerlendirmeleri:** puan özeti ve dağılım, yana kayan yorum kartları (gizlenmiş ad, "X satıcısından alındı", faydalı oyu, bildir), tüm yorumlar sayfası (/urun/{no}/yorumlar). Müşteri yalnızca puan da verebilir.
+- **Yorum özeti:** Ayarlar › Yorumlar'a Google Gemini anahtarı girilirse günde bir kez, en az 3 yazılı yorumu olan ürünlere yazılır. Google'a yalnız ürün adı ile yorum puanı ve metni gider. Anahtar yoksa gösterilmez.
+- **Soru & Cevap:** konular kendiliğinden (Garanti, Kargo ve teslimat, İade, Kullanım, Uyumluluk, Ürün özellikleri, Fiyat), satıcı logosu ve cevap süresi, tüm sorular sayfası (/urun/{no}/sorular).
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.
