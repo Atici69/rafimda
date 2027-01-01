@@ -14,6 +14,7 @@ final class Module extends BaseModule
         $c = $app->container;
         $c->set('coupons', fn() => new Coupons($app));
         $c->set('reviews', fn() => new Reviews($app));
+        $c->set('review_summaries', fn() => new ReviewSummaries($app));
         $c->set('alerts', fn() => new Alerts($app));
         $c->set('deals', fn() => new Deals($app));
         $c->set('consents', fn() => new Consents($app));
@@ -90,21 +91,22 @@ final class Module extends BaseModule
             return $blocks;
         });
 
-        // ---- yorumlar
-        $ev->on('storefront.product_tabs', function (array $tabs, array $ctx) use ($app) {
+        // ---- yorumlar: ürün sayfasında sekmelerin üstünde kendi bölümü
+        $ev->on('storefront.product_sections', function (array $sections, array $ctx) use ($app) {
             $p = $ctx['product'];
-            $tabs[] = ['id' => 't-reviews', 'label' => 'Değerlendirmeler' . ((int) $p['review_count'] > 0 ? ' (' . (int) $p['review_count'] . ')' : ''),
-                'html' => $app->view()->render('marketing::store/reviews', ['p' => $p, 'reviews' => $app->container->get('reviews')->approved((int) $p['id']),
-                    'distribution' => $app->container->get('reviews')->distribution((int) $p['id']),
-                    'customer' => $app->container->get('customers')->current()])];
-            return $tabs;
+            $rv = $app->container->get('reviews');
+            $sections[] = $app->view()->render('marketing::store/review-section', ['p' => $p, 'counts' => $rv->counts((int) $p['id']),
+                'distribution' => $rv->distribution((int) $p['id']), 'reviews' => $rv->listing((int) $p['id'], [], 10)['rows'],
+                'summary' => $app->container->get('review_summaries')->forProduct((int) $p['id'])]);
+            return $sections;
         });
+        $app->scheduler()->every('marketing.review_summaries', 1440, fn() => $app->container->get('review_summaries')->generateDue());
         // başlık altında fotoğraflı yorum sayısı
         $ev->on('storefront.product_summary', function (array $items, array $ctx) use ($app) {
             $n = (int) $app->db()->value("SELECT COUNT(*) FROM product_reviews WHERE product_id = ? AND status = 'approved' AND photos IS NOT NULL AND photos <> '' AND photos <> '[]'",
                 [(int) $ctx['product']['id']]);
             if ($n > 0) {
-                $items[] = '<a href="#t-reviews" data-tab-link="t-reviews">' . $n . ' fotoğraflı yorum</a>';
+                $items[] = '<a href="#degerlendirmeler">' . $n . ' fotoğraflı yorum</a>';
             }
             return $items;
         });
@@ -195,6 +197,9 @@ final class Module extends BaseModule
                 ['key' => 'marketing.reviews_verified_only', 'label' => 'Yalnızca ürünü satın alan müşteri yorum yazabilsin', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) ödemesi yapılmış siparişinde ürün olmayan müşteri yorum yazamaz.'],
                 ['key' => 'marketing.reviews_auto_approve', 'label' => 'Ürünü satın almış müşterinin yorumunu onaysız yayınla (1: evet)', 'type' => 'text'],
                 ['key' => 'marketing.reviews_guest', 'label' => 'Üye olmayanlar da yorum yazabilsin (1: evet)', 'type' => 'text'],
+                ['key' => 'marketing.gemini_key', 'label' => 'Yorum özeti için Google Gemini API anahtarı', 'type' => 'secret', 'help' => 'Google AI Studio\'dan ücretsiz alınır. Boşsa yorum özeti gösterilmez. Özet günde bir kez, en az 3 yazılı yorumu olan ürünler için yazılır; Google\'a yalnızca ürün adı ve yorum metinleri gider, müşteri adı gitmez. Ücretsiz planda gönderilen metinleri Google kendi ürünlerini geliştirmek için kullanabilir.'],
+                ['key' => 'marketing.review_summary', 'label' => 'Yorum özeti açık', 'type' => 'bool', 'help' => 'Anahtar girildiyse varsayılan: açık.'],
+                ['key' => 'marketing.gemini_model', 'label' => 'Gemini modeli', 'type' => 'text', 'help' => 'Varsayılan: gemini-2.5-flash-lite (ücretsiz planda kullanılabilen en hafif model).'],
             ]];
             return $sections;
         });
@@ -212,6 +217,9 @@ final class Module extends BaseModule
         $r->post('/sepet/kupon', [StoreController::class, 'coupon'])->middleware('throttle:30,60');
         $r->post('/urun/{id:int}/yorum', [StoreController::class, 'review'])->middleware('throttle:5,600');
         $r->post('/yorum/{id:int}/bildir', [StoreController::class, 'reportReview'])->middleware('throttle:10,600');
+        $r->post('/yorum/{id:int}/faydali', [StoreController::class, 'helpful'])->middleware('throttle:60,600');
+        $r->post('/urun/{id:int}/yorum-ozeti', [StoreController::class, 'summaryVote'])->middleware('throttle:20,600');
+        $r->get('/urun/{id:int}/yorumlar', [ReviewsPageController::class, 'index']);
         $r->post('/urun/{id:int}/alarm', [StoreController::class, 'alert'])->middleware('throttle:10,600');
         $r->get('/alarm/iptal/{token}', [StoreController::class, 'unsubscribe']);
         $r->get('/feed/google.xml', [FeedController::class, 'google'])->middleware('nosession');

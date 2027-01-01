@@ -105,9 +105,71 @@ final class Growth
         }
     }
 
-    public function publicQuestions(int $productId): array
+    /** Soru konuları: soru metnindeki kelimelere göre kendiliğinden (ilk uyan konu). */
+    public const TOPICS = [
+        'garanti' => ['Garanti', ['garanti', 'servis', 'arıza', 'bozul']],
+        'kargo' => ['Kargo ve teslimat', ['kargo', 'teslim', 'gönderi', 'gönder', 'ne zaman gelir', 'kaç günde']],
+        'iade' => ['İade ve değişim', ['iade', 'değişim', 'değiştir']],
+        'kullanim' => ['Kullanım', ['kullan', 'nasıl', 'kurulum', 'çalış', 'temizl', 'yıka', 'şarj']],
+        'uyumluluk' => ['Uyumluluk', ['uyumlu', 'uyar mı', 'olur mu', 'uygun mu', 'takılır']],
+        'ozellik' => ['Ürün özellikleri', ['ölçü', 'boyut', 'renk', 'malzeme', 'içerik', 'kapasite', 'litre', 'watt', 'pil', 'batarya', 'ağırlık', 'kaç cm', 'beden', 'orijinal']],
+        'fiyat' => ['Fiyat ve kampanya', ['fiyat', 'indirim', 'taksit', 'kampanya', 'kupon']],
+    ];
+
+    public static function topicOf(string $question): string
     {
-        return $this->db()->all("SELECT id, name, question, answer, answered_at FROM product_questions WHERE product_id = ? AND status = 'answered' AND public = 1 ORDER BY answered_at DESC LIMIT 30", [$productId]);
+        $q = tr_lower($question);
+        foreach (self::TOPICS as $key => [, $words]) {
+            foreach ($words as $w) {
+                if (str_contains($q, $w)) {
+                    return $key;
+                }
+            }
+        }
+        return 'diger';
+    }
+
+    /** @return list<array<string, mixed>> cevaplanmış, yayındaki sorular; satıcı adı ve logosu, konu ve cevap süresiyle */
+    public function publicQuestions(int $productId, int $limit = 30, string $topic = ''): array
+    {
+        $db = $this->db();
+        $vendors = $db->tableExists('vendors');
+        $rows = $db->all('SELECT q.id, q.name, q.question, q.answer, q.answered_at, q.created_at, q.answered_by' . ($vendors ? ', v.name AS vendor_name, v.slug AS vendor_slug, m.path AS vendor_logo' : ", '' AS vendor_name, '' AS vendor_slug, '' AS vendor_logo")
+            . ' FROM product_questions q' . ($vendors ? ' LEFT JOIN vendors v ON v.id = q.vendor_id LEFT JOIN media m ON m.id = v.logo_id' : '')
+            . " WHERE q.product_id = ? AND q.status = 'answered' AND q.public = 1 ORDER BY q.answered_at DESC LIMIT 500", [$productId]);
+        $out = [];
+        foreach ($rows as $r) {
+            $r['topic'] = self::topicOf((string) $r['question']);
+            if ($topic !== '' && $r['topic'] !== $topic) {
+                continue;
+            }
+            $out[] = $r;
+            if (count($out) >= $limit) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /** @return array<string, int> konu → cevaplanmış soru adedi (yalnız olanlar) */
+    public function topicCounts(int $productId): array
+    {
+        $out = [];
+        foreach ($this->publicQuestions($productId, 500) as $r) {
+            $out[$r['topic']] = ($out[$r['topic']] ?? 0) + 1;
+        }
+        arsort($out);
+        return $out;
+    }
+
+    /** "2 saat içinde cevaplandı" */
+    public static function answeredIn(array $q): string
+    {
+        if (empty($q['answered_at']) || empty($q['created_at'])) {
+            return '';
+        }
+        $h = max(0, strtotime((string) $q['answered_at']) - strtotime((string) $q['created_at'])) / 3600;
+        return $h < 1 ? '1 saat içinde cevaplandı' : ($h < 24 ? (int) round($h) . ' saat içinde cevaplandı' : (int) ceil($h / 24) . ' gün içinde cevaplandı');
     }
 
     /* ============================================================ koleksiyonlar */

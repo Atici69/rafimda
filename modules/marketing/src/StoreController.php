@@ -34,7 +34,7 @@ final class StoreController extends Controller
         if (!$p || !$p['active']) {
             return $this->redirect('/', 'Ürün bulunamadı.', 'error');
         }
-        $back = \Sp\Modules\Catalog\Catalog::productUrl($p) . '#t-reviews';
+        $back = \Sp\Modules\Catalog\Catalog::productUrl($p) . '#degerlendirmeler';
         if ($r->str('website') !== '') {   // bot tuzağı
             return $this->redirectTo($back);
         }
@@ -54,6 +54,39 @@ final class StoreController extends Controller
         return $this->redirectTo($back);
     }
 
+    /** Ziyaretçiyi ayırt eden anahtar: üye no ya da oturum; kişisel veri tutulmaz. */
+    private function voter(): string
+    {
+        $c = $this->app->container->get('customers')->current();
+        return $c ? 'c' . (int) $c['id'] : 's' . substr(hash('sha256', $this->app->session()->csrfToken()), 0, 40);
+    }
+
+    public function helpful(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $ok = $this->app->container->get('reviews')->helpful($id, $this->voter());
+        $n = (int) $this->app->db()->value('SELECT helpful_count FROM product_reviews WHERE id = ?', [$id]);
+        if (str_contains((string) ($r->server['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+            return Response::json(['ok' => $ok, 'count' => $n]);
+        }
+        $pid = (int) $this->app->db()->value('SELECT product_id FROM product_reviews WHERE id = ?', [$id]);
+        $p = $pid ? $this->app->container->get('catalog')->find($pid) : null;
+        $this->app->session()->flash($ok ? 'Teşekkürler, oyunuz sayıldı.' : 'Bu yoruma daha önce oy verdiniz.', 'info');
+        return $this->redirectTo($p ? \Sp\Modules\Catalog\Catalog::productUrl($p) . '#degerlendirmeler' : '/');
+    }
+
+    public function summaryVote(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $ok = $this->app->container->get('review_summaries')->vote($id, $this->voter(), $r->str('oy') === 'evet');
+        if (str_contains((string) ($r->server['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+            return Response::json(['ok' => $ok]);
+        }
+        $p = $this->app->container->get('catalog')->find($id);
+        $this->app->session()->flash('Geri bildiriminiz için teşekkürler.', 'info');
+        return $this->redirectTo($p ? \Sp\Modules\Catalog\Catalog::productUrl($p) . '#degerlendirmeler' : '/');
+    }
+
     public function reportReview(Request $r): Response
     {
         $rv = $this->app->db()->first('SELECT product_id FROM product_reviews WHERE id = ?', [(int) $r->param('id')]);
@@ -65,7 +98,7 @@ final class StoreController extends Controller
         $reporter = $c ? 'c' . $c['id'] : 'ip' . substr(hash('sha256', (string) ($r->server['REMOTE_ADDR'] ?? '') . '|' . (string) $this->app->config->get('app.key', '')), 0, 40);
         $err = $this->app->container->get('reviews')->report((int) $r->param('id'), $reporter, $r->str('reason'));
         $this->app->session()->flash($err ?? 'Teşekkürler, bildiriminizi inceleyeceğiz.', $err ? 'error' : 'success');
-        return $this->redirectTo(\Sp\Modules\Catalog\Catalog::productUrl($p) . '#t-reviews');
+        return $this->redirectTo(\Sp\Modules\Catalog\Catalog::productUrl($p) . '#degerlendirmeler');
     }
 
     public function alert(Request $r): Response

@@ -45,6 +45,8 @@ if (!empty($category_name)) {
 }
 $ld = (array) app()->events()->filter('storefront.product_ld', $ld, ['product' => $p]);
 $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['product' => $p]);
+// sekmelerin üstündeki bölümler (ör. ürün değerlendirmeleri); modüller kendi kaçışladığı HTML'i verir
+$productSections = (array) app()->events()->filter('storefront.product_sections', [], ['product' => $p]);
 ?>
 <?php $this->start('head') ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php $this->stop() ?>
 <div class="container">
@@ -73,7 +75,7 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
             <?php $summary = (array) app()->events()->filter('storefront.product_summary', [], ['product' => $p]); ?>
             <?php if ((int) $p['review_count'] > 0 || $summary): $avg = round((float) $p['rating'], 1); ?>
                 <div class="pd-summary">
-                    <?php if ((int) $p['review_count'] > 0): ?><span><span class="stars" aria-hidden="true"><?= str_repeat('★', (int) round($avg)) . str_repeat('☆', 5 - (int) round($avg)) ?></span> <b><?= e(str_replace('.', ',', (string) $avg)) ?></b> · <a href="#t-reviews" data-tab-link="t-reviews"><?= (int) $p['review_count'] ?> değerlendirme</a></span><?php endif; ?>
+                    <?php if ((int) $p['review_count'] > 0): ?><span><span class="stars" aria-hidden="true"><?= str_repeat('★', (int) round($avg)) . str_repeat('☆', 5 - (int) round($avg)) ?></span> <b><?= e(str_replace('.', ',', (string) $avg)) ?></b> · <a href="#degerlendirmeler"><?= (int) $p['review_count'] ?> değerlendirme</a></span><?php endif; ?>
                     <?php foreach ($summary as $sm): ?><span><?= $sm /* modülün kaçışladığı kısa bilgi */ ?></span><?php endforeach; ?>
                 </div>
             <?php endif; ?>
@@ -159,12 +161,13 @@ $extraTabs = (array) app()->events()->filter('storefront.product_tabs', [], ['pr
         </div>
     </div>
 
+    <?= implode('', $productSections) ?>
     <section class="pd-tabs" data-tabs>
         <nav role="tablist">
             <button type="button" class="is-active" data-tab="t-desc" role="tab">Ürün açıklaması</button>
             <?php if ($p['specs']): ?><button type="button" data-tab="t-specs" role="tab">Teknik özellikler</button><?php endif; ?>
             <button type="button" data-tab="t-ship" role="tab">Kargo ve iade</button>
-            <?php foreach ($extraTabs as $tab): ?><button type="button" data-tab="<?= e($tab['id']) ?>" role="tab"><?= e($tab['label']) ?></button><?php endforeach; ?>
+            <?php foreach ($extraTabs as $tab): ?><button type="button" data-tab="<?= e($tab['id']) ?>" role="tab"><?= e($tab['label']) ?><?php if (!empty($tab['badge'])): ?> <span class="qa-count"><?= (int) $tab['badge'] ?></span><?php endif; ?></button><?php endforeach; ?>
         </nav>
         <div class="tab-panel is-active" id="t-desc" role="tabpanel">
             <?= trim(strip_tags((string) $p['description'])) !== '' ? clean_html((string) $p['description']) : '<p class="muted">Bu ürün için ayrıntılı açıklama hazırlanıyor. Sorunuzu WhatsApp hattımıza yazabilirsiniz.</p>' ?>

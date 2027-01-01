@@ -1,19 +1,15 @@
-<?php /** @var array $p @var array $questions @var array|null $customer */
-$db = app()->db();
-$seller = (int) ($p['vendor_id'] ?? 0) && $db->tableExists('vendors') ? (string) $db->value('SELECT name FROM vendors WHERE id = ?', [(int) $p['vendor_id']]) : '';
-$seller = $seller !== '' ? $seller : (string) setting('site.name', 'Rafımda'); ?>
+<?php /** Ürün sayfasında Soru & Cevap sekmesi. @var array $p @var array $questions @var array $counts @var int $total @var array|null $customer */
+use Sp\Modules\Growth\Growth;
+$all = url('/urun/' . $p['id'] . '/sorular'); ?>
 <div class="qa">
-    <?php if (!$questions): ?><p class="muted">Bu ürünle ilgili sorunuzu satıcıya yazın; cevap e-posta adresinize gelir ve ürün sayfasında yayınlanır.</p><?php endif; ?>
-    <?php foreach ($questions as $q): ?>
-        <article class="qa-item">
-            <p class="qa-q"><b>Soru:</b> <?= nl2br(e($q['question'])) ?> <span class="muted small">· <?= e(mb_substr((string) $q['name'], 0, 1)) ?>***</span></p>
-            <p class="qa-a"><b><?= e($seller) ?>:</b> <?= nl2br(e($q['answer'])) ?></p>
-            <?php if (!empty($q['id'])): ?><details class="rv-report small"><summary>Bildir</summary>
-                <form method="post" action="<?= e(url('/soru/' . $q['id'] . '/bildir')) ?>"><?= csrf_field() ?>
-                    <select name="reason" required aria-label="Bildirme sebebi"><option value="">Sebep seçin</option><?php foreach (\Sp\Modules\Growth\Growth::REPORT_REASONS as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select>
-                    <button class="btn btn-sm">Gönder</button></form></details><?php endif; ?>
-        </article>
-    <?php endforeach; ?>
+    <?php if ($total > 0): ?>
+        <nav class="subcats chips qa-topics" aria-label="Soru konuları">
+            <a href="<?= e($all) ?>">Tümü (<?= (int) $total ?>)</a>
+            <?php foreach ($counts as $k => $n): ?><a href="<?= e($all . '?konu=' . $k) ?>"><?= e($k === 'diger' ? 'Diğer' : Growth::TOPICS[$k][0]) ?> (<?= (int) $n ?>)</a><?php endforeach; ?>
+        </nav>
+        <div class="qa-row"><?php foreach ($questions as $q): ?><?= app()->view()->render('growth::store/question-card', ['q' => $q]) ?><?php endforeach; ?></div>
+        <?php if ($total > count($questions) || $total > 2): ?><p class="rv-more"><a class="btn btn-light" href="<?= e($all) ?>">Tüm soruları göster (<?= (int) $total ?>)</a></p><?php endif; ?>
+    <?php else: ?><p class="muted">Bu ürünle ilgili sorunuzu satıcıya yazın; cevap e-posta adresinize gelir ve ürün sayfasında yayınlanır.</p><?php endif; ?>
     <form class="rv-form" method="post" action="<?= e(url('/urun/' . $p['id'] . '/soru')) ?>">
         <?= csrf_field() ?>
         <h3>Satıcıya sor</h3>

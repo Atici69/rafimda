@@ -338,3 +338,18 @@ document.querySelectorAll('[data-mega]').forEach((mega) => {
   });
   box.querySelectorAll('[data-rafi-chip]').forEach((b) => b.addEventListener('click', () => ask(b.textContent.trim(), 'hazir=' + encodeURIComponent(b.dataset.rafiChip))));
 })();
+
+// "Faydalı" oyu: sayfayı yenilemeden gönderilir, sayı güncellenir
+document.querySelectorAll('form[data-helpful]').forEach((f) => f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = f.querySelector('button');
+  if (b.disabled) return;
+  b.disabled = true;
+  try {
+    const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+    const d = await r.json();
+    const c = f.querySelector('[data-count]');
+    if (c && typeof d.count === 'number') c.textContent = d.count;
+    b.setAttribute('aria-pressed', 'true');
+  } catch (err) { f.submit(); }
+}));
