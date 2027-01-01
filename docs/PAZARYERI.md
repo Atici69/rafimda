@@ -239,6 +239,16 @@ Yakup'un kararı: satıcı sabit ücretli paket alır, paket süresince bütün 
 - **Yorum özeti:** Ayarlar › Yorumlar'a Google Gemini anahtarı girilirse günde bir kez, en az 3 yazılı yorumu olan ürünlere yazılır. Google'a yalnız ürün adı ile yorum puanı ve metni gider. Anahtar yoksa gösterilmez.
 - **Soru & Cevap:** konular kendiliğinden (Garanti, Kargo ve teslimat, İade, Kullanım, Uyumluluk, Ürün özellikleri, Fiyat), satıcı logosu ve cevap süresi, tüm sorular sayfası (/urun/{no}/sorular).
 
+## Ürün açıklaması şablonu, fırsat kartları, iyzico sınırı, müşteri ekle/sil, kâr-zarar (1 Ocak 2027 akşam)
+
+- **Ürün açıklaması şablonu:** bütün ürünler ürün sayfasında aynı düzende: Öne çıkanlar, Ürün hakkında, Teknik özellikler, Kutu içeriği, Garanti ve teslimat, Ürün bilgileri. Yalnız ürünün gerçekten sahip olduğu bilgiyle dolar (açıklamadaki özellik tabloları, özellik listesi, marka, model, barkod); boş bölüm görünmez. Saklı açıklama değişmez. Katalog › Ürün açıklaması şablonu: sıra, başlık, göster/gizle, öne çıkan özellik adları, ortak not, önizleme.
+- **Garanti:** yalnız bilinen kaynaktan (açıklamadaki "garanti" satırı ya da satıcının girdiği süre). Aktarılan üründe kaynakta yazmıyorsa gösterilmez.
+- **Günün fırsatları:** kayan şeritteki kopya kartlar da tıklanır (ekran okuyucu ve sekme tuşu kopyaları atlar).
+- **iyzico tek ödeme sınırı:** iyzico hesapları varsayılan olarak 100.000 TL ve üstünü almaz (hata 5008). Ayarlar › Ödeme: iyzico › "Bir ödemede en yüksek tutar" (varsayılan 100.000; 0: sınır yok). Sınırı aşan sepette iyzico ödeme adımında gösterilmez; müşteri ham hata yerine açık bir yazı görür. Sınırı iyzico destek ekibi yükseltir.
+- **Müşteri ekle:** Satış › Müşteriler › Müşteri ekle. Şifre boşsa rastgele konur, müşteriye şifre belirleme e-postası gider. Kampanya izni yönetimden verilmez.
+- **Müşteriyi sil (Yakup'un kararı, 1 Ocak 2027: "Tamamen silinsin"):** hesap, adresler, sepet, favoriler, puanlar, yorum ve sorular, destek talepleri ve bütün siparişleri silinir. Açık sipariş, sonuçlanmamış iade, tamamlanmamış para iadesi ya da satıcıya ödenmemiş hakediş varken silinmez. Satıcı cüzdan defteri ve hakediş ödemeleri kalır, siparişle bağı kesilir. Kayıtta kişisel bilgi tutulmaz.
+- **Kâr-zarar:** satıcı ürünlerinin satışı ayrı kartta; Rafımda geliri = kendi satışı (KDV hariç) + satıcıdan kesilen komisyon. Satıcı ürününün maliyeti ve kargosu Rafımda'ya yazılmaz. Ödeme kuruluşu kesintisi bütün tahsilat üzerinden, bu adla gösterilir.
+
 ## Bilinen sınırlar (bu sürüm)
 
 - Yasaklı ürün listesi kelimeyle çalışır; kategori bazlı satış yasağı henüz yok.
