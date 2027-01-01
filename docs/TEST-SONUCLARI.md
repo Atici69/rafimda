@@ -1,19 +1,34 @@
 # Test sonuçları
 
-Tarih: 29 Aralık 2026. Bu belgede yalnızca gerçekten çalıştırılan denemeler yazılıdır; çalıştırılamayanlar "Denenmedi" bölümündedir.
+Tarih: 1 Ocak 2027 (ilk sürüm 29 Aralık 2026). Bu belgede yalnızca gerçekten çalıştırılan denemeler yazılıdır; çalıştırılamayanlar "Denenmedi" bölümündedir.
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (454 test). Son tur ana dalın a6b58dc commit'inde (1 Ocak 2027) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (466 test). Son tur ana dalın defffcb commit'inde (1 Ocak 2027 akşamı) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 454 geçti, 0 başarısız | 99 sn |
-| 8.3.6 | MariaDB 10.11.14 | 454 geçti, 0 başarısız | 402 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 454 geçti, 0 başarısız | 80 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 454 geçti, 0 başarısız | 300 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 454 geçti, 0 başarısız | 114 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 454 geçti, 0 başarısız | 274 sn |
+| 8.3.6 | SQLite (bellekte) | 466 geçti, 0 başarısız | 111 sn |
+| 8.3.6 | MariaDB 10.11.14 | 466 geçti, 0 başarısız | 555 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 466 geçti, 0 başarısız | 103 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 465 geçti, 1 başarısız (aşağıda) | 486 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 466 geçti, 0 başarısız | 103 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 466 geçti, 0 başarısız | 492 sn |
+
+PHP 8.2 + MariaDB turunda MarketingTest::testDealRestartButtonAndAutoRotationKeepsSectionFull bir kez başarısız oldu: otomatik saatlik
+fırsatta biri bitince sıradaki ürün o turda başlamadı. Aynı test aynı ortamda 5 kez yeniden koşuldu, 5'inde de geçti; öteki beş ortamda
+ve önceki bütün turlarda geçmişti. Saniye sınırına bağlı, ara sıra görülen bir zamanlama durumu olduğunu düşünüyorum; bugünkü değişikliklerle
+ilgili değil. Canlıda etkisi, fırsat alanının bir zamanlanmış görev turu boyunca (en çok 5 dakika) bir ürün eksik kalmasıdır. İncelenmek üzere not edildi.
+
+1 Ocak 2027 akşamı eklenen testler: varsayılanı açık ayarların kaydedince kapanmaması ve kapalı kalanlar için panel uyarısı
+(SettingsDefaultsTest, 3); açıklamalarda düz "br" ve kaçışlı etiket kalıntıları, büyük harfle biten birimden sonra bitişik metin sınırı
+(DescriptionTemplateTest, +2); Süpürgeci yedek parçaları, yönetimden kapatıp açma, ana sayfa vitrininde parçaların sona kalması,
+aramada i ile ı (SupurgeciStoreTest, +3); yönetim ve satıcı paneli araması (PanelSearchTest, 3).
+
+Güncelleme denemesi (1 Ocak akşamı): 1 Ocak 17:11 paketi (SHA-256 b940144d...) temiz kuruldu, Süpürgeci aktarımı örnek beslemeyle çalıştırıldı
+(3 süpürge), yeni paket üstüne açıldı. İlk istek 200 döndü, otomatik güncelleme veritabanı yedeği aldı, Süpürgeci aktarımına iki yedek parça
+kuralı eklendi ve ilk aktarım yeniden sıraya girdi; aktarım yeniden çalışınca 5 parça doğru yedek parça kategorilerine geldi, temizlik
+malzemesi gelmedi. Yönetim panelinde 700 sayfa gezildi, hata yok.
 
 1 Ocak 2027 eklenen testler: satıcı paneli ürün analizi ve veri ayrımı, yönetimde satıcı/kategori kırılımı (SellerAnalyticsTest, 3); yönetimden satıcı ekleme,
 sözleşme onayı, tamamen silme ve açık iş varken engelleme (VendorAdminManageTest, 3); Rafi hazır soruları ve yönetimden düzenleme (RafiTest, +2);
