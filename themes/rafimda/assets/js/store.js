@@ -309,14 +309,10 @@ document.querySelectorAll('[data-mega]').forEach((mega) => {
   open.addEventListener('click', () => toggle(panel.hidden));
   box.querySelector('.rafi-close').addEventListener('click', () => { toggle(false); open.focus(); });
   const add = (cls, build) => { const d = document.createElement('div'); d.className = cls; build(d); log.appendChild(d); log.scrollTop = log.scrollHeight; };
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const q = form.q.value.trim();
-    if (!q) return;
+  const ask = async (q, query) => {
     add('rafi-msg rafi-me', (d) => { d.textContent = q; });
-    form.q.value = '';
     try {
-      const r = await fetch(box.dataset.url + '?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } });
+      const r = await fetch(box.dataset.url + '?' + query, { headers: { Accept: 'application/json' } });
       const a = await r.json();
       add('rafi-msg', (d) => {
         const p = document.createElement('p'); p.textContent = a.reply; d.appendChild(p);
@@ -332,5 +328,13 @@ document.querySelectorAll('[data-mega]').forEach((mega) => {
     } catch (err) {
       add('rafi-msg', (d) => { d.textContent = 'Şu an yanıt veremedim, arama kutusunu kullanabilirsiniz.'; });
     }
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = form.q.value.trim();
+    if (!q) return;
+    form.q.value = '';
+    ask(q, 'q=' + encodeURIComponent(q));
   });
+  box.querySelectorAll('[data-rafi-chip]').forEach((b) => b.addEventListener('click', () => ask(b.textContent.trim(), 'hazir=' + encodeURIComponent(b.dataset.rafiChip))));
 })();
