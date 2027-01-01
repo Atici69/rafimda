@@ -8,7 +8,7 @@ use Sp\Core\App;
 /**
  * Süpürgeci, Rafımda'da bir satıcı mağazası: yalnızca robot ve dikey süpürgeler, Süpürgeci sitesindeki fiyatla,
  * Süpürgeci'nin ürün beslemesinden (/feed/urunler.xml, gerçek stok adediyle) günlük aktarılır. 1 Ocak 2027'den beri robot ve dikey süpürge
- * yedek parçaları da gelir (yönetimden kapatılabilir); temizlik malzemeleri aktarılmaz.
+ * yedek parçaları ve temizlik malzemeleri de gelir (ikisi de yönetimden ayrı ayrı kapatılabilir).
  */
 final class SupurgeciStoreTest extends TestCase
 {
@@ -22,7 +22,7 @@ final class SupurgeciStoreTest extends TestCase
         $el = $cat('Elektronik', 0);
         $ev = $cat('Elektrikli Ev Aletleri', $el);
         $robot = $cat('Robot Süpürge', $ev);
-        foreach (['Moplu Robot Süpürge', 'Haritalamalı Robot Süpürge', 'İstasyonlu Robot Süpürge', 'Robot Süpürge Yedek Parça'] as $n) {
+        foreach (['Moplu Robot Süpürge', 'Haritalamalı Robot Süpürge', 'İstasyonlu Robot Süpürge', 'Robot Süpürge Yedek Parça', 'Robot Süpürge Temizlik Malzemeleri'] as $n) {
             $cat($n, $robot);
         }
         $cat('Dikey Süpürge', $ev);
@@ -73,7 +73,10 @@ final class SupurgeciStoreTest extends TestCase
 
         $rows = $db->all('SELECT p.name, p.price, p.compare_price, p.stock, p.active, p.approval_status, c.name AS cat FROM products p JOIN categories c ON c.id = p.category_id WHERE p.vendor_id = ? ORDER BY p.name', [$vid]);
         $by = array_column($rows, null, 'name');
-        $this->assertSame(['Dikey Süpürge Filtre', 'Roborock H60 Dikey Süpürge', 'Roborock Q7 Max Robot Süpürge', 'Roborock S7 Ana Fırça', 'Roborock S8 Pro Robot Süpürge'], array_column($rows, 'name'));
+        $this->assertSame(['Dikey Süpürge Filtre', 'Roborock H60 Dikey Süpürge', 'Roborock Q7 Max Robot Süpürge', 'Roborock S7 Ana Fırça', 'Roborock S8 Pro Robot Süpürge',
+            'Robot Süpürge Temizlik Sıvısı'], array_column($rows, 'name'));
+        $this->assertSame('Robot Süpürge Temizlik Malzemeleri', $by['Robot Süpürge Temizlik Sıvısı']['cat']);
+        $this->assertSame(149.9, (float) $by['Robot Süpürge Temizlik Sıvısı']['price']);
         $this->assertSame('Dikey Süpürge', $by['Roborock H60 Dikey Süpürge']['cat']);
         $this->assertSame('İstasyonlu Robot Süpürge', $by['Roborock S8 Pro Robot Süpürge']['cat']);
         $this->assertSame('Haritalamalı Robot Süpürge', $by['Roborock Q7 Max Robot Süpürge']['cat']);
@@ -91,10 +94,9 @@ final class SupurgeciStoreTest extends TestCase
             $this->assertSame('approved', $r['approval_status']);
             $this->assertSame(1, (int) $r['active']);
         }
-        $this->assertSame(0, (int) $db->value("SELECT COUNT(*) FROM products WHERE name LIKE '%Sıvısı%'"), 'temizlik malzemeleri aktarılmaz');
-        $this->assertSame(5, (int) $res['created']);
-        $this->assertSame(1, (int) $res['skipped']);
-        $this->assertSame(5, (int) $db->value("SELECT COUNT(*) FROM jobs WHERE type = 'importer.images'"));
+        $this->assertSame(6, (int) $res['created']);
+        $this->assertSame(0, (int) $res['skipped']);
+        $this->assertSame(6, (int) $db->value("SELECT COUNT(*) FROM jobs WHERE type = 'importer.images'"));
     }
 
     public function testSparePartsCanBeSwitchedOffAndBackOn(): void
@@ -124,6 +126,9 @@ final class SupurgeciStoreTest extends TestCase
         $a = $active();
         $this->assertSame(1, (int) $a['Roborock S7 Ana Fırça']);
         $this->assertSame(0, (int) $a['Dikey Süpürge Filtre']);
+        $this->assertSame(0, (int) $a['Robot Süpürge Temizlik Sıvısı'], 'temizlik malzemeleri kendi ayarıyla kapalı kalır');
+        $this->request('POST', '/yonetim/ayarlar', ['feeds__max_items' => '50000', 'feeds__parts' => '1', 'feeds__supplies' => '1']);
+        $this->assertSame(1, (int) $active()['Robot Süpürge Temizlik Sıvısı']);
     }
 
     public function testPartsDoNotCrowdHomeShowcases(): void
@@ -138,13 +143,18 @@ final class SupurgeciStoreTest extends TestCase
             $app->container->get('catalog')->attachImage((int) $p['id'], (int) $m['id'], 'ürün');
         }
         // parçalar en yeni olsa da genel "yeni gelenler" vitrininde önce süpürgeler gelir
-        $db->query("UPDATE products SET created_at = '2030-01-01 00:00:00' WHERE name LIKE '%Fırça%' OR name LIKE '%Filtre%'");
+        $db->query("UPDATE products SET created_at = '2030-01-01 00:00:00' WHERE name LIKE '%Fırça%' OR name LIKE '%Filtre%' OR name LIKE '%Sıvısı%'");
         $app->container->get('catalog')->flush();
         $names = array_column($app->container->get('storefront')->products('yeni', 3), 'name');
         sort($names);
         $this->assertSame(['Roborock H60 Dikey Süpürge', 'Roborock Q7 Max Robot Süpürge', 'Roborock S8 Pro Robot Süpürge'], $names);
-        // vitrin doldurulamazsa parçalar da girer
-        $this->assertSame(5, count($app->container->get('storefront')->products('yeni', 10)));
+        // vitrin doldurulamazsa parçalar da girer; temizlik malzemeleri ana sayfada hiç görünmez
+        $all = array_column($app->container->get('storefront')->products('yeni', 10), 'name');
+        $this->assertSame(5, count($all));
+        $this->assertNotContains('Sıvısı', implode('|', $all));
+        $this->assertNotContains('Temizlik Sıvısı', $this->request('GET', '/')->body);
+        // kategori sayfasında ve aramada görünür
+        $this->assertContains('Robot Süpürge Temizlik Sıvısı', $this->request('GET', '/ara?q=temizlik')->body);
     }
 
     public function testSearchTreatsDottedAndDotlessIAlike(): void

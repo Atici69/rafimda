@@ -15,6 +15,25 @@ final class MarketingTest extends TestCase
         return $app;
     }
 
+    public function testCleaningSuppliesNeverEnterHomeDeals(): void
+    {
+        $app = $this->app2();
+        $db = $app->db();
+        $catalog = $app->container->get('catalog');
+        $sup = $db->insert('categories', ['name' => 'Robot Süpürge Temizlik Malzemeleri', 'slug' => 'rs-temizlik', 'parent_id' => 0, 'description' => '', 'active' => 1, 'sort' => 0,
+            'created_at' => $db->now(), 'updated_at' => $db->now()]);
+        $catalog->flush();
+        $a = $catalog->save(['name' => 'Temizlik Sıvısı', 'price' => 200, 'cost' => 100, 'stock' => 5, 'category_id' => $sup, 'category_ids' => [$sup]]);
+        $b = $catalog->save(['name' => 'Ana Fırça', 'price' => 300, 'cost' => 100, 'stock' => 5]);
+        $deals = $app->container->get('deals');
+        $ids = array_map('intval', array_column($deals->autoCandidates($deals->autoConfig() + ['no_cost' => '0', 'exclude' => '']), 'id'));
+        $this->assertSame([$b], array_values(array_intersect($ids, [$a, $b])), 'temizlik malzemesi otomatik fırsata girmez');
+        // elle açılmış fırsat da ana sayfa fırsat alanında görünmez
+        $this->assertSame(null, $deals->save(['product_id' => $a, 'deal_price' => 180, 'starts_at' => date('Y-m-d H:i', time() - 60), 'ends_at' => date('Y-m-d H:i', time() + 3540), 'title' => 'Fırsat']));
+        $this->assertTrue((bool) $db->value("SELECT id FROM deals WHERE product_id = ? AND status = 'running'", [$a]), 'fırsat açıldı');
+        $this->assertTrue(!in_array($a, array_map('intval', array_column($deals->showcase(5), 'product_id')), true), 'ana sayfa fırsat alanında görünmez');
+    }
+
     public function testCouponsPercentFixedFreeShippingAndLimits(): void
     {
         $app = $this->app2();

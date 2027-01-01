@@ -47,12 +47,16 @@ final class Module extends BaseModule
                 ['key' => 'feeds.max_items', 'label' => 'Bir dosyada en fazla ürün', 'type' => 'number', 'help' => 'Varsayılan: 50000. Sunucu yavaşsa düşürün.'],
                 ['key' => 'feeds.parts', 'label' => 'Aktarımlarda yedek parçalar', 'type' => 'bool', 'default' => '1',
                     'help' => 'Kurallı mağaza aktarımlarının yedek parça bölümleri de alınır (kurulumla gelen mağazanın yedek parçaları dahil). Kapatırsanız bu parçalar satışa kapanır, açınca geri döner.'],
+                ['key' => 'feeds.supplies', 'label' => 'Aktarımlarda temizlik malzemeleri', 'type' => 'bool', 'default' => '1',
+                    'help' => 'Kurallı mağaza aktarımlarının temizlik malzemesi bölümleri de alınır (kurulumla gelen mağazanınki dahil). Kapatırsanız bu ürünler satışa kapanır, açınca geri döner.'],
             ]];
             return $sections;
         });
         $ev->on('settings.saved', function (array $p) use ($app) {
-            if (in_array('feeds.parts', (array) ($p['keys'] ?? []), true)) {
-                $app->container->get('feeds')->applySectionSwitch('feeds.parts');
+            foreach (['feeds.parts', 'feeds.supplies'] as $key) {
+                if (in_array($key, (array) ($p['keys'] ?? []), true)) {
+                    $app->container->get('feeds')->applySectionSwitch($key);
+                }
             }
         });
     }

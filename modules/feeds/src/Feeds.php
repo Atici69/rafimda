@@ -922,9 +922,9 @@ final class Feeds implements VendorHandler
             $in = implode(',', array_map('intval', array_unique($cats)));
             $vid = (int) $src['vendor_id'];
             if ($on) {
-                $count += $db->query("UPDATE products SET active = 1, updated_at = ? WHERE vendor_id = ? AND source_hidden = 1 AND vendor_paused = 0 AND vendor_archived = 0
-                    AND vacation_hidden = 0 AND approval_status = 'approved'", [$now, $vid])->rowCount();
-                $db->query('UPDATE products SET source_hidden = 0 WHERE vendor_id = ? AND source_hidden = 1', [$vid]);
+                $count += $db->query("UPDATE products SET active = 1, updated_at = ? WHERE vendor_id = ? AND source_hidden = 1 AND category_id IN ($in) AND vendor_paused = 0
+                    AND vendor_archived = 0 AND vacation_hidden = 0 AND approval_status = 'approved'", [$now, $vid])->rowCount();
+                $db->query("UPDATE products SET source_hidden = 0 WHERE vendor_id = ? AND source_hidden = 1 AND category_id IN ($in)", [$vid]);
             } else {
                 $count += $db->query("UPDATE products SET active = 0, source_hidden = 1, updated_at = ? WHERE vendor_id = ? AND active = 1 AND category_id IN ($in)
                     AND id IN (SELECT product_id FROM import_links WHERE source_id = ?)", [$now, $vid, (int) $src['id']])->rowCount();

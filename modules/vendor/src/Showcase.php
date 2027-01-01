@@ -362,7 +362,7 @@ final class Showcase
         $lists = [];
         foreach ($campaigns as $c) {
             // kategori sayfasında satıcının yalnızca o kategorideki ürünleri (üst kategori için alınmış kampanyada da)
-            $f = ['vendor' => (int) $c['vendor_id'], 'in_stock' => true, 'sort' => 'yeni'] + ($placement === 'category' ? ['category' => $categoryId] : []);
+            $f = ['vendor' => (int) $c['vendor_id'], 'in_stock' => true, 'sort' => 'yeni'] + ($placement === 'category' ? ['category' => $categoryId] : ['no_supplies' => true]);
             $rows = $catalog->query($f, 1, 500)['rows'];
             if ($rows) {
                 usort($rows, fn($a, $b) => (int) $a['id'] <=> (int) $b['id']);
