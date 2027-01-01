@@ -194,11 +194,11 @@ final class Module extends BaseModule
                 ['key' => 'feed.enabled', 'label' => 'Google, TikTok, Akakçe ve Cimri feed\'leri açık (1: evet, 0: kapalı)', 'type' => 'text'],
             ]];
             $sections[] = ['title' => 'Yorumlar', 'fields' => [
-                ['key' => 'marketing.reviews_verified_only', 'label' => 'Yalnızca ürünü satın alan müşteri yorum yazabilsin', 'type' => 'bool', 'help' => 'Açıkken (varsayılan) ödemesi yapılmış siparişinde ürün olmayan müşteri yorum yazamaz.'],
+                ['key' => 'marketing.reviews_verified_only', 'label' => 'Yalnızca ürünü satın alan müşteri yorum yazabilsin', 'type' => 'bool', 'default' => '1', 'help' => 'Açıkken (varsayılan) ödemesi yapılmış siparişinde ürün olmayan müşteri yorum yazamaz.'],
                 ['key' => 'marketing.reviews_auto_approve', 'label' => 'Ürünü satın almış müşterinin yorumunu onaysız yayınla (1: evet)', 'type' => 'text'],
                 ['key' => 'marketing.reviews_guest', 'label' => 'Üye olmayanlar da yorum yazabilsin (1: evet)', 'type' => 'text'],
                 ['key' => 'marketing.gemini_key', 'label' => 'Yorum özeti için Google Gemini API anahtarı', 'type' => 'secret', 'help' => 'Google AI Studio\'dan ücretsiz alınır. Boşsa yorum özeti gösterilmez. Özet günde bir kez, en az 3 yazılı yorumu olan ürünler için yazılır; Google\'a yalnızca ürün adı ve yorum metinleri gider, müşteri adı gitmez. Ücretsiz planda gönderilen metinleri Google kendi ürünlerini geliştirmek için kullanabilir.'],
-                ['key' => 'marketing.review_summary', 'label' => 'Yorum özeti açık', 'type' => 'bool', 'help' => 'Anahtar girildiyse varsayılan: açık.'],
+                ['key' => 'marketing.review_summary', 'label' => 'Yorum özeti açık', 'type' => 'bool', 'default' => '1', 'help' => 'Anahtar girildiyse varsayılan: açık.'],
                 ['key' => 'marketing.gemini_model', 'label' => 'Gemini modeli', 'type' => 'text', 'help' => 'Varsayılan: gemini-2.5-flash-lite (ücretsiz planda kullanılabilen en hafif model).'],
             ]];
             return $sections;
