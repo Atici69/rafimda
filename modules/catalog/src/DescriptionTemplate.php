@@ -244,7 +244,8 @@ final class DescriptionTemplate
             $text = mb_substr($text, mb_strlen($head));
         }
         // sınırlar: "iRobot" gibi tek harfle başlayan sözcüklerin içi bölünmez (solda en az iki küçük harf ya da rakam/kapanış)
-        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)/u', $text) ?: [];
+        // ayrıca büyük harfle biten birim ya da kısaltmadan sonra ("60 dBAİşletim tipi") ve kapanış ayracından sonra rakam ("(Üreticiye Göre)3.2 kg")
+        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)|(?<=\p{Lu}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\p{Ll}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\))(?=\d)/u', $text) ?: [];
         $parts = [];
         foreach ($cuts as $c) {
             $c = trim($c);

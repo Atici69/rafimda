@@ -159,6 +159,12 @@ final class DescriptionTemplateTest extends TestCase
         $this->assertNotContains('500 W', $b, 'birim uydurulmaz');
         $this->assertSame($glued, (string) $db->value('SELECT description FROM products WHERE id = ?', [$id]), 'saklı açıklama değişmez');
 
+        // büyük harfle biten birimden ve kapanış ayracından sonra gelen sınırlar ("60 dBAİşletim", "(Üreticiye Göre)3.2 kg")
+        $pairs = \Sp\Modules\Catalog\DescriptionTemplate::parse('Teknik ÖzelliklerSistemTorbasızÖzel NiteliklerKolay Temizleme, Max: 60 dBAİşletim tipiGüç Adaptörü / Batarya'
+            . 'Ağırlık (Üreticiye Göre)3.2 kgAğırlık3.2Üretim YeriFransa')['pairs'];
+        $this->assertSame(['Sistem' => 'Torbasız', 'Özel Nitelikler' => 'Kolay Temizleme, Max: 60 dBA', 'İşletim tipi' => 'Güç Adaptörü / Batarya',
+            'Ağırlık (Üreticiye Göre)' => '3.2 kg', 'Ağırlık' => '3.2', 'Üretim Yeri' => 'Fransa'], array_column($pairs, 'v', 'k'));
+
         // düz yazıya dokunulmaz, yalnız boşluk ve noktalama düzelir
         $prose = '<p>iRobot Roomba ile evinizi temizleyin .Güçlü emiş sağlar,sessiz çalışır.LED ekranı vardır. Akıllı haritalama yapar.</p>';
         $id2 = $app->container->get('catalog')->save(['name' => 'Robot Süpürge', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1, 'description' => $prose]);
