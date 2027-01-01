@@ -99,6 +99,43 @@ final class DescriptionTemplateTest extends TestCase
     }
 
     /** Canlıdaki hata (1 Oca 2027, FANTOM Hamarat P 1500): etiketleri silinmiş bitişik özellik metni "Ürün hakkında"da tek satır görünüyordu. */
+    public function testBrRemnantsBecomeLineBreaksAndSpecs(): void
+    {
+        $app = $this->app();
+        $db = $app->db();
+        $text = 'TEKNİK ÖZELLİKLER br br Marka / Model br Mioji / Mio 8 Plus br br Yüzey Malzemesi br ABS br br Şarj Portu br Type-C (5V 1.5A) br br '
+            . 'Vakum Seviyeleri br Düşük: 7.000 Pa • Orta: 12.000 Pa • Yüksek: 16.000 Pa br br Kutu İçeriği br Mi 8 Plus x1, Filtre x1 br br '
+            . 'Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi br Güçlü, kompakt ve çok yönlü br Günlük yaşamda hızlı ve pratik temizlik çözümlerine ihtiyaç artıyor.';
+        $id = $app->container->get('catalog')->save(['name' => 'Mioji Mio 8 Plus', 'price' => 1500, 'stock' => 2, 'track_stock' => 1, 'active' => 1, 'description' => $text]);
+        $b = $this->request('GET', $this->url($app, $id))->body;
+        $this->assertNotContains(' br ', $b, 'düz "br" yazısı sayfada kalmaz');
+        foreach (['<th>Marka / Model</th><td>Mioji / Mio 8 Plus</td>', '<th>Yüzey Malzemesi</th><td>ABS</td>', '<th>Şarj Portu</th><td>Type-C (5V 1.5A)</td>',
+            '<th>Vakum Seviyeleri</th><td>Düşük: 7.000 Pa • Orta: 12.000 Pa • Yüksek: 16.000 Pa</td>'] as $row) {
+            $this->assertContains($row, $b);
+        }
+        $this->assertContains('<p class="pd-tpl-box">Mi 8 Plus x1, Filtre x1</p>', $b, 'kutu içeriği kendi bölümünde');
+        $this->assertContains('Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi<br>Güçlü, kompakt ve çok yönlü<br>Günlük yaşamda', $b, 'tanıtım yazısı satır sonlarıyla kalır');
+        $this->assertNotContains('TEKNİK ÖZELLİKLER', $b);
+
+        // kaçışlı etiketler ve iki kez kaçışlı boşluk
+        $id2 = $app->container->get('catalog')->save(['name' => 'Kaçışlı', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1,
+            'description' => '&lt;p&gt;Güzel ürün&lt;br&gt;Hızlı&amp;nbsp;kargo&lt;/p&gt;']);
+        $b2 = $this->request('GET', $this->url($app, $id2))->body;
+        $this->assertContains('Güzel ürün<br>Hızlı&nbsp;kargo', $b2);
+        $this->assertNotContains('&lt;br', $b2);
+
+        // birkaç kez geçmeyen "br" gerçek sözcük olabilir: dokunulmaz
+        $id3 = $app->container->get('catalog')->save(['name' => 'Sözcük', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1,
+            'description' => '<p>Bu br kısaltması br ile yazılır.</p>']);
+        $this->assertContains('Bu br kısaltması br ile yazılır.', $this->request('GET', $this->url($app, $id3))->body);
+
+        $this->loginAsAdmin();
+        $admin = $this->request('GET', '/yonetim/urun-aciklama-sablonu')->body;
+        $this->assertContains('<strong>2</strong> üründe ayrıldı', $admin);
+        $this->assertContains('Mioji Mio 8 Plus', $admin);
+        $this->assertSame($text, (string) $db->value('SELECT description FROM products WHERE id = ?', [$id]), 'saklı açıklama değişmez');
+    }
+
     public function testGluedSpecTextIsSplitIntoTable(): void
     {
         $app = $this->app();
