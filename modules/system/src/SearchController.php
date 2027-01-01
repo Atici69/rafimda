@@ -44,6 +44,7 @@ final class SearchController extends AdminController
                 }
             }
         }
+        usort($pages, fn($a, $b) => (int) !PanelSearch::matches($a['label'], $words) <=> (int) !PanelSearch::matches($b['label'], $words));
         $add('Sayfalar', $pages);
 
         // ayar kutuları: etiket, açıklama ve bölüm adına göre; tıklayınca o kutu vurgulanır
@@ -58,8 +59,12 @@ final class SearchController extends AdminController
                     }
                 }
             }
-            // etikette geçenler açıklamada geçenlerden önce
-            usort($settings, fn($a, $b) => (int) !PanelSearch::matches($a['label'], $words) <=> (int) !PanelSearch::matches($b['label'], $words));
+            // önce adında tam sözcük olarak geçenler, sonra adında geçenler, en son yalnızca açıklamasında geçenler
+            $rank = function (string $label) use ($words): int {
+                $tokens = preg_split('/[^\p{L}\p{N}]+/u', PanelSearch::fold($label)) ?: [];
+                return !array_diff($words, $tokens) ? 0 : (PanelSearch::matches($label, $words) ? 1 : 2);
+            };
+            usort($settings, fn($a, $b) => $rank($a['label']) <=> $rank($b['label']));
             $add('Ayarlar', $settings);
         }
 
