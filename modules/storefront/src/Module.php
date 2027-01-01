@@ -47,7 +47,7 @@ final class Module extends BaseModule
                 ['key' => 'store.announcements', 'label' => 'Üst duyuru şeridi (her satır bir mesaj)', 'type' => 'textarea',
                     'help' => 'Ör. "Güvenilir satıcılar" · "750 TL üzeri ücretsiz kargo"'],
                 ['key' => 'store.free_shipping_limit', 'label' => 'Ücretsiz kargo alt sınırı (TL)', 'type' => 'number'],
-                ['key' => 'storefront.rafi', 'label' => 'Rafi alışveriş asistanı (sayfanın köşesinde "Rafi\'ye sor")', 'type' => 'bool', 'help' => 'Müşterinin isteğini bütçe ve ürün türüyle anlar, yalnızca stoktaki gerçek ürünleri önerir. Dış yapay zekâ hizmeti kullanmaz. Varsayılan: açık'],
+                ['key' => 'storefront.rafi', 'label' => 'Rafi alışveriş asistanı (sayfanın köşesinde "Rafi\'ye sor")', 'type' => 'bool', 'help' => 'Müşterinin isteğini bütçe ve ürün türüyle anlar, yalnızca stoktaki gerçek ürünleri önerir. Hazır soruları Vitrin › Rafi hazır soruları sayfasından düzenlenir. Dış yapay zekâ hizmeti kullanmaz. Varsayılan: açık'],
                 ['key' => 'store.low_stock_badge', 'label' => '"Son X ürün" uyarısı (stok bu sayı ve altındaysa; 0 kapatır)', 'type' => 'number', 'help' => 'Boş bırakılırsa 3'],
                 ['key' => 'store.shipping_fee', 'label' => 'Kargo ücreti (TL)', 'type' => 'number'],
                 ['key' => 'store.dispatch_text', 'label' => 'Ürün sayfasında kargo bilgisi', 'type' => 'text', 'help' => 'Ör. "1-2 iş gününde kargoda"'],
@@ -95,6 +95,10 @@ final class Module extends BaseModule
             $r->get('/slider/{id:int}', [DesignController::class, 'sliderForm']);
             $r->post('/slider/kaydet', [DesignController::class, 'saveSlider']);
             $r->post('/slider/{id:int}/sil', [DesignController::class, 'deleteSlider']);
+        });
+        $r->group('/yonetim/rafi', ['auth', 'perm:storefront.design'], function (Router $r) {
+            $r->get('/', [RafiChipsController::class, 'index'])->name('admin.rafi_chips');
+            $r->post('/', [RafiChipsController::class, 'save']);
         });
         $r->group('/yonetim/aramalar', ['auth', 'perm:storefront.design'], function (Router $r) {
             $r->get('/', [SearchTermsController::class, 'index'])->name('admin.search_terms');
@@ -150,6 +154,7 @@ final class Module extends BaseModule
     {
         return [
             ['label' => 'Ana sayfa ve slider', 'url' => '/yonetim/vitrin', 'icon' => 'layout', 'permission' => 'storefront.design', 'order' => 300, 'group' => 'Vitrin'],
+            ['label' => 'Rafi hazır soruları', 'url' => '/yonetim/rafi', 'icon' => 'chat', 'permission' => 'storefront.design', 'order' => 304, 'group' => 'Vitrin'],
             ['label' => 'Arama terimleri', 'url' => '/yonetim/aramalar', 'icon' => 'search', 'permission' => 'storefront.design', 'order' => 305, 'group' => 'Vitrin'],
             ['label' => 'Sayfalar ve SSS', 'url' => '/yonetim/sayfalar', 'icon' => 'file', 'permission' => 'storefront.pages', 'order' => 310, 'group' => 'Vitrin'],
         ];

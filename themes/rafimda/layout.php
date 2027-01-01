@@ -193,7 +193,8 @@ $navOn = fn(string $prefix): string => ($prefix === '/' ? $navRel === '/' : str_
     <button type="button" class="rafi-open" aria-expanded="false" aria-controls="rafi-panel"><span aria-hidden="true">✦</span> Rafi'ye sor</button>
     <div class="rafi-panel" id="rafi-panel" role="dialog" aria-label="Rafi alışveriş asistanı" hidden>
         <div class="rafi-head"><strong>Rafi</strong><span class="small">Alışveriş asistanı</span><button type="button" class="rafi-close" aria-label="Kapat">×</button></div>
-        <div class="rafi-log" aria-live="polite"><p class="rafi-msg">Merhaba, ne arıyorsunuz? Örneğin "5000 TL altı kulaklık" ya da "en çok satan termos" yazabilirsiniz.</p></div>
+        <div class="rafi-log" aria-live="polite"><p class="rafi-msg">Merhaba, ne arıyorsunuz? Aşağıdan bir soru seçin ya da "5000 TL altı kulaklık" gibi yazın.</p></div>
+        <?php $rafiChips = (new \Sp\Modules\Storefront\Rafi(app()))->chips(); if ($rafiChips): ?><div class="rafi-chips" role="group" aria-label="Hazır sorular"><?php foreach ($rafiChips as $ch): ?><button type="button" class="rafi-chip" data-rafi-chip="<?= (int) $ch['id'] ?>"><?= e((string) $ch['label']) ?></button><?php endforeach; ?></div><?php endif; ?>
         <form class="rafi-form"><label class="sr-only" for="rafi-q">Rafi'ye yazın</label><input id="rafi-q" name="q" maxlength="200" autocomplete="off" placeholder="Ne arıyorsunuz?" required><button class="btn btn-primary">Sor</button></form>
     </div>
 </div>

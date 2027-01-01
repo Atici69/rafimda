@@ -16,6 +16,14 @@ final class RafiController extends Controller
         if (setting('storefront.rafi', '1') !== '1') {
             throw new HttpException(404);
         }
-        return Response::json((new Rafi($this->app))->answer($r->str('q')));
+        $rafi = new Rafi($this->app);
+        if ($r->str('hazir') !== '') {
+            $a = $rafi->chip((int) $r->str('hazir'));
+            if ($a === null) {
+                throw new HttpException(404);
+            }
+            return Response::json($a);
+        }
+        return Response::json($rafi->answer($r->str('q')));
     }
 }
