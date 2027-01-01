@@ -40,6 +40,15 @@ final class Payments
         return array_filter($this->all(), fn(Gateway $g) => $g->enabled($this->app));
     }
 
+    /** Bu tutarı alabilen açık yöntemler (üst sınırı olan yöntem, ör. iyzico, sınırı aşan siparişte çıkar). @return array<string, Gateway> */
+    public function forTotal(float $total): array
+    {
+        return array_filter($this->enabled(), function (Gateway $g) use ($total) {
+            $max = method_exists($g, 'maxAmount') ? (float) $g->maxAmount($this->app) : 0.0;
+            return $max <= 0 || $total < $max;
+        });
+    }
+
     public function get(string $code): ?Gateway
     {
         return $this->all()[$code] ?? null;

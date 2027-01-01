@@ -133,4 +133,49 @@ final class PaymentGatewaysTest extends TestCase
         $app->settings()->set('pay.paytr.enabled', '1');
         $this->assertSame([], array_keys($app->container->get('payments')->enabled()), 'anahtarlar girilmeden açılmaz');
     }
+
+    /** Canlı hata (1 Oca 2027): iyzico 100.000 TL ve üstünü almıyor (hata 5008). Müşteri anlaşılır bir yazı görür; sınırı aşan sepette iyzico listelenmez. */
+    public function testIyzicoAmountLimitIsExplainedAndHidden(): void
+    {
+        $code = '5008';
+        $app = $this->payApp(function (string $url) use (&$code) {
+            return ['status' => 200, 'body' => json_encode(['status' => 'failure', 'errorCode' => $code, 'errorMessage' => 'Fiyat bilgisi 100,000 değerinden fazla veya eşit olamaz'])];
+        });
+        $s = $app->settings();
+        foreach (['pay.iyzico.enabled' => '1', 'pay.iyzico.sandbox' => '1', 'pay.iyzico.api_key' => 'k', 'pay.paytr.enabled' => '1', 'pay.paytr.test_mode' => '1', 'pay.paytr.merchant_id' => '123456'] as $k => $v) {
+            $s->set($k, $v);
+        }
+        $s->setSecret('pay.iyzico.secret_key', 's');
+        $s->setSecret('pay.paytr.merchant_key', 'KEY');
+        $s->setSecret('pay.paytr.merchant_salt', 'SALT');
+        $gw = $app->container->get('payments');
+        $this->assertSame(['iyzico', 'paytr'], array_keys($gw->forTotal(99999.99)), 'sınırın altında iki yöntem de var');
+        $this->assertSame(['paytr'], array_keys($gw->forTotal(100000.0)), 'varsayılan sınır 100.000 TL; eşit tutar da alınmaz');
+        $s->set('pay.iyzico.max_amount', '0');
+        $this->assertSame(['iyzico', 'paytr'], array_keys($gw->forTotal(250000.0)), '0: sınır yok');
+
+        // sınır yokken iyzico 5008 dönerse de müşteri açık bir yazı görür (iyzico'nun ham hatası gösterilmez)
+        $o = $this->orderVia($app, 'iyzico');
+        $this->request('GET', '/siparis/' . $o['track_token'] . '/ode');
+        $flash = implode(' ', array_map(fn($m) => is_array($m) ? implode(' ', $m) : (string) $m, (array) $app->session()->takeFlash()));
+        $this->assertContains('üst sınırı', $flash);
+        $this->assertContains('başka bir ödeme yöntemi', $flash);
+        $this->assertNotContains('100,000 değerinden', $flash);
+
+        // sınır ayarlıysa iyzico'ya hiç gidilmez
+        $s->set('pay.iyzico.max_amount', '500');
+        $calls = count($this->calls);
+        $this->request('GET', '/siparis/' . $o['track_token'] . '/ode');
+        $this->assertSame($calls, count($this->calls), 'sınırı aşan siparişte iyzico çağrılmaz');
+        $flash = implode(' ', array_map(fn($m) => is_array($m) ? implode(' ', $m) : (string) $m, (array) $app->session()->takeFlash()));
+        $this->assertContains('500,00 TL', $flash);
+
+        // ödeme adımında iyzico listelenmez, sebebi yazar
+        $pid = $app->container->get('catalog')->save(['name' => 'Pahalı', 'price' => 600, 'stock' => 3, 'track_stock' => 1, 'active' => 1]);
+        $this->request('POST', '/sepet/ekle', ['product_id' => (string) $pid, 'qty' => '1']);
+        $page = $this->request('GET', '/odeme')->body;
+        $this->assertNotContains('value="iyzico"', $page);
+        $this->assertContains('value="paytr"', $page);
+        $this->assertContains('üst sınırı aştığı için', $page);
+    }
 }

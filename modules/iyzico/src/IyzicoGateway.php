@@ -26,6 +26,18 @@ final class IyzicoGateway implements Gateway
     public function online(): bool { return true; }
     public function fee(App $app, float $total): float { return 0.0; }
 
+    /**
+     * Bir ödemede alınabilecek en yüksek tutar (iyzico hesabının sınırı; hata 5008: "price should not be equal to or more than 100,000").
+     * iyzico destek ekibi sınırı yükseltebilir; yükseltilince Ayarlar › Ödeme: iyzico'dan değiştirilir. 0: sınır yok.
+     */
+    public function maxAmount(App $app): float
+    {
+        $v = trim((string) setting('pay.iyzico.max_amount', '100000'));
+        return $v === '' ? 100000.0 : max(0.0, (float) str_replace(',', '.', $v));
+    }
+
+    public const LIMIT_MESSAGE = 'Bu siparişin tutarı kartla tek seferde ödenebilecek üst sınırı (%s) aşıyor. Lütfen başka bir ödeme yöntemi seçin ya da siparişi birkaç parçaya bölün. Yardım için bize yazabilirsiniz.';
+
     public function enabled(App $app): bool
     {
         return $app->settings()->bool('pay.iyzico.enabled') && setting('pay.iyzico.api_key') !== '' && $app->settings()->secret('pay.iyzico.secret_key') !== '';
@@ -63,6 +75,11 @@ final class IyzicoGateway implements Gateway
         if (!$lines) {
             return PaymentStart::failed('Ödenecek tutar bulunamadı.');
         }
+        $max = $this->maxAmount($app);
+        if ($max > 0 && (float) $order['grand_total'] >= $max) {
+            $app->logger()->log('warning', 'iyzico üst sınırı aşan sipariş', ['order' => $order['number'], 'total' => $order['grand_total'], 'limit' => $max], 'payment');
+            return PaymentStart::failed(sprintf(self::LIMIT_MESSAGE, money($max)));
+        }
         $addr = fn(array $a) => ['contactName' => ($a['invoice_type'] ?? '') === 'corporate' && ($a['company'] ?? '') !== '' ? $a['company'] : ($a['full_name'] ?? $order['customer_name']),
             'city' => (string) ($a['city'] ?? ''), 'country' => 'Turkey', 'address' => trim(($a['address'] ?? '') . ' ' . ($a['district'] ?? '')), 'zipCode' => (string) ($a['postcode'] ?? '')];
         $installments = array_values(array_filter(array_map('intval', explode(',', setting('pay.iyzico.installments'))), fn($n) => in_array($n, [1, 2, 3, 4, 6, 9, 12], true)));
@@ -92,6 +109,9 @@ final class IyzicoGateway implements Gateway
             return PaymentStart::redirect((string) $res['paymentPageUrl']);
         }
         $app->logger()->log('error', 'iyzico ödeme başlatılamadı', ['order' => $order['number'], 'code' => $res['errorCode'] ?? '', 'message' => $res['errorMessage'] ?? ''], 'payment');
+        if ((string) ($res['errorCode'] ?? '') === '5008') {   // iyzico hesabının tek ödeme sınırı
+            return PaymentStart::failed(sprintf(self::LIMIT_MESSAGE, money($max > 0 ? $max : 100000.0)));
+        }
         return PaymentStart::failed('Ödeme sayfası açılamadı' . (!empty($res['errorMessage']) ? ': ' . $res['errorMessage'] : '') . '. Lütfen tekrar deneyin.');
     }
 

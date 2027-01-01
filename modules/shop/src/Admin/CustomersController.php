@@ -36,6 +36,7 @@ final class CustomersController extends AdminController
             'c' => $c, 'orders' => $db->all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC', [$c['id']]),
             'addresses' => $db->all('SELECT * FROM customer_addresses WHERE customer_id = ?', [$c['id']]),
             'points' => $db->all('SELECT * FROM customer_points WHERE customer_id = ? ORDER BY id DESC LIMIT 50', [$c['id']]),
+            'deletion' => $this->app->container->get('customers.removal')->plan((int) $c['id']),
         ]);
     }
 
@@ -49,5 +50,34 @@ final class CustomersController extends AdminController
         }
         Activity::log('customer.update', 'customer', $id, ['points' => $delta]);
         return $this->redirect("/yonetim/musteriler/$id", 'Müşteri güncellendi.');
+    }
+
+    public function create(Request $r): Response
+    {
+        $s = $this->app->session();
+        return $this->page('shop::admin/customer-new', 'Müşteri ekle', ['old' => ['first_name' => $s->old('first_name'), 'last_name' => $s->old('last_name'), 'email' => $s->old('email'), 'phone' => $s->old('phone')]]);
+    }
+
+    public function store(Request $r): Response
+    {
+        $res = $this->app->container->get('customers.removal')->add($r->post, (int) $this->app->auth()->id());
+        if (is_string($res)) {
+            $this->app->session()->keepOld($r->post);
+            return $this->redirect('/yonetim/musteriler/yeni', trim($res), 'error');
+        }
+        return $this->redirect("/yonetim/musteriler/$res", 'Müşteri eklendi.' . ($r->input('send_link') ? ' Şifresini belirlemesi için e-posta gönderildi.' : ''));
+    }
+
+    public function remove(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        if (trim($r->str('confirm')) !== 'SİL') {
+            return $this->redirect("/yonetim/musteriler/$id", 'Silmek için kutuya büyük harflerle SİL yazın.', 'error');
+        }
+        $err = $this->app->container->get('customers.removal')->remove($id, $r->str('reason'), (int) $this->app->auth()->id());
+        if ($err !== null) {
+            return $this->redirect("/yonetim/musteriler/$id", $err, 'error');
+        }
+        return $this->redirect('/yonetim/musteriler', 'Müşteri ve bütün kayıtları tamamen silindi.');
     }
 }

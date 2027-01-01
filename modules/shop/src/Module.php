@@ -19,6 +19,7 @@ final class Module extends BaseModule
         $c = $app->container;
         $c->set('cart', fn() => new Cart($app));
         $c->set('customers', fn() => new Customers($app));
+        $c->set('customers.removal', fn() => new CustomerRemoval($app));
         $c->set('shop.privacy', fn() => new Privacy($app));
         $c->set('shop.contracts', fn() => new Contracts($app));
         $c->set('orders', fn() => new Orders($app));
@@ -197,6 +198,9 @@ final class Module extends BaseModule
         });
         $r->group('/yonetim/musteriler', ['auth', 'perm:shop.customers'], function (Router $r) {
             $r->get('/', [CustomersController::class, 'index'])->name('admin.customers');
+            $r->get('/yeni', [CustomersController::class, 'create']);
+            $r->post('/yeni', [CustomersController::class, 'store']);
+            $r->post('/{id:int}/sil', [CustomersController::class, 'remove']);
             $r->get('/{id:int}', [CustomersController::class, 'show']);
             $r->post('/{id:int}', [CustomersController::class, 'update']);
         });

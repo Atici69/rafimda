@@ -26,6 +26,7 @@ final class Module extends BaseModule
                 ['key' => 'pay.iyzico.sandbox', 'label' => 'Test (sandbox) ortamı', 'type' => 'bool', 'help' => 'Canlıya geçerken kapatın ve canlı anahtarları girin.'],
                 ['key' => 'pay.iyzico.api_key', 'label' => 'API anahtarı', 'type' => 'text'],
                 ['key' => 'pay.iyzico.secret_key', 'label' => 'Gizli anahtar', 'type' => 'secret'],
+                ['key' => 'pay.iyzico.max_amount', 'label' => 'Bir ödemede en yüksek tutar (TL)', 'type' => 'text', 'help' => 'iyzico hesapları varsayılan olarak 100.000 TL ve üstünü almaz. Bu tutarı aşan siparişte iyzico ödeme sayfasında gösterilmez. iyzico sınırı yükseltirse buraya yeni tutarı yazın (0: sınır yok).'],
                 ['key' => 'pay.iyzico.installments', 'label' => 'İzin verilen taksitler', 'type' => 'text', 'help' => 'Virgülle, ör. 1,2,3,6,9 (boş: hepsi)'],
                 ['key' => 'pay.iyzico.label', 'label' => 'Ödeme sayfasındaki ad', 'type' => 'text', 'help' => 'Varsayılan: Kredi / banka kartı (iyzico)'],
             ]];
