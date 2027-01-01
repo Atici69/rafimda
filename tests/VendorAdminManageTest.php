@@ -131,7 +131,7 @@ final class VendorAdminManageTest extends TestCase
         $this->assertSame('none', $app->container->get('vendors')->deletionPlan($platform)['mode'], 'Rafımda mağazası silinemez');
     }
 
-    public function testVendorWithSalesIsArchivedOnlyAfterOpenWorkIsClosed(): void
+    public function testVendorWithSalesIsDeletedCompletelyOnlyAfterOpenWorkIsClosed(): void
     {
         $app = $this->marketApp();
         $db = $app->db();
@@ -146,14 +146,13 @@ final class VendorAdminManageTest extends TestCase
         $vendors = $app->container->get('vendors');
 
         $plan = $vendors->deletionPlan($id);
-        $this->assertSame('archive', $plan['mode']);
+        $this->assertSame('delete', $plan['mode']);
         $this->assertContains('açık sipariş', implode(' ', $plan['blockers']));
         $this->loginAsAdmin();
         $page = $this->request('GET', '/yonetim/saticilar/' . $id);
-        $this->assertContains('kapatılıp arşivlenir', $page->body);
         $this->assertContains('Önce kapanması gerekenler', $page->body);
         $this->request('POST', "/yonetim/saticilar/$id/sil", ['confirm' => 'SİL']);
-        $this->assertSame('approved', (string) $db->value('SELECT status FROM vendors WHERE id = ?', [$id]), 'açık sipariş varken kapatılmaz');
+        $this->assertSame('approved', (string) $db->value('SELECT status FROM vendors WHERE id = ?', [$id]), 'açık sipariş varken silinmez');
 
         // paket teslim edilir, hakediş ödenir: bakiye sıfır
         $vo = $db->first('SELECT * FROM vendor_orders WHERE vendor_id = ?', [$id]);
@@ -165,19 +164,21 @@ final class VendorAdminManageTest extends TestCase
         $app->container->get('vendor.ledger')->record($id, 'payout', -$bal['total'], 'TEST-ODEME', 'Son ödeme');
         $this->assertSame([], $vendors->deletionPlan($id)['blockers']);
 
+        $slug = (string) $db->value('SELECT slug FROM vendors WHERE id = ?', [$id]);
+        $this->assertContains('geçmiş kayıtları da silinecek', $this->request('GET', '/yonetim/saticilar/' . $id)->body);
         $ok = $this->request('POST', "/yonetim/saticilar/$id/sil", ['confirm' => 'SİL', 'reason' => 'Satıcı ayrıldı']);
         $this->assertSame(302, $ok->status);
-        $v = $db->first('SELECT * FROM vendors WHERE id = ?', [$id]);
-        $this->assertSame('closed', $v['status'], 'silinmez, arşivlenir');
-        $this->assertSame(0, (int) $db->value('SELECT active FROM products WHERE id = ?', [$pid]));
-        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM vendor_users WHERE vendor_id = ? AND active = 1', [$id]));
-        $this->assertSame(1, (int) $db->value('SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ?', [$id]), 'sipariş kaydı saklanır');
-        $this->assertTrue((int) $db->value('SELECT COUNT(*) FROM vendor_ledger WHERE vendor_id = ?', [$id]) > 0, 'cüzdan defteri saklanır');
-        $this->assertSame(1, (int) $db->value("SELECT COUNT(*) FROM activity_log WHERE action = 'vendor.closed'"));
-        $this->assertSame(404, $this->request('GET', '/magaza/' . $v['slug'])->status);
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM vendors WHERE id = ?', [$id]), 'tamamen silinir');
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM products WHERE id = ?', [$pid]));
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM vendor_users WHERE vendor_id = ?', [$id]));
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ?', [$id]), 'paket kaydı silinir');
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM vendor_ledger WHERE vendor_id = ?', [$id]), 'cüzdan defteri silinir');
+        $this->assertSame(1, (int) $db->value('SELECT COUNT(*) FROM orders WHERE id = ?', [$o['id']]), 'müşterinin siparişi kalır');
+        $this->assertSame(0, (int) $db->value('SELECT COUNT(*) FROM order_items WHERE order_id = ? AND vendor_id <> 0', [$o['id']]));
+        $this->assertSame(1, (int) $db->value("SELECT COUNT(*) FROM activity_log WHERE action = 'vendor.deleted'"));
+        $this->assertSame(404, $this->request('GET', '/magaza/' . $slug)->status);
         $login = $this->request('POST', '/satici-paneli/giris', ['email' => 'epsilon@satici.test', 'password' => 'satici-sifre-123']);
         $this->assertNotSame('/satici-paneli', parse_url((string) ($login->headers['Location'] ?? ''), PHP_URL_PATH), 'girişi kapanır');
-        $this->assertContains('Kapatıldı (arşiv)', $this->request('GET', '/yonetim/saticilar?durum=closed')->body);
-        $this->assertSame('closed', $vendors->deletionPlan($id)['mode']);
+        $this->assertSame(200, $this->request('GET', '/siparis/' . $o['track_token'])->status, 'müşteri eski siparişini görür');
     }
 }

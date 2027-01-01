@@ -12,8 +12,10 @@ use Sp\Core\Support\Activity;
  */
 final class Vendors
 {
-    public const STATUSES = ['pending' => 'Onay bekliyor', 'approved' => 'Onaylı', 'rejected' => 'Reddedildi', 'suspended' => 'Askıda', 'closed' => 'Kapatıldı (arşiv)'];
+    public const STATUSES = ['pending' => 'Onay bekliyor', 'approved' => 'Onaylı', 'rejected' => 'Reddedildi', 'suspended' => 'Askıda'];
     /** Satıcı silinirken işlem kaydı sayılan tablolar: biri doluysa satıcı silinmez, kapatılıp arşivlenir (yasal saklama). */
+    /** Tamamen silmede satırı silinmeyip yalnızca satıcı bağı sıfırlanan tablolar (müşterinin siparişi ve yorumu kalır) */
+    private const DETACH_TABLES = ['order_items', 'product_questions', 'product_reviews'];
     private const ACTIVITY_TABLES = ['vendor_orders' => 'sipariş paketi', 'order_items' => 'sipariş kalemi', 'vendor_ledger' => 'cüzdan hareketi', 'vendor_payouts' => 'hakediş ödemesi',
         'commission_invoices' => 'komisyon faturası', 'showcase_campaigns' => 'vitrin kampanyası', 'disputes' => 'uyuşmazlık'];
     /** Yönetimin eklediği satıcı: sözleşmeyi ilk girişte kendisi onaylayacak */
@@ -319,8 +321,8 @@ final class Vendors
     }
 
     /**
-     * Satıcı silinebilir mi: işlem kaydı yoksa tamamen silinir; varsa kapatılıp arşivlenir;
-     * açık sipariş ya da ödenmemiş bakiye varsa önce bunlar kapanmalı.
+     * Satıcı silinebilir mi: her zaman tamamen silinir (Yakup'un kararı, 1 Ocak 2027). Açık sipariş paketi, sonuçlanmamış iade
+     * ya da cüzdanda bakiye varsa önce bunlar kapanmalı. records: silinecek geçmiş kayıtların sayısı (uyarı için).
      * @return array{mode: string, blockers: list<string>, records: array<string, int>}
      */
     public function deletionPlan(int $id): array
@@ -332,17 +334,14 @@ final class Vendors
         }
         $records = [];
         foreach (self::ACTIVITY_TABLES as $table => $label) {
-            if ($db->tableExists($table) && ($n = (int) $db->value('SELECT COUNT(*) FROM ' . $db->ident($table) . ' WHERE vendor_id = ?', [$id]))) {
+            if ($table !== 'order_items' && $db->tableExists($table) && ($n = (int) $db->value('SELECT COUNT(*) FROM ' . $db->ident($table) . ' WHERE vendor_id = ?', [$id]))) {
                 $records[$label] = $n;
             }
-        }
-        if (!$records) {
-            return ['mode' => 'delete', 'blockers' => [], 'records' => []];
         }
         $blockers = [];
         $open = (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status IN ('pending','processing','shipped')", [$id]);
         if ($open) {
-            $blockers[] = "$open açık sipariş paketi var (hazırlanıyor ya da kargoda). Önce teslim edilmeli ya da iptal edilmeli.";
+            $blockers[] = "$open açık sipariş paketi var (ödeme bekliyor, hazırlanıyor ya da kargoda). Önce teslim edilmeli ya da iptal edilmeli.";
         }
         if ($db->value("SELECT COUNT(*) FROM return_requests r JOIN order_items oi ON oi.id = r.order_item_id WHERE oi.vendor_id = ? AND r.status IN ('requested','approved','received')", [$id])) {
             $blockers[] = 'Sonuçlanmamış iade talebi var. Önce iade sonuçlanmalı.';
@@ -351,11 +350,12 @@ final class Vendors
         if (abs((float) $bal['total']) >= 0.01) {
             $blockers[] = 'Cüzdanda ' . money((float) $bal['total']) . ' bakiye var (ödenebilir ' . money((float) $bal['available']) . ', bekleyen ' . money((float) $bal['pending']) . '). Önce hakediş ödenmeli ya da mahsup edilmeli.';
         }
-        return ['mode' => $v['status'] === 'closed' ? 'closed' : 'archive', 'blockers' => $blockers, 'records' => $records];
+        return ['mode' => 'delete', 'blockers' => $blockers, 'records' => $records];
     }
 
     /**
-     * Satıcıyı sil ya da kapatıp arşivle (deletionPlan'a göre). Hata varsa mesaj döner.
+     * Satıcıyı tamamen sil: mağaza, kullanıcılar, ürünler, belgeler, sipariş paketleri, cüzdan defteri, hakediş ve komisyon faturası kayıtları.
+     * Müşterinin kendi siparişi (orders, order_items) bozulmasın diye kalır; kalemlerdeki satıcı bağı sıfırlanır.
      * @return array{error: ?string, mode: string}
      */
     public function remove(int $id, string $reason, int $userId): array
@@ -365,26 +365,11 @@ final class Vendors
         if (!$v || $plan['mode'] === 'none') {
             return ['error' => $plan['blockers'][0] ?? 'Satıcı bulunamadı.', 'mode' => 'none'];
         }
-        if ($plan['mode'] === 'closed') {
-            return ['error' => 'Bu mağaza zaten kapatılıp arşivlendi.', 'mode' => 'closed'];
-        }
         if ($plan['blockers']) {
-            return ['error' => implode(' ', $plan['blockers']), 'mode' => $plan['mode']];
+            return ['error' => implode(' ', $plan['blockers']), 'mode' => 'delete'];
         }
         $db = $this->app->db();
         $reason = mb_substr(trim($reason), 0, 2000);
-        if ($plan['mode'] === 'archive') {
-            $db->transaction(function () use ($db, $id, $reason) {
-                $db->update('vendors', ['status' => 'closed', 'status_reason' => $reason ?: 'Mağaza kapatıldı', 'updated_at' => $db->now()], ['id' => $id]);
-                $db->query('UPDATE products SET active = 0, vendor_paused = 0, updated_at = ? WHERE vendor_id = ?', [$db->now(), $id]);
-                $db->query('UPDATE vendor_users SET active = 0, reset_token_hash = ?, updated_at = ? WHERE vendor_id = ?', ['', $db->now(), $id]);
-            });
-            $this->app->container->get('catalog')->flush();
-            Activity::log('vendor.closed', 'vendor', $id, ['reason' => $reason, 'name' => $v['name'], 'records' => $plan['records']]);
-            $this->app->container->get('vendor.compliance')->record($id, 'vendor', 'closed', $reason ?: 'Mağaza kapatıldı, kayıtları arşivde', 0, '', $userId);
-            return ['error' => null, 'mode' => 'archive'];
-        }
-        // İşlem kaydı yok: ürünleri, belgeleri ve satıcıya bağlı bütün satırlar silinir
         $catalog = $this->app->container->get('catalog');
         foreach ($db->all('SELECT id FROM products WHERE vendor_id = ?', [$id]) as $p) {
             $catalog->delete((int) $p['id']);
@@ -395,14 +380,26 @@ final class Vendors
             }
         }
         $db->transaction(function () use ($db, $id) {
+            $packages = array_map(fn($r) => (int) $r['id'], $db->all('SELECT id FROM vendor_orders WHERE vendor_id = ?', [$id]));
+            foreach ($this->tablesWithColumn('vendor_order_id') as $table) {
+                if ($packages && !in_array($table, ['order_items', 'vendor_ledger'], true)) {
+                    $db->query('UPDATE ' . $db->ident($table) . ' SET vendor_order_id = 0 WHERE vendor_order_id IN (' . implode(',', $packages) . ')');
+                }
+            }
             foreach ($this->tablesWithColumn('vendor_id') as $table) {
-                $db->query('DELETE FROM ' . $db->ident($table) . ' WHERE vendor_id = ?', [$id]);
+                if (in_array($table, self::DETACH_TABLES, true)) {
+                    $sets = 'vendor_id = 0' . ($table === 'order_items' ? ', vendor_order_id = 0' : '');
+                    $db->query('UPDATE ' . $db->ident($table) . " SET $sets WHERE vendor_id = ?", [$id]);
+                } else {
+                    $db->query('DELETE FROM ' . $db->ident($table) . ' WHERE vendor_id = ?', [$id]);
+                }
             }
             $db->query('UPDATE vendors SET invited_by = 0 WHERE invited_by = ?', [$id]);
             $db->delete('vendors', ['id' => $id]);
         });
         $catalog->flush();
-        Activity::log('vendor.deleted', 'vendor', $id, ['reason' => $reason, 'name' => $v['name'], 'legal_name' => $v['legal_name'], 'tax_number' => $v['tax_number'], 'by' => $userId]);
+        Activity::log('vendor.deleted', 'vendor', $id, ['reason' => $reason, 'name' => $v['name'], 'legal_name' => $v['legal_name'], 'tax_number' => $v['tax_number'],
+            'records' => $plan['records'], 'by' => $userId]);
         return ['error' => null, 'mode' => 'delete'];
     }
 

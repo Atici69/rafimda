@@ -101,9 +101,7 @@ final class VendorsController extends AdminController
         if ($res['error']) {
             return $this->redirect("/yonetim/saticilar/$id", $res['error'], 'error');
         }
-        return $res['mode'] === 'delete'
-            ? $this->redirect('/yonetim/saticilar', 'Satıcı ve ürünleri tamamen silindi. İşlem kaydına yazıldı.')
-            : $this->redirect("/yonetim/saticilar/$id", 'Mağaza kapatıldı ve arşivlendi: ürünleri yayından kalktı, girişi kapandı. Sipariş, fatura ve hakediş kayıtları saklanıyor.');
+        return $this->redirect('/yonetim/saticilar', 'Satıcı, ürünleri ve kayıtları tamamen silindi. İşlem kaydına yazıldı.');
     }
 
     /** @return array<int, string> */
