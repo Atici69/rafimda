@@ -149,8 +149,10 @@ final class PaymentGatewaysTest extends TestCase
         $s->setSecret('pay.paytr.merchant_key', 'KEY');
         $s->setSecret('pay.paytr.merchant_salt', 'SALT');
         $gw = $app->container->get('payments');
-        $this->assertSame(['iyzico', 'paytr'], array_keys($gw->forTotal(99999.99)), 'sınırın altında iki yöntem de var');
-        $this->assertSame(['paytr'], array_keys($gw->forTotal(100000.0)), 'varsayılan sınır 100.000 TL; eşit tutar da alınmaz');
+        $this->assertSame(['iyzico', 'paytr'], array_keys($gw->forTotal(999999.99)), 'sınırın altında iki yöntem de var');
+        $this->assertSame(['paytr'], array_keys($gw->forTotal(1000000.0)), 'uygulamadaki varsayılan sınır 1.000.000 TL (PR #74); eşit tutar da alınmaz');
+        $s->set('pay.iyzico.max_amount', '100000');
+        $this->assertSame(['paytr'], array_keys($gw->forTotal(100000.0)), 'hesabın sınırı 100.000 TL yazılınca 100.000 TL alınmaz');
         $s->set('pay.iyzico.max_amount', '0');
         $this->assertSame(['iyzico', 'paytr'], array_keys($gw->forTotal(250000.0)), '0: sınır yok');
 
@@ -160,6 +162,7 @@ final class PaymentGatewaysTest extends TestCase
         $flash = implode(' ', array_map(fn($m) => is_array($m) ? implode(' ', $m) : (string) $m, (array) $app->session()->takeFlash()));
         $this->assertContains('üst sınırı', $flash);
         $this->assertContains('başka bir ödeme yöntemi', $flash);
+        $this->assertContains('100.000,00 TL', $flash, 'iyzico hesabının sınırı yazılır');
         $this->assertNotContains('100,000 değerinden', $flash);
 
         // sınır ayarlıysa iyzico'ya hiç gidilmez
