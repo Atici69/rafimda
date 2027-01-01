@@ -105,7 +105,8 @@ final class DescriptionTemplateTest extends TestCase
         $db = $app->db();
         $text = 'TEKNİK ÖZELLİKLER br br Marka / Model br Mioji / Mio 8 Plus br br Yüzey Malzemesi br ABS br br Şarj Portu br Type-C (5V 1.5A) br br '
             . 'Vakum Seviyeleri br Düşük: 7.000 Pa • Orta: 12.000 Pa • Yüksek: 16.000 Pa br br Kutu İçeriği br Mi 8 Plus x1, Filtre x1 br br '
-            . 'Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi br Güçlü, kompakt ve çok yönlü br Günlük yaşamda hızlı ve pratik temizlik çözümlerine ihtiyaç artıyor.';
+            . 'Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi br Güçlü, kompakt ve çok yönlü br Günlük yaşamda hızlı ve pratik temizlik çözümlerine ihtiyaç artıyor. br '
+            . 'Şişirme başlıkları sayesinde: br br br Vakumlu saklama torbaları br br Küçük şişme ürünler br br Kamp ekipmanları';
         $id = $app->container->get('catalog')->save(['name' => 'Mioji Mio 8 Plus', 'price' => 1500, 'stock' => 2, 'track_stock' => 1, 'active' => 1, 'description' => $text]);
         $b = $this->request('GET', $this->url($app, $id))->body;
         $this->assertNotContains(' br ', $b, 'düz "br" yazısı sayfada kalmaz');
@@ -116,6 +117,7 @@ final class DescriptionTemplateTest extends TestCase
         $this->assertContains('<p class="pd-tpl-box">Mi 8 Plus x1, Filtre x1</p>', $b, 'kutu içeriği kendi bölümünde');
         $this->assertContains('Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi<br>Güçlü, kompakt ve çok yönlü<br>Günlük yaşamda', $b, 'tanıtım yazısı satır sonlarıyla kalır');
         $this->assertNotContains('TEKNİK ÖZELLİKLER', $b);
+        $this->assertContains('<ul><li>Vakumlu saklama torbaları</li><li>Küçük şişme ürünler</li><li>Kamp ekipmanları</li></ul>', $b, 'silinmiş liste maddeleri liste olur');
 
         // kaçışlı etiketler ve iki kez kaçışlı boşluk
         $id2 = $app->container->get('catalog')->save(['name' => 'Kaçışlı', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1,

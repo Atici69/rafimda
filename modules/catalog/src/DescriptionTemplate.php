@@ -169,14 +169,42 @@ final class DescriptionTemplate
                     $found[] = ['k' => self::norm($lines[0]), 'v' => mb_substr($lines[1], 0, $max)];
                     continue;
                 }
-                $out[] = implode('<br>', array_map('e', $lines));
+                $out[] = $lines;
             }
             if (count($found) >= 3) {
                 array_push($pairs, ...$found);
-                $segments[$si] = implode('<br><br>', $out);
+                $segments[$si] = self::linesHtml($out);
             }
         }
         return implode('', $segments);
+    }
+
+    /** Gruplar paragraf olur; art arda gelen tek satırlık kısa gruplar (silinmiş liste maddeleri) madde listesi olur. @param list<list<string>> $groups */
+    private static function linesHtml(array $groups): string
+    {
+        $html = '';
+        $run = [];
+        $flush = function () use (&$run, &$html) {
+            if (count($run) >= 2) {
+                $html .= '<ul>' . implode('', array_map(fn($l) => '<li>' . e($l) . '</li>', $run)) . '</ul>';
+            } elseif ($run) {
+                $html .= '<p>' . e($run[0]) . '</p>';
+            }
+            $run = [];
+        };
+        foreach ($groups as $lines) {
+            if (count($lines) === 1 && mb_strlen($lines[0]) <= 140) {
+                $run[] = $lines[0];
+                continue;
+            }
+            if ($run && mb_strlen($lines[0]) <= 140) {
+                $run[] = array_shift($lines);   // listenin son maddesi ile ardından gelen yazı arasında boş satır kalmamış
+            }
+            $flush();
+            $html .= '<p>' . implode('<br>', array_map('e', $lines)) . '</p>';
+        }
+        $flush();
+        return $html;
     }
 
     /** Arama motoru ve beslemeler için düz metin: yazı varsa yazı, yoksa "Ad: değer; ..." (bitişik metin ayrılmış olarak). */
