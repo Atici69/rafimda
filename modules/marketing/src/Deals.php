@@ -220,6 +220,10 @@ final class Deals
             $where[] = 'p.cost > 0';
         }
         $ex = $this->excludedCategories((string) $cfg['exclude']);
+        // temizlik malzemeleri ana sayfadaki fırsat alanına hiç girmez
+        if ($this->app->container->has('catalog')) {
+            $ex = array_values(array_unique(array_merge($ex, $this->app->container->get('catalog')->supplyCategoryIds())));
+        }
         if ($ex) {
             $in = implode(',', $ex);
             $where[] = "p.category_id NOT IN ($in)";
@@ -229,6 +233,13 @@ final class Deals
         // MySQL ve SQLite'ta aynı çalışsın diye sıralama dış sorguda
         return $this->app->db()->all("SELECT x.* FROM (SELECT p.id, p.name, p.price, p.cost, p.sort, $last AS last_auto FROM products p WHERE " . implode(' AND ', $where)
             . ') x ORDER BY CASE WHEN x.last_auto IS NULL THEN 0 ELSE 1 END, x.last_auto, x.sort, x.id LIMIT ' . max(1, $limit), $vars);
+    }
+
+    /** Ana sayfa fırsat alanı temizlik malzemesi göstermez. */
+    private function noSupplies(): string
+    {
+        $ids = $this->app->container->has('catalog') ? $this->app->container->get('catalog')->supplyCategoryIds() : [];
+        return $ids ? ' AND p.category_id NOT IN (' . implode(',', array_map('intval', $ids)) . ')' : '';
     }
 
     /** Panel özeti: sıradaki ürün sayısı, alış fiyatı eksik olduğu için dışarıda kalanlar. @return array<string, int> */
@@ -413,7 +424,7 @@ final class Deals
         $rows = $this->app->db()->all("SELECT d.*, p.name, p.slug, p.price, p.compare_price, p.stock, p.track_stock, p.item_condition, p.active,
                 b.name AS brand_name, (SELECT m.path FROM product_images pi JOIN media m ON m.id = pi.media_id WHERE pi.product_id = p.id ORDER BY pi.sort, pi.id LIMIT 1) AS image
             FROM deals d JOIN products p ON p.id = d.product_id LEFT JOIN brands b ON b.id = p.brand_id
-            WHERE d.status = 'running' AND p.active = 1 ORDER BY d.ends_at LIMIT " . max(1, $limit));
+            WHERE d.status = 'running' AND p.active = 1" . $this->noSupplies() . " ORDER BY d.ends_at LIMIT " . max(1, $limit));
         foreach ($rows as &$r) {
             $stockLeft = (int) $r['track_stock'] ? (int) $r['stock'] : PHP_INT_MAX;
             $limitLeft = (int) $r['stock_limit'] > 0 ? (int) $r['stock_limit'] - (int) $r['sold'] : PHP_INT_MAX;

@@ -68,19 +68,37 @@ final class Catalog
     /** @var list<int>|null */
     private ?array $partCats = null;
 
-    /** Adı "yedek parça" ya da "aksesuar" geçen kategoriler ve altları. @return list<int> */
+    /** Adı "yedek parça", "aksesuar" ya da "temizlik malzemeleri" geçen kategoriler ve altları. @return list<int> */
     public function partCategoryIds(): array
     {
         if ($this->partCats === null) {
             $ids = [];
             foreach ($this->db()->all('SELECT id, name FROM categories') as $c) {
-                if (preg_match('/yedek\s*parça|aksesuar/u', tr_lower((string) $c['name']))) {
+                if (preg_match('/yedek\s*parça|aksesuar|temizlik\s*malzeme/u', tr_lower((string) $c['name']))) {
                     array_push($ids, ...$this->descendantIds((int) $c['id']));
                 }
             }
             $this->partCats = array_values(array_unique(array_map('intval', $ids)));
         }
         return $this->partCats;
+    }
+
+    /** @var list<int>|null */
+    private ?array $supplyCats = null;
+
+    /** Adı "temizlik malzemeleri" geçen kategoriler ve altları: ana sayfada hiç gösterilmez (Yakup, 1 Ocak 2027). @return list<int> */
+    public function supplyCategoryIds(): array
+    {
+        if ($this->supplyCats === null) {
+            $ids = [];
+            foreach ($this->db()->all('SELECT id, name FROM categories') as $c) {
+                if (preg_match('/temizlik\s*malzeme/u', tr_lower((string) $c['name']))) {
+                    array_push($ids, ...$this->descendantIds((int) $c['id']));
+                }
+            }
+            $this->supplyCats = array_values(array_unique(array_map('intval', $ids)));
+        }
+        return $this->supplyCats;
     }
 
     public function descendantIds(int $id): array
@@ -196,6 +214,7 @@ final class Catalog
     {
         $this->categories = null;
         $this->partCats = null;
+        $this->supplyCats = null;
         $this->app->cache()->flush('catalog.');
     }
 
@@ -236,6 +255,9 @@ final class Catalog
         if (!empty($f['no_parts']) && ($parts = $this->partCategoryIds())) {
             // genel vitrinler (ana sayfa) yedek parça ve aksesuarla dolmasın: binlerce parça asıl ürünlerin önüne geçmesin
             $where[] = 'p.category_id NOT IN (' . implode(',', $parts) . ')';
+        }
+        if (!empty($f['no_supplies']) && ($sup = $this->supplyCategoryIds())) {
+            $where[] = 'p.category_id NOT IN (' . implode(',', $sup) . ')';
         }
         if (!empty($f['exclude_categories'])) {
             $ex = implode(',', array_map('intval', (array) $f['exclude_categories']));

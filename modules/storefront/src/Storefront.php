@@ -173,6 +173,8 @@ final class Storefront
     /** @param array<string, mixed> $extra ek süzgeç, ör. ['category' => 12] */
     public function products(string $tab, int $limit = 10, array $extra = []): array
     {
+        // temizlik malzemeleri ana sayfada hiç görünmez (Yakup, 1 Ocak 2027); kategori, arama ve mağaza sayfasında görünür
+        $extra += ['no_supplies' => true];
         $f = $extra + match ($tab) {
             'yeni' => ['sort' => 'yeni'],
             'firsat' => ['discounted' => true, 'sort' => 'onerilen'],
@@ -263,7 +265,7 @@ final class Storefront
         $out = [];
         $seen = array_flip($viewed);
         foreach (array_keys($cats) as $cat) {
-            foreach ($this->catalog()->query(['category' => $cat, 'in_stock' => true, 'sort' => 'cok-satan'], 1, $limit * 2)['rows'] as $r) {
+            foreach ($this->catalog()->query(['category' => $cat, 'in_stock' => true, 'sort' => 'cok-satan', 'no_supplies' => true], 1, $limit * 2)['rows'] as $r) {
                 if (!isset($seen[(int) $r['id']]) && count($out) < $limit) {
                     $seen[(int) $r['id']] = true;
                     $out[] = $r;
