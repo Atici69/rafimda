@@ -87,6 +87,8 @@ foreach ($rootDocs as $src => $dst) {
         $n++;
     }
 }
+// çalışan kodun sürümü: sunucu önbelleği eski dosyaları çalıştırıyorsa VERSION.json'dan farklı çıkar (core/Support/Opcache.php)
+$zip->addFromString('core/build.php', "<?php\nreturn " . var_export((string) ($manifest['git_commit'] ?? ''), true) . ";\n");
 $zip->addFromString('VERSION.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
 $zip->close();
 

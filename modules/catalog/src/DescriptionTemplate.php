@@ -105,6 +105,8 @@ final class DescriptionTemplate
             if ($found) {
                 array_push($pairs, ...$found);
                 $blocks[$i] = '';
+            } elseif (($list = self::dashList($b)) !== null) {
+                $blocks[$i] = $list;
             }
         }
         $prose = implode('', $blocks);
@@ -121,6 +123,11 @@ final class DescriptionTemplate
         $html = (string) preg_replace('~&amp;(nbsp|lt|gt|amp|quot|#\d{2,5});~i', '&$1;', $html);
         // kaçışlı, özniteliksiz basit etiketler gerçek etikete döner (sonra clean_html süzer)
         $html = (string) preg_replace('~&lt;(/?)(br|p|li|ul|ol|strong|b|em|i|u|h[2-5]|div|span)\s*/?&gt;~i', '<$1$2>', $html);
+        // pazaryeri entegratörünün eklediği reklam satırı ("Bu İlan ENTEGRA Entegrasyon Sistemleri ile Listelenmiştir") ürün bilgisi değildir
+        $html = (string) preg_replace('~(?:<p\b[^>]*>|\bp style="[^"]*")?\s*Bu [İi]lan [^<>.]{2,80}? ile [Ll]istelenmiştir\.?\s*(?:</p>|/p\b)?~u', '', $html);
+        // köşeli ayraçları silinmiş öznitelikli paragraf ('p style="..."') ve "br/" satır sonları: düz yazıda bu biçimde sözcük olmaz
+        $html = (string) preg_replace('~(?<![\p{L}\p{N}])p style="[^"<>]*"\s*~u', '<p>', $html);
+        $html = (string) preg_replace('~(?<![\p{L}\p{N}])br\s*/(?=\s|br|<|$)~u', '<br>', $html);
         // "TEKNİK ÖZELLİKLER br br Marka / Model br Mioji ...": köşeli ayraçları silinmiş satır sonları. Tek başına duran küçük harf "br"
         // en az üç kez geçiyorsa satır sonudur; daha az geçen (gerçek sözcük olabilecek) dokunulmaz.
         $text = strip_tags($html);
@@ -130,6 +137,22 @@ final class DescriptionTemplate
                 if ($t !== '' && $t[0] !== '<') {
                     $parts[$i] = (string) preg_replace('/[ \t]*(?<![\p{L}\p{N}&;\/.])br(?![\p{L}\p{N}])[ \t]*/u', '<br>', $t);
                 }
+            }
+            $html = implode('', $parts);
+        }
+        // "pRoborock ... yaratır./ph2Güçlü Emiş/h2pCihazın ...": köşeli ayraçları silinmiş paragraf ve başlık etiketleri. En az iki kez
+        // "/p" ya da "/h2" ardından yeni etiket geliyorsa etiket sayılır; öteki eğik çizgilere ("m²/dak.", "Zaman/hafta") dokunulmaz.
+        if (preg_match_all('~/(?:p|h[1-6])(?=h[1-6][\p{Lu}\p{N}]|p[\p{Lu}\p{N}]|\s*$)~u', strip_tags($html)) >= 2) {
+            $parts = preg_split('~(<[^>]+>)~', $html, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$html];
+            foreach ($parts as $i => $t) {
+                if ($t === '' || $t[0] === '<') {
+                    continue;
+                }
+                $t = (string) preg_replace('~/(h[1-6]|p|li|ul|ol|strong)(?=h[1-6]|p[\p{Lu}\p{N}]|ul|ol|li|strong|/|\s|$)~u', '</$1>', $t);
+                for ($n = 0; $n < 3; $n++) {
+                    $t = (string) preg_replace('~(^|>)\s*(h[1-6]|p|ul|ol|li|strong)(?=[\p{Lu}\p{N}"“\'(]|<(?:li|ul|ol|strong)>)~u', '$1<$2>', $t);
+                }
+                $parts[$i] = $t;
             }
             $html = implode('', $parts);
         }
@@ -211,7 +234,7 @@ final class DescriptionTemplate
     public static function plainText(string $html): string
     {
         $parsed = self::parse($html);
-        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('~<(br|/p|/div|/li)\b[^>]*>~i', ' ', $parsed['prose'])), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('~<(br|/p|/div|/li|/h[2-5])\b[^>]*>~i', ' ', $parsed['prose'])), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         if ($text !== '') {
             return $text;
         }
@@ -221,7 +244,7 @@ final class DescriptionTemplate
     /** Kaynakta "bilgi yok" anlamına gelen değerler */
     public static function emptyValue(string $v): bool
     {
-        return in_array(trim($v), ['0', '-', '—', 'Belirtilmemiş'], true);
+        return in_array(trim($v), ['-', '—', 'Belirtilmemiş'], true) || (bool) preg_match('/^0+(?:[.,]0+)?$/', trim($v));
     }
 
     /** Evet/Hayır gibi kısa değerler: ardından küçük harfle başlayan özellik adı bitişik gelebilir ("Hayırincl. Handstick") */
@@ -245,7 +268,7 @@ final class DescriptionTemplate
         }
         // sınırlar: "iRobot" gibi tek harfle başlayan sözcüklerin içi bölünmez (solda en az iki küçük harf ya da rakam/kapanış)
         // ayrıca büyük harfle biten birim ya da kısaltmadan sonra ("60 dBAİşletim tipi") ve kapanış ayracından sonra rakam ("(Üreticiye Göre)3.2 kg")
-        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)|(?<=\p{Lu}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\p{Ll}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\))(?=\d)/u', $text) ?: [];
+        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)|(?<=\p{Lu}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\p{Ll}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\))(?=\d)|(?<=\d \p{Lu}|\d\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\p{Ll}\?)(?=\p{Lu})/u', $text) ?: [];
         $parts = [];
         foreach ($cuts as $c) {
             $c = trim($c);
@@ -259,6 +282,11 @@ final class DescriptionTemplate
                     $c = mb_substr($c, mb_strlen($sv));
                     break;
                 }
+            }
+            // "180 derecelik emiş başlığı. Paspas İşlevi" → değer ile sonraki özellik adı arada noktayla birleşmiş
+            if (preg_match('/^(\S+ .{4,}?\p{Ll}\p{Ll}\.) (\p{Lu}[^.]{1,44})$/u', $c, $mm) && substr_count($mm[2], ' ') <= 4) {
+                $parts[] = $mm[1];
+                $c = $mm[2];
             }
             $parts[] = $c;
         }
@@ -277,6 +305,34 @@ final class DescriptionTemplate
             $pairs[] = ['k' => $k, 'v' => $v];
         }
         return count($pairs) >= 3 ? $pairs : [];
+    }
+
+    /**
+     * "Ürün Özellikleri - 2 Yıl Garantili. - Ürün ağırlığı : 4,3 kg - ..." gibi tire ile sıralanmış maddeler listeye döner.
+     * En az dört madde ve her madde en çok 140 harf olmalı; yoksa null (yazıya dokunulmaz).
+     */
+    private static function dashList(string $block): ?string
+    {
+        $items = preg_split('/\s+-\s+(?=[\p{Lu}\p{N}])/u', trim($block)) ?: [];
+        if (count($items) < 5) {
+            return null;
+        }
+        $lead = trim((string) array_shift($items));
+        foreach ($items as $it) {
+            if (mb_strlen(trim($it)) > 140 || trim($it) === '') {
+                return null;
+            }
+        }
+        $head = '';
+        if (preg_match('/^(.*?)\s*\b(Ürün Özellikleri|Teknik Özellikler|Özellikler)\s*:?$/u', $lead, $m)) {
+            $lead = trim($m[1]);
+            $head = '<p><strong>' . $m[2] . '</strong></p>';
+        }
+        $out = ($lead !== '' ? '<p>' . $lead . '</p>' : '') . $head . '<ul>';
+        foreach ($items as $it) {
+            $out .= '<li>' . rtrim(trim($it), '.') . '</li>';
+        }
+        return $out . '</ul>';
     }
 
     /** Yazıda güvenli yazım düzeltmeleri: fazla boşluk, noktalamadan önceki boşluk, noktalamadan sonra eksik boşluk. Sözcüklere dokunmaz. */
