@@ -25,6 +25,13 @@ final class DashboardController extends AdminController
     private function systemWarnings(): array
     {
         $w = [];
+        if ($this->app->settings()->get('system.bool_defaults_reviewed') !== '1') {
+            $off = (new SettingsController($this->app))->offDefaults();
+            if ($off) {
+                $w[] = ['level' => 'warning', 'url' => '/yonetim/ayarlar', 'message' => 'Şu ayarlar kapalı: ' . implode('; ', array_slice($off, 0, 6)) . (count($off) > 6 ? ' ve ' . (count($off) - 6) . ' ayar daha' : '')
+                    . '. Eski sürümde Ayarlar sayfası bu kutuları boş gösterdiği için kaydedince kapanmış olabilirler. Ayarlar sayfasında kontrol edip kaydedin; bu uyarı kalkar.'];
+            }
+        }
         $last = $this->app->settings()->get('system.cron_last_run');
         if ($last === '' || strtotime($last) < time() - 3600) {
             $w[] = ['level' => 'warning', 'message' => 'Zamanlanmış görev (cron) son 1 saatte çalışmadı. XML aktarımı ve e-postalar bekliyor olabilir.', 'url' => '/yonetim/sistem'];

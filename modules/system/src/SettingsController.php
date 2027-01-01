@@ -55,9 +55,29 @@ final class SettingsController extends AdminController
                 }
             }
         }
+        $s->set('system.bool_defaults_reviewed', '1');   // kutular artık varsayılanla görünüyordu: gözden geçirildi sayılır
         $this->app->cache()->flush();
         Activity::log('settings.update', 'settings', 0, ['keys' => $changed]);
         return $this->redirect('/yonetim/ayarlar', 'Ayarlar kaydedildi.');
+    }
+
+    /**
+     * Varsayılanı açık olup şu an kapalı duran onay kutuları. Eski sürümlerde Ayarlar sayfası bu kutuları boş gösteriyordu; sayfa bir kez
+     * kaydedilince hepsi kapanıyordu (ör. Rafi, ürün onayı, satıcı iki adımlı giriş). Yönetim paneli bunları bir kez gözden geçirmeyi hatırlatır.
+     * @return list<string> kutuların adları
+     */
+    public function offDefaults(): array
+    {
+        $s = $this->app->settings();
+        $out = [];
+        foreach ($this->sections() as $section) {
+            foreach ($section['fields'] as $f) {
+                if (($f['type'] ?? '') === 'bool' && ($f['default'] ?? '') === '1' && $s->get($f['key']) === '0') {
+                    $out[] = $section['title'] . ' › ' . (string) $f['label'];
+                }
+            }
+        }
+        return $out;
     }
 
     /** @return list<array{title: string, fields: list<array<string, mixed>>}> */
