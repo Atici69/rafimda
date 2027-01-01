@@ -1,4 +1,4 @@
-<?php /** @var array $cfg @var string|null $preview @var array|null $p */ ?>
+<?php /** @var array $cfg @var string|null $preview @var array|null $p @var array $glued */ ?>
 <section class="card">
     <h2>Ürün açıklaması şablonu</h2>
     <p class="small muted">Bütün ürünlerin açıklaması ürün sayfasında bu düzende gösterilir. Bölümler yalnızca ürünün gerçekten sahip olduğu bilgiyle dolar
@@ -19,6 +19,16 @@
         <label>Bütün ürünlerin altında görünecek not (isteğe bağlı; ör. "Bütün ürünler faturalı gönderilir.")<input name="note" value="<?= e($cfg['note']) ?>" maxlength="500"></label>
         <button class="btn btn-primary">Kaydet</button>
     </form>
+</section>
+<section class="card">
+    <h2>Bitişik yazılmış özellik metinleri</h2>
+    <p class="small">Bazı aktarılan ürünlerde açıklama, etiketleri silinmiş düz metin olarak geliyor ("Ürün TipiKablosuzMaksimum güç500…").
+        Şablon bu metni sayfada özellik adı ve değeri olarak ayırıp Teknik özellikler tablosunda gösterir; saklı açıklama değişmez, değer ve birim eklenmez.
+        Kaynakta "0" ya da "-" yazan değerler (bilgi yok) gösterilmez.</p>
+    <p><strong><?= (int) $glued['count'] ?></strong> üründe ayrıldı (açıklaması olan <?= (int) $glued['total'] ?> üründen).</p>
+    <?php if ($glued['samples']): ?><div class="table-wrap"><table class="table"><thead><tr><th>Ürün</th><th>Önceki metin</th><th class="right">Özellik</th></tr></thead><tbody>
+        <?php foreach ($glued['samples'] as $g): ?><tr><td><a href="<?= e(url('/yonetim/urun-aciklama-sablonu?urun=' . $g['id'])) ?>"><?= e($g['name']) ?></a></td><td class="small muted"><?= e($g['before']) ?></td><td class="right"><?= (int) $g['pairs'] ?></td></tr><?php endforeach; ?>
+    </tbody></table></div><?php endif; ?>
 </section>
 <?php if ($p): ?>
 <section class="card">

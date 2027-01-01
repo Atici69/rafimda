@@ -17,7 +17,7 @@ final class DescriptionTemplateController extends AdminController
         $db = $this->app->db();
         $pid = $r->int('urun', 0) ?: (int) $db->value("SELECT id FROM products WHERE active = 1 AND description <> '' ORDER BY id DESC LIMIT 1");
         $p = $pid ? $this->app->container->get('catalog')->find($pid) : null;
-        return $this->page('catalog::admin/description-template', 'Ürün açıklaması şablonu', ['cfg' => $tpl->config(), 'preview' => $p ? $tpl->render($p) : null, 'p' => $p]);
+        return $this->page('catalog::admin/description-template', 'Ürün açıklaması şablonu', ['cfg' => $tpl->config(), 'preview' => $p ? $tpl->render($p) : null, 'p' => $p, 'glued' => $tpl->gluedReport()]);
     }
 
     public function save(Request $r): Response
