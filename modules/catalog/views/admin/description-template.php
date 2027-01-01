@@ -22,7 +22,8 @@
 </section>
 <section class="card">
     <h2>Bitişik yazılmış özellik metinleri</h2>
-    <p class="small">Bazı aktarılan ürünlerde açıklama, etiketleri silinmiş düz metin olarak geliyor ("Ürün TipiKablosuzMaksimum güç500…").
+    <p class="small">Bazı aktarılan ürünlerde açıklama, etiketleri silinmiş düz metin olarak geliyor ("Ürün TipiKablosuzMaksimum güç500…") ya da satır sonları
+        düz "br" yazısı olarak kalmış ("Marka br Mioji br br Ağırlık br 450 gr…"). "br" yazıları satır sonuna döner.
         Şablon bu metni sayfada özellik adı ve değeri olarak ayırıp Teknik özellikler tablosunda gösterir; saklı açıklama değişmez, değer ve birim eklenmez.
         Kaynakta "0" ya da "-" yazan değerler (bilgi yok) gösterilmez.</p>
     <p><strong><?= (int) $glued['count'] ?></strong> üründe ayrıldı (açıklaması olan <?= (int) $glued['total'] ?> üründen).</p>

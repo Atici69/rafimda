@@ -99,6 +99,45 @@ final class DescriptionTemplateTest extends TestCase
     }
 
     /** Canlıdaki hata (1 Oca 2027, FANTOM Hamarat P 1500): etiketleri silinmiş bitişik özellik metni "Ürün hakkında"da tek satır görünüyordu. */
+    public function testBrRemnantsBecomeLineBreaksAndSpecs(): void
+    {
+        $app = $this->app();
+        $db = $app->db();
+        $text = 'TEKNİK ÖZELLİKLER br br Marka / Model br Mioji / Mio 8 Plus br br Yüzey Malzemesi br ABS br br Şarj Portu br Type-C (5V 1.5A) br br '
+            . 'Vakum Seviyeleri br Düşük: 7.000 Pa • Orta: 12.000 Pa • Yüksek: 16.000 Pa br br Kutu İçeriği br Mi 8 Plus x1, Filtre x1 br br '
+            . 'Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi br Güçlü, kompakt ve çok yönlü br Günlük yaşamda hızlı ve pratik temizlik çözümlerine ihtiyaç artıyor. br '
+            . 'Şişirme başlıkları sayesinde: br br br Vakumlu saklama torbaları br br Küçük şişme ürünler br br Kamp ekipmanları';
+        $id = $app->container->get('catalog')->save(['name' => 'Mioji Mio 8 Plus', 'price' => 1500, 'stock' => 2, 'track_stock' => 1, 'active' => 1, 'description' => $text]);
+        $b = $this->request('GET', $this->url($app, $id))->body;
+        $this->assertNotContains(' br ', $b, 'düz "br" yazısı sayfada kalmaz');
+        foreach (['<th>Marka / Model</th><td>Mioji / Mio 8 Plus</td>', '<th>Yüzey Malzemesi</th><td>ABS</td>', '<th>Şarj Portu</th><td>Type-C (5V 1.5A)</td>',
+            '<th>Vakum Seviyeleri</th><td>Düşük: 7.000 Pa • Orta: 12.000 Pa • Yüksek: 16.000 Pa</td>'] as $row) {
+            $this->assertContains($row, $b);
+        }
+        $this->assertContains('<p class="pd-tpl-box">Mi 8 Plus x1, Filtre x1</p>', $b, 'kutu içeriği kendi bölümünde');
+        $this->assertContains('Mioji Mio 8 Plus Kablosuz El Aleti İncelemesi<br>Güçlü, kompakt ve çok yönlü<br>Günlük yaşamda', $b, 'tanıtım yazısı satır sonlarıyla kalır');
+        $this->assertNotContains('TEKNİK ÖZELLİKLER', $b);
+        $this->assertContains('<ul><li>Vakumlu saklama torbaları</li><li>Küçük şişme ürünler</li><li>Kamp ekipmanları</li></ul>', $b, 'silinmiş liste maddeleri liste olur');
+
+        // kaçışlı etiketler ve iki kez kaçışlı boşluk
+        $id2 = $app->container->get('catalog')->save(['name' => 'Kaçışlı', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1,
+            'description' => '&lt;p&gt;Güzel ürün&lt;br&gt;Hızlı&amp;nbsp;kargo&lt;/p&gt;']);
+        $b2 = $this->request('GET', $this->url($app, $id2))->body;
+        $this->assertContains('Güzel ürün<br>Hızlı&nbsp;kargo', $b2);
+        $this->assertNotContains('&lt;br', $b2);
+
+        // birkaç kez geçmeyen "br" gerçek sözcük olabilir: dokunulmaz
+        $id3 = $app->container->get('catalog')->save(['name' => 'Sözcük', 'price' => 100, 'stock' => 1, 'track_stock' => 1, 'active' => 1,
+            'description' => '<p>Bu br kısaltması br ile yazılır.</p>']);
+        $this->assertContains('Bu br kısaltması br ile yazılır.', $this->request('GET', $this->url($app, $id3))->body);
+
+        $this->loginAsAdmin();
+        $admin = $this->request('GET', '/yonetim/urun-aciklama-sablonu')->body;
+        $this->assertContains('<strong>2</strong> üründe ayrıldı', $admin);
+        $this->assertContains('Mioji Mio 8 Plus', $admin);
+        $this->assertSame($text, (string) $db->value('SELECT description FROM products WHERE id = ?', [$id]), 'saklı açıklama değişmez');
+    }
+
     public function testGluedSpecTextIsSplitIntoTable(): void
     {
         $app = $this->app();
@@ -119,6 +158,12 @@ final class DescriptionTemplateTest extends TestCase
         $this->assertNotContains('Ürün Genişlik', $b, 'kaynakta 0 yazan (bilgi yok) değer gösterilmez');
         $this->assertNotContains('500 W', $b, 'birim uydurulmaz');
         $this->assertSame($glued, (string) $db->value('SELECT description FROM products WHERE id = ?', [$id]), 'saklı açıklama değişmez');
+
+        // büyük harfle biten birimden ve kapanış ayracından sonra gelen sınırlar ("60 dBAİşletim", "(Üreticiye Göre)3.2 kg")
+        $pairs = \Sp\Modules\Catalog\DescriptionTemplate::parse('Teknik ÖzelliklerSistemTorbasızÖzel NiteliklerKolay Temizleme, Max: 60 dBAİşletim tipiGüç Adaptörü / Batarya'
+            . 'Ağırlık (Üreticiye Göre)3.2 kgAğırlık3.2Üretim YeriFransa')['pairs'];
+        $this->assertSame(['Sistem' => 'Torbasız', 'Özel Nitelikler' => 'Kolay Temizleme, Max: 60 dBA', 'İşletim tipi' => 'Güç Adaptörü / Batarya',
+            'Ağırlık (Üreticiye Göre)' => '3.2 kg', 'Ağırlık' => '3.2', 'Üretim Yeri' => 'Fransa'], array_column($pairs, 'v', 'k'));
 
         // düz yazıya dokunulmaz, yalnız boşluk ve noktalama düzelir
         $prose = '<p>iRobot Roomba ile evinizi temizleyin .Güçlü emiş sağlar,sessiz çalışır.LED ekranı vardır. Akıllı haritalama yapar.</p>';

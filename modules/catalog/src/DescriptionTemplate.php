@@ -64,6 +64,7 @@ final class DescriptionTemplate
     {
         $pairs = [];
         $html = (string) preg_replace('~<(script|style)\b[^>]*>.*?</\1>~is', '', $html);
+        $html = self::repairMarkup($html);
         $prose = (string) preg_replace_callback('~<table\b[^>]*>(.*?)</table>~is', function ($m) use (&$pairs) {
             preg_match_all('~<tr\b[^>]*>(.*?)</tr>~is', $m[1], $rows);
             $kept = '';
@@ -92,6 +93,8 @@ final class DescriptionTemplate
         }, $prose);
         // izin verilmeyen blok etiketleri silinince sözcükler bitişmesin: yerlerine paragraf sonu
         $prose = (string) preg_replace('~</?(h1|h6|section|article|header|footer|figure|figcaption|label|dt|dd|dl|address|pre)\b[^>]*>~i', '<br>', $prose);
+        // "Ad<br>değer<br><br>Ad<br>değer" biçimindeki özellik listeleri (satır sonları düz "br" yazısı olarak kalmış metinler dahil)
+        $prose = self::breakPairs($prose, $pairs);
         // etiketleri silinmiş, bitişik yazılmış özellik metni ("Ürün TipiKablosuzMaksimum güç500...") etiket: değer çiftlerine ayrılır
         $blocks = preg_split('~(<br\s*/?>|</?(?:p|div|li|ul|ol|h[2-5]|blockquote)\b[^>]*>)~i', $prose, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$prose];
         foreach ($blocks as $i => $b) {
@@ -109,6 +112,99 @@ final class DescriptionTemplate
         $prose = (string) preg_replace('~<h[2-5]\b[^>]*>\s*(teknik\s+özellikler|ürün\s+özellikleri|özellikler)\s*</h[2-5]>~iu', '', $prose);
         $prose = (string) preg_replace('~^(\s*<(p|div)>\s*</\2>\s*|\s*<br\s*/?>\s*)+|(\s*<(p|div)>\s*</\4>\s*|\s*<br\s*/?>\s*)+$~i', '', trim($prose));
         return ['pairs' => $pairs, 'prose' => self::tidy(trim($prose))];
+    }
+
+    /** Etiketleri yazıya dönmüş kalıntılar: "&lt;br&gt;", iki kez kaçışlı "&amp;nbsp;", köşeli ayraçları silinmiş düz "br" sözcükleri. */
+    public static function repairMarkup(string $html): string
+    {
+        // iki kez kaçışlı karakterler: "&amp;nbsp;" → "&nbsp;", "&amp;lt;br&amp;gt;" → "&lt;br&gt;"
+        $html = (string) preg_replace('~&amp;(nbsp|lt|gt|amp|quot|#\d{2,5});~i', '&$1;', $html);
+        // kaçışlı, özniteliksiz basit etiketler gerçek etikete döner (sonra clean_html süzer)
+        $html = (string) preg_replace('~&lt;(/?)(br|p|li|ul|ol|strong|b|em|i|u|h[2-5]|div|span)\s*/?&gt;~i', '<$1$2>', $html);
+        // "TEKNİK ÖZELLİKLER br br Marka / Model br Mioji ...": köşeli ayraçları silinmiş satır sonları. Tek başına duran küçük harf "br"
+        // en az üç kez geçiyorsa satır sonudur; daha az geçen (gerçek sözcük olabilecek) dokunulmaz.
+        $text = strip_tags($html);
+        if (preg_match_all('/(?<![\p{L}\p{N}&;\/.])br(?![\p{L}\p{N}])/u', $text) >= 3) {
+            $parts = preg_split('~(<[^>]+>)~', $html, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$html];
+            foreach ($parts as $i => $t) {
+                if ($t !== '' && $t[0] !== '<') {
+                    $parts[$i] = (string) preg_replace('/[ \t]*(?<![\p{L}\p{N}&;\/.])br(?![\p{L}\p{N}])[ \t]*/u', '<br>', $t);
+                }
+            }
+            $html = implode('', $parts);
+        }
+        return $html;
+    }
+
+    /**
+     * Boş satırla ayrılmış "Ad<br>değer" gruplarını özellik çiftine ayırır; öteki gruplar paragraf olarak kalır. Bir bölümde en az 3 çift
+     * çıkmazsa o bölüme dokunulmaz. Ad kısa (en çok 45 harf, cümle sonu yok), değer en çok 200 harf olmalı.
+     */
+    private static function breakPairs(string $prose, array &$pairs): string
+    {
+        if (!preg_match('~<br\s*/?>\s*<br\s*/?>~i', $prose)) {
+            return $prose;
+        }
+        $segments = preg_split('~(</?(?:p|div)\b[^>]*>)~i', $prose, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$prose];
+        foreach ($segments as $si => $seg) {
+            if ($seg === '' || $seg[0] === '<' && !preg_match('~<br~i', $seg) || !preg_match('~<br\s*/?>\s*<br\s*/?>~i', $seg)) {
+                continue;
+            }
+            $groups = preg_split('~(?:\s*<br\s*/?>\s*){2,}~i', $seg) ?: [];
+            $found = [];
+            $out = [];
+            foreach ($groups as $g) {
+                $lines = array_values(array_filter(array_map(fn($l) => trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($l), ENT_QUOTES | ENT_HTML5, 'UTF-8'))),
+                    preg_split('~<br\s*/?>~i', $g) ?: []), fn($l) => $l !== ''));
+                if (!$lines) {
+                    continue;
+                }
+                if (count($lines) === 1 && preg_match('/^(teknik\s+özellikler|ürün\s+özellikleri|özellikler)$/u', tr_lower($lines[0]))) {
+                    continue;   // liste başlığı: özellikler tabloda zaten başlıklı
+                }
+                // kutu içeriği listesi uzun olabilir
+                $max = preg_match(self::BOX, tr_lower($lines[0])) ? 600 : 200;
+                if (count($lines) === 2 && mb_strlen($lines[0]) <= 45 && !preg_match('/[.!?,:]$/u', $lines[0]) && mb_strlen($lines[1]) <= $max
+                    && count(preg_split('/\s+/u', $lines[0]) ?: []) <= 6) {
+                    $found[] = ['k' => self::norm($lines[0]), 'v' => mb_substr($lines[1], 0, $max)];
+                    continue;
+                }
+                $out[] = $lines;
+            }
+            if (count($found) >= 3) {
+                array_push($pairs, ...$found);
+                $segments[$si] = self::linesHtml($out);
+            }
+        }
+        return implode('', $segments);
+    }
+
+    /** Gruplar paragraf olur; art arda gelen tek satırlık kısa gruplar (silinmiş liste maddeleri) madde listesi olur. @param list<list<string>> $groups */
+    private static function linesHtml(array $groups): string
+    {
+        $html = '';
+        $run = [];
+        $flush = function () use (&$run, &$html) {
+            if (count($run) >= 2) {
+                $html .= '<ul>' . implode('', array_map(fn($l) => '<li>' . e($l) . '</li>', $run)) . '</ul>';
+            } elseif ($run) {
+                $html .= '<p>' . e($run[0]) . '</p>';
+            }
+            $run = [];
+        };
+        foreach ($groups as $lines) {
+            if (count($lines) === 1 && mb_strlen($lines[0]) <= 140) {
+                $run[] = $lines[0];
+                continue;
+            }
+            if ($run && mb_strlen($lines[0]) <= 140) {
+                $run[] = array_shift($lines);   // listenin son maddesi ile ardından gelen yazı arasında boş satır kalmamış
+            }
+            $flush();
+            $html .= '<p>' . implode('<br>', array_map('e', $lines)) . '</p>';
+        }
+        $flush();
+        return $html;
     }
 
     /** Arama motoru ve beslemeler için düz metin: yazı varsa yazı, yoksa "Ad: değer; ..." (bitişik metin ayrılmış olarak). */
@@ -148,7 +244,8 @@ final class DescriptionTemplate
             $text = mb_substr($text, mb_strlen($head));
         }
         // sınırlar: "iRobot" gibi tek harfle başlayan sözcüklerin içi bölünmez (solda en az iki küçük harf ya da rakam/kapanış)
-        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)/u', $text) ?: [];
+        // ayrıca büyük harfle biten birim ya da kısaltmadan sonra ("60 dBAİşletim tipi") ve kapanış ayracından sonra rakam ("(Üreticiye Göre)3.2 kg")
+        $cuts = preg_split('/(?<=\p{Ll}\p{Ll}|\d|\))(?=\p{Lu})|(?<=\p{Ll}\p{Ll})(?=\d)|(?<=\p{Lu}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\p{Ll}\p{Lu})(?=\p{Lu}\p{Ll}\p{Ll})|(?<=\))(?=\d)/u', $text) ?: [];
         $parts = [];
         foreach ($cuts as $c) {
             $c = trim($c);
@@ -190,13 +287,19 @@ final class DescriptionTemplate
             if ($t === '' || $t[0] === '<') {
                 continue;
             }
+            // "&nbsp;" gibi karakter kodlarının noktalı virgülü noktalama sayılmasın
+            $ents = [];
+            $t = (string) preg_replace_callback('/&(?:[a-zA-Z]{2,10}|#\d{2,6});/', function ($m) use (&$ents) {
+                $ents[] = $m[0];
+                return "\x01" . (count($ents) - 1) . "\x02";
+            }, $t);
             $t = (string) preg_replace('/[ \t]{2,}/u', ' ', $t);
             $t = (string) preg_replace('/ +([,;:!?])/u', '$1', $t);
             $t = (string) preg_replace('/(?<=\p{Ll}\p{Ll}) +\.(?=\s|$)/u', '.', $t);
             $t = (string) preg_replace('/(?<=\p{Ll}\p{Ll}) +\.(?=\p{Lu}\p{Ll})/u', '. ', $t);   // "güçlü .Kalitesi" → "güçlü. Kalitesi"
             $t = (string) preg_replace('/(?<=\p{L})([,;])(?=\p{L})/u', '$1 ', $t);
             $t = (string) preg_replace('/(?<=\p{Ll}\p{Ll}[.!?])(?=\p{Lu})/u', ' ', $t);   // "kalite.Bu" → "kalite. Bu" (3.0, www.x.com dokunulmaz)
-            $parts[$i] = $t;
+            $parts[$i] = (string) preg_replace_callback("/\x01(\d+)\x02/", fn($m) => $ents[(int) $m[1]], $t);
         }
         return implode('', $parts);
     }
@@ -309,12 +412,15 @@ final class DescriptionTemplate
         foreach ($this->app->db()->all("SELECT id, name, description FROM products WHERE description <> '' ORDER BY id") as $r) {
             $total++;
             $text = (string) $r['description'];
-            if (!preg_match('/\p{Ll}\p{Ll}\p{Lu}/u', strip_tags($text))) {
-                continue;
-            }
             $n = 0;
-            foreach (preg_split('~<[^>]+>~', $text) ?: [] as $b) {
-                $n += count(self::gluedPairs(html_entity_decode($b, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            if (preg_match('/\p{Ll}\p{Ll}\p{Lu}/u', strip_tags($text))) {
+                foreach (preg_split('~<[^>]+>~', $text) ?: [] as $b) {
+                    $n += count(self::gluedPairs(html_entity_decode($b, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                }
+            }
+            // satır sonları düz "br" yazısı ya da kaçışlı etiket olarak kalmış açıklamalar
+            if ($n === 0 && self::repairMarkup($text) !== $text) {
+                $n = max(1, count(self::parse($text)['pairs']));
             }
             if ($n > 0) {
                 $count++;
