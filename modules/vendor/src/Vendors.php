@@ -12,7 +12,12 @@ use Sp\Core\Support\Activity;
  */
 final class Vendors
 {
-    public const STATUSES = ['pending' => 'Onay bekliyor', 'approved' => 'Onaylı', 'rejected' => 'Reddedildi', 'suspended' => 'Askıda'];
+    public const STATUSES = ['pending' => 'Onay bekliyor', 'approved' => 'Onaylı', 'rejected' => 'Reddedildi', 'suspended' => 'Askıda', 'closed' => 'Kapatıldı (arşiv)'];
+    /** Satıcı silinirken işlem kaydı sayılan tablolar: biri doluysa satıcı silinmez, kapatılıp arşivlenir (yasal saklama). */
+    private const ACTIVITY_TABLES = ['vendor_orders' => 'sipariş paketi', 'order_items' => 'sipariş kalemi', 'vendor_ledger' => 'cüzdan hareketi', 'vendor_payouts' => 'hakediş ödemesi',
+        'commission_invoices' => 'komisyon faturası', 'showcase_campaigns' => 'vitrin kampanyası', 'disputes' => 'uyuşmazlık'];
+    /** Yönetimin eklediği satıcı: sözleşmeyi ilk girişte kendisi onaylayacak */
+    public const CONTRACT_PENDING = 'bekliyor';
     public const TYPES = ['company' => 'Şirket (Ltd. Şti., A.Ş.)', 'sole' => 'Şahıs şirketi'];
     public const DOCUMENTS = [
         'tax_plate' => 'Vergi levhası',
@@ -249,6 +254,174 @@ final class Vendors
             $mail->send($admin, 'Yeni satıcı başvurusu: ' . $v['name'], 'admin-applied', ['v' => $v]);
         }
         return $id;
+    }
+
+    /**
+     * Yönetimden satıcı ekle: mağaza onaylı açılır, belge istenmez. Şifre boşsa rastgele üretilir.
+     * Satıcı sözleşmesini ilk girişte satıcının kendisi onaylar.
+     * @param array<string, mixed> $in
+     * @return array{id: int, password: string, errors: array<string, string>}
+     */
+    public function createByAdmin(array $in, int $userId): array
+    {
+        $generated = '';
+        $pass = (string) ($in['password'] ?? '');
+        if ($pass === '') {
+            $generated = $pass = self::randomPassword();
+        }
+        $check = ['password' => $pass, 'password_confirm' => $pass, 'accept_contract' => '1', 'accept_kvkk' => '1', 'invite' => ''] + $in;
+        $err = array_filter($this->validateApplication($check, []), fn($k) => !str_starts_with((string) $k, 'doc_'), ARRAY_FILTER_USE_KEY);
+        if ($err) {
+            return ['id' => 0, 'password' => '', 'errors' => $err];
+        }
+        $db = $this->app->db();
+        $email = mb_strtolower(trim((string) $in['email']));
+        $invites = $this->app->container->get('vendor.invites');
+        $id = $db->transaction(function () use ($db, $in, $email, $pass, $invites, $userId) {
+            $name = mb_substr(trim((string) $in['name']), 0, 190);
+            $vid = $db->insert('vendors', [
+                'slug' => $this->uniqueSlug(slugify($name, 'magaza')), 'name' => $name, 'type' => (string) $in['type'],
+                'legal_name' => mb_substr(trim((string) $in['legal_name']), 0, 255), 'tax_office' => mb_substr(trim((string) $in['tax_office']), 0, 120),
+                'tax_number' => preg_replace('/\D/', '', (string) $in['tax_number']), 'mersis' => mb_substr(preg_replace('/\D/', '', (string) ($in['mersis'] ?? '')) ?? '', 0, 20),
+                'kep' => mb_substr(trim((string) ($in['kep'] ?? '')), 0, 190), 'iban' => (string) self::normalizeIban((string) $in['iban']),
+                'iban_holder' => mb_substr(trim((string) $in['iban_holder']), 0, 255), 'contact_name' => mb_substr(trim((string) $in['contact_name']), 0, 160),
+                'email' => $email, 'phone' => mb_substr(trim((string) $in['phone']), 0, 30), 'city' => mb_substr(trim((string) $in['city']), 0, 60),
+                'district' => mb_substr(trim((string) $in['district']), 0, 80), 'address' => mb_substr(trim((string) $in['address']), 0, 1000),
+                'main_category_id' => (int) ($in['main_category_id'] ?? 0), 'logo_id' => 0, 'about' => '', 'status' => 'approved', 'status_reason' => '',
+                'free_shipping_limit' => 0, 'is_platform' => 0, 'contract_version' => self::CONTRACT_PENDING, 'contract_ip' => '',
+                'approved_at' => $db->now(), 'approved_by' => $userId, 'invite_code' => $invites->newCode(), 'invited_by' => 0,
+                'created_at' => $db->now(), 'updated_at' => $db->now(),
+            ]);
+            $db->insert('vendor_users', ['vendor_id' => $vid, 'email' => $email, 'password' => password_hash($pass, PASSWORD_DEFAULT),
+                'name' => mb_substr(trim((string) $in['contact_name']), 0, 120), 'role' => 'owner', 'active' => 1, 'reset_token_hash' => '',
+                'created_at' => $db->now(), 'updated_at' => $db->now()]);
+            return $vid;
+        });
+        Activity::log('vendor.created_by_admin', 'vendor', $id, ['name' => (string) $in['name']]);
+        $this->app->container->get('vendor.compliance')->record($id, 'vendor', 'approved', 'Yönetim tarafından eklendi', 0, '', $userId);
+        $this->app->events()->dispatch('vendor.approved', ['id' => $id]);
+        if (!empty($in['send_mail'])) {
+            $token = (string) $this->app->container->get('vendor.auth')->createResetToken($email, 3 * 86400);
+            $this->app->container->get('vendor.mail')->send($email, 'Rafımda satıcı hesabınız açıldı', 'welcome',
+                ['v' => $this->find($id), 'link' => url('/satici-paneli/sifre-yenile/' . $token), 'login' => url('/satici-paneli/giris')]);
+        }
+        return ['id' => $id, 'password' => $generated, 'errors' => []];
+    }
+
+    public static function randomPassword(): string
+    {
+        $chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $out = '';
+        for ($i = 0; $i < 14; $i++) {
+            $out .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+        return $out;
+    }
+
+    /**
+     * Satıcı silinebilir mi: işlem kaydı yoksa tamamen silinir; varsa kapatılıp arşivlenir;
+     * açık sipariş ya da ödenmemiş bakiye varsa önce bunlar kapanmalı.
+     * @return array{mode: string, blockers: list<string>, records: array<string, int>}
+     */
+    public function deletionPlan(int $id): array
+    {
+        $db = $this->app->db();
+        $v = $this->find($id);
+        if (!$v || $v['is_platform']) {
+            return ['mode' => 'none', 'blockers' => ['Rafımda\'nın kendi mağazası silinemez.'], 'records' => []];
+        }
+        $records = [];
+        foreach (self::ACTIVITY_TABLES as $table => $label) {
+            if ($db->tableExists($table) && ($n = (int) $db->value('SELECT COUNT(*) FROM ' . $db->ident($table) . ' WHERE vendor_id = ?', [$id]))) {
+                $records[$label] = $n;
+            }
+        }
+        if (!$records) {
+            return ['mode' => 'delete', 'blockers' => [], 'records' => []];
+        }
+        $blockers = [];
+        $open = (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status IN ('pending','processing','shipped')", [$id]);
+        if ($open) {
+            $blockers[] = "$open açık sipariş paketi var (hazırlanıyor ya da kargoda). Önce teslim edilmeli ya da iptal edilmeli.";
+        }
+        if ($db->value("SELECT COUNT(*) FROM return_requests r JOIN order_items oi ON oi.id = r.order_item_id WHERE oi.vendor_id = ? AND r.status IN ('requested','approved','received')", [$id])) {
+            $blockers[] = 'Sonuçlanmamış iade talebi var. Önce iade sonuçlanmalı.';
+        }
+        $bal = $this->app->container->get('vendor.ledger')->balance($id);
+        if (abs((float) $bal['total']) >= 0.01) {
+            $blockers[] = 'Cüzdanda ' . money((float) $bal['total']) . ' bakiye var (ödenebilir ' . money((float) $bal['available']) . ', bekleyen ' . money((float) $bal['pending']) . '). Önce hakediş ödenmeli ya da mahsup edilmeli.';
+        }
+        return ['mode' => $v['status'] === 'closed' ? 'closed' : 'archive', 'blockers' => $blockers, 'records' => $records];
+    }
+
+    /**
+     * Satıcıyı sil ya da kapatıp arşivle (deletionPlan'a göre). Hata varsa mesaj döner.
+     * @return array{error: ?string, mode: string}
+     */
+    public function remove(int $id, string $reason, int $userId): array
+    {
+        $plan = $this->deletionPlan($id);
+        $v = $this->find($id);
+        if (!$v || $plan['mode'] === 'none') {
+            return ['error' => $plan['blockers'][0] ?? 'Satıcı bulunamadı.', 'mode' => 'none'];
+        }
+        if ($plan['mode'] === 'closed') {
+            return ['error' => 'Bu mağaza zaten kapatılıp arşivlendi.', 'mode' => 'closed'];
+        }
+        if ($plan['blockers']) {
+            return ['error' => implode(' ', $plan['blockers']), 'mode' => $plan['mode']];
+        }
+        $db = $this->app->db();
+        $reason = mb_substr(trim($reason), 0, 2000);
+        if ($plan['mode'] === 'archive') {
+            $db->transaction(function () use ($db, $id, $reason) {
+                $db->update('vendors', ['status' => 'closed', 'status_reason' => $reason ?: 'Mağaza kapatıldı', 'updated_at' => $db->now()], ['id' => $id]);
+                $db->query('UPDATE products SET active = 0, vendor_paused = 0, updated_at = ? WHERE vendor_id = ?', [$db->now(), $id]);
+                $db->query('UPDATE vendor_users SET active = 0, reset_token_hash = ?, updated_at = ? WHERE vendor_id = ?', ['', $db->now(), $id]);
+            });
+            $this->app->container->get('catalog')->flush();
+            Activity::log('vendor.closed', 'vendor', $id, ['reason' => $reason, 'name' => $v['name'], 'records' => $plan['records']]);
+            $this->app->container->get('vendor.compliance')->record($id, 'vendor', 'closed', $reason ?: 'Mağaza kapatıldı, kayıtları arşivde', 0, '', $userId);
+            return ['error' => null, 'mode' => 'archive'];
+        }
+        // İşlem kaydı yok: ürünleri, belgeleri ve satıcıya bağlı bütün satırlar silinir
+        $catalog = $this->app->container->get('catalog');
+        foreach ($db->all('SELECT id FROM products WHERE vendor_id = ?', [$id]) as $p) {
+            $catalog->delete((int) $p['id']);
+        }
+        foreach ($db->all('SELECT * FROM vendor_documents WHERE vendor_id = ?', [$id]) as $doc) {
+            if (($path = $this->documentPath($doc)) && is_file($path)) {
+                @unlink($path);
+            }
+        }
+        $db->transaction(function () use ($db, $id) {
+            foreach ($this->tablesWithColumn('vendor_id') as $table) {
+                $db->query('DELETE FROM ' . $db->ident($table) . ' WHERE vendor_id = ?', [$id]);
+            }
+            $db->query('UPDATE vendors SET invited_by = 0 WHERE invited_by = ?', [$id]);
+            $db->delete('vendors', ['id' => $id]);
+        });
+        $catalog->flush();
+        Activity::log('vendor.deleted', 'vendor', $id, ['reason' => $reason, 'name' => $v['name'], 'legal_name' => $v['legal_name'], 'tax_number' => $v['tax_number'], 'by' => $userId]);
+        return ['error' => null, 'mode' => 'delete'];
+    }
+
+    /** @return list<string> bu sütunu taşıyan tablolar (satıcı tamamen silinirken) */
+    private function tablesWithColumn(string $column): array
+    {
+        $db = $this->app->db();
+        if ($db->driver() === 'sqlite') {
+            $out = [];
+            foreach ($db->all("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'") as $t) {
+                foreach ($db->all('PRAGMA table_info(' . $db->ident((string) $t['name']) . ')') as $c) {
+                    if ($c['name'] === $column) {
+                        $out[] = (string) $t['name'];
+                    }
+                }
+            }
+            return $out;
+        }
+        return array_map(fn($r) => (string) $r['t'], $db->all('SELECT TABLE_NAME AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = ?', [$column]));
     }
 
     /** @param array<string, mixed> $f */

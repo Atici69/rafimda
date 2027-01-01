@@ -156,9 +156,19 @@ final class Reports
      * Ürünler: görüntülenme, sepete ekleme, favori, sipariş.
      * @return list<array<string, mixed>>
      */
-    public function products(string $from, string $to, string $sort = 'views', int $limit = 100): array
+    public function products(string $from, string $to, string $sort = 'views', int $limit = 100, array $only = []): array
     {
         $p = [$from . ' 00:00:00', $to . ' 23:59:59'];
+        $scope = '';
+        if (!empty($only['vendor']) && $this->hasVendors()) {
+            $scope .= ' AND e.product_id IN (SELECT id FROM products WHERE vendor_id = ?)';
+            $p[] = (int) $only['vendor'];
+        }
+        if (!empty($only['category'])) {
+            $ids = $this->categoryWithChildren((int) $only['category']);
+            $scope .= ' AND e.product_id IN (SELECT id FROM products WHERE category_id IN (' . implode(',', array_fill(0, count($ids), '?')) . '))';
+            array_push($p, ...$ids);
+        }
         $rows = $this->app->db()->all("SELECT e.product_id,
                 SUM(CASE WHEN e.type = 'view_item' THEN 1 ELSE 0 END) AS views,
                 COUNT(DISTINCT CASE WHEN e.type = 'view_item' THEN e.session_id END) AS viewers,
@@ -167,7 +177,7 @@ final class Reports
                 SUM(CASE WHEN e.type = 'remove_from_cart' THEN 1 ELSE 0 END) AS removed,
                 SUM(CASE WHEN e.type = 'favorite_add' THEN 1 ELSE 0 END) AS favorites,
                 SUM(CASE WHEN e.type = 'favorite_login' THEN 1 ELSE 0 END) AS favorite_login
-            FROM visitor_events e WHERE e.created_at >= ? AND e.created_at <= ? AND e.product_id > 0
+            FROM visitor_events e WHERE e.created_at >= ? AND e.created_at <= ? AND e.product_id > 0$scope
             GROUP BY e.product_id", $p);
         if (!$rows) {
             return [];
@@ -183,7 +193,7 @@ final class Reports
         $sold = [];
         if ($db->tableExists('order_items')) {
             foreach ($db->all("SELECT oi.product_id, SUM(oi.qty) AS qty FROM visitor_sessions s JOIN orders o ON o.id = s.order_id AND " . self::PAID . "
-                    JOIN order_items oi ON oi.order_id = o.id WHERE s.started_at >= ? AND s.started_at <= ? GROUP BY oi.product_id", $p) as $x) {
+                    JOIN order_items oi ON oi.order_id = o.id WHERE s.started_at >= ? AND s.started_at <= ? GROUP BY oi.product_id", array_slice($p, 0, 2)) as $x) {
                 $sold[(int) $x['product_id']] = (int) $x['qty'];
             }
         }
@@ -200,6 +210,105 @@ final class Reports
         $key = in_array($sort, ['views', 'cart_qty', 'favorites', 'sold', 'removed'], true) ? $sort : 'views';
         usort($rows, fn($a, $b) => [(int) $b[$key], (int) $b['views']] <=> [(int) $a[$key], (int) $a['views']]);
         return array_slice($rows, 0, $limit);
+    }
+
+    private function hasVendors(): bool
+    {
+        return $this->app->db()->tableExists('vendors');
+    }
+
+    /** @return list<int> kategori ve altındaki bütün kategoriler */
+    private function categoryWithChildren(int $id): array
+    {
+        $children = [];
+        foreach ($this->app->db()->all('SELECT id, parent_id FROM categories') as $c) {
+            $children[(int) $c['parent_id']][] = (int) $c['id'];
+        }
+        $out = [$id];
+        for ($i = 0; $i < count($out) && $i < 5000; $i++) {
+            foreach ($children[$out[$i]] ?? [] as $c) {
+                $out[] = $c;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Satıcıya ya da kategoriye göre kırılım: ürün görüntüleme, bakan ziyaret, sepet, favori, sipariş adedi ve tutarı.
+     * $by = vendor | category (ana kategori) | leaf (ürünün kendi kategorisi)
+     * @return list<array<string, mixed>>
+     */
+    public function groups(string $by, string $from, string $to): array
+    {
+        $db = $this->app->db();
+        if ($by === 'vendor' && !$this->hasVendors()) {
+            return [];
+        }
+        $p = [$from . ' 00:00:00', $to . ' 23:59:59'];
+        $key = $by === 'vendor' ? 'p.vendor_id' : 'p.category_id';
+        $rows = $db->all("SELECT $key AS gid,
+                SUM(CASE WHEN e.type = 'view_item' THEN 1 ELSE 0 END) AS views,
+                COUNT(DISTINCT CASE WHEN e.type = 'view_item' THEN e.session_id END) AS viewers,
+                COUNT(DISTINCT CASE WHEN e.type = 'add_to_cart' THEN e.session_id END) AS carters,
+                SUM(CASE WHEN e.type = 'add_to_cart' THEN e.qty ELSE 0 END) AS cart_qty,
+                SUM(CASE WHEN e.type = 'favorite_add' THEN 1 ELSE 0 END) AS favorites,
+                COUNT(DISTINCT CASE WHEN e.type = 'view_item' THEN e.product_id END) AS products
+            FROM visitor_events e JOIN products p ON p.id = e.product_id
+            WHERE e.created_at >= ? AND e.created_at <= ? AND e.product_id > 0 GROUP BY $key", $p);
+        $sold = [];
+        if ($db->tableExists('order_items')) {
+            foreach ($db->all("SELECT $key AS gid, SUM(oi.qty) AS qty, SUM(oi.line_total) AS amount FROM orders o JOIN order_items oi ON oi.order_id = o.id
+                    JOIN products p ON p.id = oi.product_id WHERE o.created_at >= ? AND o.created_at <= ? AND " . self::PAID . " GROUP BY $key", $p) as $x) {
+                $sold[(int) $x['gid']] = ['qty' => (int) $x['qty'], 'amount' => (float) $x['amount']];
+            }
+        }
+        // Kategori adları ve ana kategoriye toplama
+        $names = [];
+        $root = [];
+        if ($by === 'vendor') {
+            foreach ($db->all('SELECT id, name FROM vendors') as $v) {
+                $names[(int) $v['id']] = (string) $v['name'];
+            }
+        } else {
+            $cats = [];
+            foreach ($db->all('SELECT id, name, parent_id FROM categories') as $c) {
+                $cats[(int) $c['id']] = $c;
+            }
+            foreach ($cats as $id => $c) {
+                $path = [(string) $c['name']];
+                $top = $id;
+                for ($i = 0, $pid = (int) $c['parent_id']; $pid && isset($cats[$pid]) && $i < 10; $i++, $pid = (int) $cats[$pid]['parent_id']) {
+                    array_unshift($path, (string) $cats[$pid]['name']);
+                    $top = $pid;
+                }
+                $names[$id] = $by === 'leaf' ? implode(' › ', $path) : (string) $cats[$top]['name'];
+                $root[$id] = $by === 'leaf' ? $id : $top;
+            }
+        }
+        $out = [];
+        $add = function (int $gid, array $r) use (&$out, $names) {
+            if (!isset($out[$gid])) {
+                $out[$gid] = ['id' => $gid, 'name' => $names[$gid] ?? ($gid ? '#' . $gid : '(kategorisiz)'), 'views' => 0, 'viewers' => 0, 'carters' => 0, 'cart_qty' => 0,
+                    'favorites' => 0, 'products' => 0, 'sold' => 0, 'amount' => 0.0];
+            }
+            foreach (['views', 'viewers', 'carters', 'cart_qty', 'favorites', 'products', 'sold'] as $k) {
+                $out[$gid][$k] += (int) ($r[$k] ?? 0);
+            }
+            $out[$gid]['amount'] += (float) ($r['amount'] ?? 0);
+        };
+        foreach ($rows as $r) {
+            $gid = (int) $r['gid'];
+            $add($by === 'vendor' ? $gid : ($root[$gid] ?? $gid), $r);
+        }
+        foreach ($sold as $gid => $x) {
+            $add($by === 'vendor' ? $gid : ($root[$gid] ?? $gid), ['sold' => $x['qty'], 'amount' => $x['amount']]);
+        }
+        foreach ($out as &$o) {
+            $o['cart_rate'] = $o['viewers'] > 0 ? round($o['carters'] / $o['viewers'] * 100, 1) : 0.0;
+        }
+        unset($o);
+        usort($out, fn($a, $b) => [$b['views'], $b['sold']] <=> [$a['views'], $a['sold']]);
+        return array_values($out);
     }
 
     /** Çok bakılıp az sepete eklenen ürünler (fiyat, fotoğraf ya da açıklama gözden geçirilmeli). @return list<array<string, mixed>> */

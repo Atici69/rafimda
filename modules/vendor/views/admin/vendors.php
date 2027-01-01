@@ -8,7 +8,8 @@ $f = fn(string $k) => is_scalar($filters[$k] ?? null) ? (string) $filters[$k] : 
 </div>
 <form class="filters" method="get"><?php if ($f('durum') !== ''): ?><input type="hidden" name="durum" value="<?= e($f('durum')) ?>"><?php endif; ?>
     <input name="q" value="<?= e($f('q')) ?>" placeholder="Mağaza, ünvan, vergi no ya da e-posta"><button class="btn">Ara</button>
-    <a class="btn btn-ghost" href="<?= e(url('/magaza/' . $platform['slug'])) ?>" target="_blank" rel="noopener">Rafımda mağazası ↗</a></form>
+    <a class="btn btn-ghost" href="<?= e(url('/magaza/' . $platform['slug'])) ?>" target="_blank" rel="noopener">Rafımda mağazası ↗</a>
+    <a class="btn btn-primary" href="<?= e(url('/yonetim/saticilar/yeni')) ?>">+ Satıcı ekle</a></form>
 <section class="card"><div class="table-wrap"><table class="table">
     <thead><tr><th>Mağaza</th><th>Firma</th><th>Başvuru</th><th>Durum</th><th class="right">Yayında ürün</th><th class="right">Teslim edilen paket</th></tr></thead>
     <tbody>

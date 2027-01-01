@@ -59,7 +59,63 @@ final class VendorsController extends AdminController
                 'cancelled' => (int) $db->value("SELECT COUNT(*) FROM vendor_orders WHERE vendor_id = ? AND status = 'cancelled'", [$v['id']])],
             'decisions' => $db->all('SELECT * FROM vendor_decisions WHERE vendor_id = ? ORDER BY id DESC LIMIT 50', [$v['id']]),
             'brands' => $db->all('SELECT ba.*, b.name AS brand_name FROM brand_authorizations ba JOIN brands b ON b.id = ba.brand_id WHERE ba.vendor_id = ? ORDER BY ba.id DESC', [$v['id']]),
+            'deletion' => $this->vendors()->deletionPlan((int) $v['id']),
         ]);
+    }
+
+    /** Yönetimden yeni satıcı formu */
+    public function create(Request $r): Response
+    {
+        return $this->page('vendor::admin/vendor-new', 'Satıcı ekle', ['old' => [], 'errors' => [], 'categories' => $this->rootCategories()]);
+    }
+
+    public function store(Request $r): Response
+    {
+        $in = $r->post;
+        $res = $this->vendors()->createByAdmin($in, (int) $this->app->auth()->id());
+        if ($res['errors']) {
+            unset($in['password']);
+            $resp = $this->page('vendor::admin/vendor-new', 'Satıcı ekle', ['old' => $in, 'errors' => $res['errors'], 'categories' => $this->rootCategories()]);
+            $resp->status = 422;
+            return $resp;
+        }
+        $msg = 'Satıcı eklendi, mağaza onaylı açıldı.';
+        if ($res['password'] !== '') {
+            $msg .= ' Giriş şifresi (yalnızca şimdi gösteriliyor, not alın): ' . $res['password'];
+        }
+        if (!empty($in['send_mail'])) {
+            $msg .= ' Satıcıya şifre belirleme bağlantısı e-postayla gitti.';
+        }
+        return $this->redirect('/yonetim/saticilar/' . $res['id'], $msg);
+    }
+
+    /** Satıcıyı sil: işlem kaydı yoksa tamamen silinir, varsa kapatılıp arşivlenir. */
+    public function remove(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $typed = mb_strtolower(str_replace(['İ', 'I'], ['i', 'ı'], trim($r->str('confirm'))), 'UTF-8');
+        if (!in_array($typed, ['sil', 'sıl'], true)) {
+            return $this->redirect("/yonetim/saticilar/$id", 'Onaylamak için kutuya SİL yazın.', 'error');
+        }
+        $res = $this->vendors()->remove($id, $r->str('reason'), (int) $this->app->auth()->id());
+        if ($res['error']) {
+            return $this->redirect("/yonetim/saticilar/$id", $res['error'], 'error');
+        }
+        return $res['mode'] === 'delete'
+            ? $this->redirect('/yonetim/saticilar', 'Satıcı ve ürünleri tamamen silindi. İşlem kaydına yazıldı.')
+            : $this->redirect("/yonetim/saticilar/$id", 'Mağaza kapatıldı ve arşivlendi: ürünleri yayından kalktı, girişi kapandı. Sipariş, fatura ve hakediş kayıtları saklanıyor.');
+    }
+
+    /** @return array<int, string> */
+    private function rootCategories(): array
+    {
+        $out = [];
+        foreach ($this->app->container->get('catalog')->categories() as $id => $c) {
+            if (!(int) ($c['parent_id'] ?? 0)) {
+                $out[(int) $id] = (string) $c['name'];
+            }
+        }
+        return $out;
     }
 
     public function ban(Request $r): Response

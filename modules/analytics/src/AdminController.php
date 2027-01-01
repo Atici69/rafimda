@@ -11,7 +11,7 @@ use Sp\Modules\System\AdminController as BaseAdmin;
 final class AdminController extends BaseAdmin
 {
     public const TABS = ['ozet' => 'Özet', 'kaynak' => 'Nereden geldi', 'konum' => 'İl / ilçe', 'cihaz' => 'Cihaz', 'urunler' => 'Ürünler',
-        'sayfalar' => 'Sayfalar ve arama', 'ziyaretler' => 'Ziyaretler', 'yas' => 'Yaş ve cinsiyet', 'ayarlar' => 'Ayarlar'];
+        'dagilim' => 'Satıcı ve kategori', 'sayfalar' => 'Sayfalar ve arama', 'ziyaretler' => 'Ziyaretler', 'yas' => 'Yaş ve cinsiyet', 'ayarlar' => 'Ayarlar'];
     /** Adres çubuğundaki süzgeç adı => sütun */
     public const FILTERS = ['kanal' => 'medium', 'kaynak' => 'source', 'kampanya' => 'campaign', 'il' => 'region', 'ilce' => 'city', 'cihaz' => 'device',
         'sistem' => 'os', 'tarayici' => 'browser', 'giris' => 'landing_path'];
@@ -102,11 +102,20 @@ final class AdminController extends BaseAdmin
                 break;
             case 'urunler':
                 $sort = $r->str('sira', 'views');
-                $all = $rep->products($from, $to, $sort, 300);
+                $only = ['vendor' => max(0, $r->int('satici')), 'category' => max(0, $r->int('kategori'))];
+                $all = $rep->products($from, $to, $sort, 300, $only);
                 $data['sort'] = $sort;
+                $data['only'] = $only;
+                $data['onlyLabel'] = $this->onlyLabel($only);
                 $data['products'] = array_slice($all, 0, 100);
                 $data['weak'] = $rep->weakProducts($rep->products($from, $to, 'views', 1000));
                 $data['abandoned'] = $rep->abandoned($from, $to);
+                break;
+            case 'dagilim':
+                $level = $r->str('seviye') === 'alt' ? 'leaf' : 'category';
+                $data['level'] = $level;
+                $data['vendors'] = $rep->groups('vendor', $from, $to);
+                $data['categories'] = $rep->groups($level, $from, $to);
                 break;
             case 'sayfalar':
                 $data['landing'] = $rep->breakdown('landing_path', $from, $to, $f, 50);
@@ -139,6 +148,20 @@ final class AdminController extends BaseAdmin
                 break;
         }
         return $this->page('analytics::admin/index', 'Ziyaretçi analizi', $data);
+    }
+
+    /** @param array{vendor: int, category: int} $only */
+    private function onlyLabel(array $only): string
+    {
+        $db = $this->app->db();
+        $parts = [];
+        if ($only['vendor'] && $db->tableExists('vendors')) {
+            $parts[] = 'Satıcı: ' . (string) ($db->value('SELECT name FROM vendors WHERE id = ?', [$only['vendor']]) ?: '#' . $only['vendor']);
+        }
+        if ($only['category']) {
+            $parts[] = 'Kategori: ' . (string) ($db->value('SELECT name FROM categories WHERE id = ?', [$only['category']]) ?: '#' . $only['category']);
+        }
+        return implode(' · ', $parts);
     }
 
     public function session(Request $r): Response

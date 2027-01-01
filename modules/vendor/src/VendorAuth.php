@@ -131,7 +131,7 @@ final class VendorAuth
     }
 
     /** Şifre sıfırlama bağlantısı için tek kullanımlık anahtar (1 saat geçerli). Kullanıcı yoksa null. */
-    public function createResetToken(string $email): ?string
+    public function createResetToken(string $email, int $ttl = 3600): ?string
     {
         $db = $this->app->db();
         $u = $db->first('SELECT * FROM vendor_users WHERE email = ? AND active = 1', [mb_strtolower(trim($email))]);
@@ -139,7 +139,7 @@ final class VendorAuth
             return null;
         }
         $token = bin2hex(random_bytes(24));
-        $db->update('vendor_users', ['reset_token_hash' => hash('sha256', $token), 'reset_expires_at' => date('Y-m-d H:i:s', time() + 3600)], ['id' => $u['id']]);
+        $db->update('vendor_users', ['reset_token_hash' => hash('sha256', $token), 'reset_expires_at' => date('Y-m-d H:i:s', time() + max(300, $ttl))], ['id' => $u['id']]);
         return $token;
     }
 

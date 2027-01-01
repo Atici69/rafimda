@@ -88,6 +88,23 @@ use Sp\Modules\Vendor\VendorAuth;
                     <label>Onay için KAPAT yazın<input name="confirm" required autocomplete="off"></label><button class="btn btn-danger btn-block">Kalıcı kapat</button></form></details>
         <?php endif; ?>
     </section>
+    <?php $del = $deletion ?? ['mode' => 'none', 'blockers' => [], 'records' => []]; ?>
+    <?php if ($del['mode'] !== 'none' && $del['mode'] !== 'closed'): ?><section class="card"><h2>Satıcıyı sil</h2>
+        <?php if ($del['mode'] === 'delete'): ?>
+            <p class="small">Bu satıcının siparişi, cüzdan hareketi ya da hakedişi yok. Silinince mağaza, ürünleri, belgeleri ve kullanıcıları <strong>tamamen silinir</strong>; geri alınamaz.</p>
+        <?php else: ?>
+            <p class="small">Bu satıcının kayıtları var (<?php $parts = []; foreach ($del['records'] as $l => $c) { $parts[] = (int) $c . ' ' . $l; } echo e(implode(', ', $parts)); ?>).
+                Yasal saklama için tamamen silinmez: mağaza <strong>kapatılıp arşivlenir</strong>, ürünleri yayından kalkar, girişi kapanır; sipariş, fatura ve hakediş kayıtları saklanır.</p>
+        <?php endif; ?>
+        <?php if ($del['blockers']): ?><div class="alert alert-warning"><strong>Önce kapanması gerekenler:</strong><ul><?php foreach ($del['blockers'] as $b): ?><li><?= e($b) ?></li><?php endforeach; ?></ul></div>
+        <?php else: ?>
+        <details><summary class="small"><?= $del['mode'] === 'delete' ? 'Satıcıyı tamamen sil' : 'Mağazayı kapat ve arşivle' ?></summary>
+            <form class="form" method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/sil')) ?>"><?= csrf_field() ?>
+                <label>Sebep (işlem kaydına yazılır)<textarea name="reason" rows="2" maxlength="2000"></textarea></label>
+                <label>Onay için SİL yazın<input name="confirm" required autocomplete="off"></label>
+                <button class="btn btn-danger btn-block" data-confirm="<?= e($del['mode'] === 'delete' ? $v['name'] . ' ve ürünleri tamamen silinecek. Emin misiniz?' : $v['name'] . ' kapatılıp arşivlenecek. Emin misiniz?') ?>"><?= $del['mode'] === 'delete' ? 'Tamamen sil' : 'Kapat ve arşivle' ?></button></form></details>
+        <?php endif; ?>
+    </section><?php elseif ($del['mode'] === 'closed'): ?><section class="card"><h2>Arşivde</h2><p class="small muted">Mağaza kapatıldı: <?= e((string) $v['status_reason']) ?>. Kayıtları yasal saklama için duruyor.</p></section><?php endif; ?>
     <?php if ($v['status'] === 'approved'): ?><section class="card"><h2>Vitrin</h2>
         <form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/one-cikar')) ?>"><?= csrf_field() ?><input type="hidden" name="featured" value="<?= !empty($v['featured']) ? '0' : '1' ?>">
             <button class="btn btn-light btn-block"><?= !empty($v['featured']) ? 'Öne çıkanlardan çıkar' : 'Ana sayfada öne çıkar' ?></button></form></section><?php endif; ?>
