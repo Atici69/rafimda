@@ -88,6 +88,13 @@ use Sp\Modules\Vendor\VendorAuth;
                     <label>Onay için KAPAT yazın<input name="confirm" required autocomplete="off"></label><button class="btn btn-danger btn-block">Kalıcı kapat</button></form></details>
         <?php endif; ?>
     </section>
+    <?php if (!empty($storeBlocks) || !empty($logoPath)): $media = app()->container->get('media'); ?><section class="card"><h2>Mağaza görselleri</h2>
+        <p class="small muted">Satıcının mağaza sayfasına koyduğu görseller. Uygun olmayanı kaldırabilirsiniz; işlem kaydına yazılır.</p>
+        <?php if (!empty($logoPath)): ?><form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/magaza-gorseli')) ?>" class="sd-admin"><?= csrf_field() ?><input type="hidden" name="logo" value="1">
+            <img src="<?= e($media->url($logoPath, 'thumb')) ?>" alt="Logo" width="48" height="48"><span class="small">Logo</span><input name="reason" placeholder="Sebep" class="small"><button class="btn btn-light btn-sm" data-confirm="Logo kaldırılsın mı?">Kaldır</button></form><?php endif; ?>
+        <?php foreach ($storeBlocks as $b): ?><form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/magaza-gorseli')) ?>" class="sd-admin"><?= csrf_field() ?><input type="hidden" name="block" value="<?= (int) $b['id'] ?>">
+            <img src="<?= e($media->url((string) $b['image'], 'thumb')) ?>" alt="" width="120" height="36" style="object-fit:cover"><span class="small"><?= e($b['title'] ?: ($b['type'] === 'slide' ? 'Kayan görsel' : 'Afiş')) ?></span><input name="reason" placeholder="Sebep" class="small"><button class="btn btn-light btn-sm" data-confirm="Görsel kaldırılsın mı?">Kaldır</button></form><?php endforeach; ?>
+    </section><?php endif; ?>
     <?php $del = $deletion ?? ['mode' => 'none', 'blockers' => [], 'records' => []]; ?>
     <?php if ($del['mode'] === 'delete'): ?><section class="card"><h2>Satıcıyı sil</h2>
         <p class="small">Silinince mağaza, ürünleri, belgeleri ve kullanıcıları <strong>tamamen silinir</strong>; geri alınamaz.</p>

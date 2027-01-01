@@ -60,6 +60,8 @@ final class VendorsController extends AdminController
             'decisions' => $db->all('SELECT * FROM vendor_decisions WHERE vendor_id = ? ORDER BY id DESC LIMIT 50', [$v['id']]),
             'brands' => $db->all('SELECT ba.*, b.name AS brand_name FROM brand_authorizations ba JOIN brands b ON b.id = ba.brand_id WHERE ba.vendor_id = ? ORDER BY ba.id DESC', [$v['id']]),
             'deletion' => $this->vendors()->deletionPlan((int) $v['id']),
+            'storeBlocks' => array_values(array_filter($this->app->container->get('vendor.store_design')->blocks((int) $v['id']), fn($b) => !empty($b['image']))),
+            'logoPath' => (int) $v['logo_id'] ? (string) $db->value('SELECT path FROM media WHERE id = ?', [$v['logo_id']]) : '',
         ]);
     }
 
@@ -102,6 +104,18 @@ final class VendorsController extends AdminController
             return $this->redirect("/yonetim/saticilar/$id", $res['error'], 'error');
         }
         return $this->redirect('/yonetim/saticilar', 'Satıcı, ürünleri ve kayıtları tamamen silindi. İşlem kaydına yazıldı.');
+    }
+
+    /** Satıcının mağaza görselini (logo ya da slayt/afiş) kaldırır; işlem kaydına yazılır. */
+    public function removeStoreImage(Request $r): Response
+    {
+        $id = (int) $r->param('id');
+        $what = $r->str('block') !== '' ? (string) (int) $r->str('block') : ($r->str('logo') === '1' ? 'logo' : '');
+        if ($what === '' || $what === '0') {
+            return $this->redirect("/yonetim/saticilar/$id", 'Kaldırılacak görseli seçin.', 'error');
+        }
+        $err = $this->app->container->get('vendor.store_design')->removeImage($id, $what, $r->str('reason'), (int) $this->app->auth()->id());
+        return $err ? $this->redirect("/yonetim/saticilar/$id", $err, 'error') : $this->redirect("/yonetim/saticilar/$id", 'Görsel mağaza sayfasından kaldırıldı.');
     }
 
     /** @return array<int, string> */

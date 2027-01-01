@@ -73,6 +73,7 @@ final class Module extends BaseModule
         $c->set('vendor.worklist', fn() => new Worklist($app));
         $c->set('vendor.commission_invoices', fn() => new CommissionInvoices($app));
         $c->set('vendor.analytics', fn() => new VendorAnalytics($app));
+        $c->set('vendor.store_design', fn() => new StoreDesign($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
         $app->middleware('vendor', function (Request $r, callable $next) use ($app) {
@@ -678,6 +679,8 @@ final class Module extends BaseModule
         $r->group('/satici-paneli/magaza', ['vendor', 'vendorperm:store'], function (Router $r) {
             $r->get('', [StoreSettingsController::class, 'form']);
             $r->post('', [StoreSettingsController::class, 'save']);
+            $r->get('/tasarim', [\Sp\Modules\Vendor\Panel\StoreDesignController::class, 'form']);
+            $r->post('/tasarim', [\Sp\Modules\Vendor\Panel\StoreDesignController::class, 'save']);
         });
         $r->get('/satici-paneli/davet', [DashboardController::class, 'invite'])->middleware('vendor');
         $r->group('/satici-paneli/sikayetler', ['vendor', 'vendorperm:products'], function (Router $r) {
@@ -710,6 +713,7 @@ final class Module extends BaseModule
             $r->post('/yeni', [VendorsController::class, 'store']);
             $r->get('/{id:int}', [VendorsController::class, 'show']);
             $r->post('/{id:int}/sil', [VendorsController::class, 'remove']);
+            $r->post('/{id:int}/magaza-gorseli', [VendorsController::class, 'removeStoreImage']);
             $r->post('/{id:int}/onayla', [VendorsController::class, 'approve']);
             $r->post('/{id:int}/reddet', [VendorsController::class, 'reject']);
             $r->post('/{id:int}/askiya-al', [VendorsController::class, 'suspend']);

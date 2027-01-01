@@ -1,4 +1,5 @@
 <?php /** @var array $v @var bool $following @var array $reviews @var array $summary */ use Sp\Modules\Vendor\Scores; ?>
+<?php if (empty($hideFollow)): ?>
 <div class="store-trust" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px">
     <span class="badge" title="Zamanında kargo, iptal oranı, soru cevaplama ve müşteri puanından hesaplanır">Satıcı puanı: <strong><?= e(Scores::format($v['score'] === null ? null : (float) $v['score'])) ?></strong></span>
     <span class="muted small"><?= (int) $v['follower_count'] ?> takipçi</span>
@@ -7,6 +8,7 @@
         <button class="btn <?= $following ? 'btn-light' : 'btn-primary' ?> btn-sm" aria-pressed="<?= $following ? 'true' : 'false' ?>"><?= $following ? 'Takip ediliyor' : 'Mağazayı takip et' ?></button>
     </form>
 </div>
+<?php endif; ?>
 <?php if ($reviews): ?>
 <details class="store-reviews small"><summary>Mağaza değerlendirmeleri: <?= e(str_replace('.', ',', (string) $summary['avg'])) ?> / 5 (<?= (int) $summary['count'] ?>)</summary>
     <?php foreach ($reviews as $rv): ?>
