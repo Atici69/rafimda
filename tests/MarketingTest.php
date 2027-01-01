@@ -288,7 +288,16 @@ final class MarketingTest extends TestCase
         $home = $this->request('GET', '/')->body;
         $this->assertContains('deal-marquee', $home);
         $this->assertSame(18, substr_count($home, 'deal-clock'), 'şerit geniş ekranda da kesintisiz dönsün diye iki eş yarı, her yarıda 9 kart');
-        $this->assertSame(15, substr_count($home, 'aria-hidden="true" inert'), 'kopyalar ekran okuyucudan gizli');
+        $this->assertSame(15, substr_count($home, 'aria-hidden="true" data-deal-clone'), 'kopyalar ekran okuyucudan gizli');
+        // kopya kartlar tıklanmalı: şerit kayınca ekranda çoğunlukla kopyalar durur (canlıda "fırsat ürünleri tıklanmıyor" hatası)
+        $this->assertNotContains(' inert', $home, 'inert kopyaya tıklamayı engeller');
+        preg_match_all('~<article class="deal deal-card" aria-hidden="true" data-deal-clone>.*?</article>~s', $home, $clones);
+        $this->assertSame(15, count($clones[0]));
+        foreach ($clones[0] as $cl) {
+            $this->assertSame(1, preg_match('~<a class="deal-media" href="[^"]+/urun/[^"]+" tabindex="-1">~', $cl), 'kopyadaki görsel ürüne gider');
+            $this->assertSame(1, preg_match('~<a class="deal-title" href="[^"]+/urun/[^"]+" tabindex="-1">~', $cl), 'kopyadaki ad ürüne gider');
+            $this->assertContains('name="product_id"', $cl, 'kopyadan da sepete eklenir');
+        }
         $this->assertContains('Tümünü gör', $home);
         $this->assertContains('data-deal-prev', $home);
         $this->assertContains('data-deal-next', $home);
