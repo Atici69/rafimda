@@ -177,11 +177,33 @@ $table = function (string $dim, array $rows, string $title, bool $money = true) 
             <?php endforeach; ?></tbody></table></section>
     </div>
 
+<?php elseif ($tab === 'dagilim'): ?>
+    <?php $groupTable = function (array $rows, string $param, string $empty) use ($n, $pct, $base, $q): string {
+        if (!$rows) {
+            return '<p class="muted">' . e($empty) . '</p>';
+        }
+        $h = '<div class="table-wrap"><table class="table"><thead><tr><th>Ad</th><th class="right">Bakılan ürün</th><th class="right">Görüntülenme</th><th class="right">Bakan ziyaret</th>'
+            . '<th class="right">Sepete ekleyen</th><th class="right">Sepete dönüşüm</th><th class="right">Favori</th><th class="right">Satılan</th><th class="right">Satış tutarı</th></tr></thead><tbody>';
+        foreach ($rows as $x) {
+            $h .= '<tr><td><a href="' . e($base . $q(['sekme' => 'urunler', $param => $x['id'], 'satici' => $param === 'satici' ? $x['id'] : null, 'kategori' => $param === 'kategori' ? $x['id'] : null])) . '">' . e($x['name']) . '</a></td>'
+                . '<td class="right">' . $n($x['products']) . '</td><td class="right">' . $n($x['views']) . '</td><td class="right">' . $n($x['viewers']) . '</td>'
+                . '<td class="right">' . $n($x['carters']) . '</td><td class="right">' . $pct($x['cart_rate']) . '</td><td class="right">' . $n($x['favorites']) . '</td>'
+                . '<td class="right">' . $n($x['sold']) . '</td><td class="right">' . e(money((float) $x['amount'])) . '</td></tr>';
+        }
+        return $h . '</tbody></table></div>';
+    }; ?>
+    <?php if ($vendors): ?><section class="card"><div class="card-head"><h2>Satıcılara göre</h2><span class="muted small">adına tıklayınca o satıcının ürünleri</span></div>
+        <?= $groupTable($vendors, 'satici', '') ?></section><?php endif; ?>
+    <section class="card"><div class="card-head"><h2>Kategorilere göre</h2>
+        <span class="small"><?= $level === 'leaf' ? '<a href="' . e($base . $q(['seviye' => null])) . '">Ana kategori</a> · <strong>Alt kategori</strong>' : '<strong>Ana kategori</strong> · <a href="' . e($base . $q(['seviye' => 'alt'])) . '">Alt kategori</a>' ?></span></div>
+        <?= $groupTable($categories, 'kategori', 'Bu dönemde ürün hareketi yok.') ?></section>
+    <p class="muted small">Satış adedi ve tutarı, bu dönemde ödenmiş siparişlerden; görüntüleme ve sepet sayıları çerez onayı veren ziyaretçilerden gelir.</p>
 <?php elseif ($tab === 'urunler'): ?>
     <section class="card">
         <div class="card-head"><h2>Ürünler</h2>
             <span class="small">Sırala: <?php foreach (['views' => 'Görüntülenme', 'cart_qty' => 'Sepete eklenen adet', 'favorites' => 'Favori', 'sold' => 'Satılan', 'removed' => 'Sepetten çıkarılan'] as $k => $v): ?>
                 <?= $sort === $k ? '<strong>' . $v . '</strong>' : '<a href="' . e($base . $q(['sira' => $k])) . '">' . $v . '</a>' ?> &nbsp;<?php endforeach; ?></span></div>
+        <?php if (!empty($onlyLabel)): ?><p class="small"><strong><?= e($onlyLabel) ?></strong> · <a href="<?= e($base . $q(['satici' => null, 'kategori' => null])) ?>">bütün ürünler</a></p><?php endif; ?>
         <?php if (!$products): ?><p class="muted">Bu dönemde ürün hareketi yok.</p><?php else: ?>
         <div class="table-wrap"><table class="table"><thead><tr><th>Ürün</th><th class="right">Görüntülenme</th><th class="right">Bakan ziyaret</th><th class="right">Sepete ekleyen</th>
             <th class="right" title="Ürüne bakan ziyaretlerin yüzde kaçı sepete ekledi">Sepete dönüşüm</th><th class="right">Sepetten çıkarılan</th><th class="right">Favori</th>

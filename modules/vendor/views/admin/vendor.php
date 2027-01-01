@@ -88,6 +88,20 @@ use Sp\Modules\Vendor\VendorAuth;
                     <label>Onay için KAPAT yazın<input name="confirm" required autocomplete="off"></label><button class="btn btn-danger btn-block">Kalıcı kapat</button></form></details>
         <?php endif; ?>
     </section>
+    <?php $del = $deletion ?? ['mode' => 'none', 'blockers' => [], 'records' => []]; ?>
+    <?php if ($del['mode'] === 'delete'): ?><section class="card"><h2>Satıcıyı sil</h2>
+        <p class="small">Silinince mağaza, ürünleri, belgeleri ve kullanıcıları <strong>tamamen silinir</strong>; geri alınamaz.</p>
+        <?php if ($del['records']): ?><p class="small">Bu satıcının geçmiş kayıtları da silinecek (<?php $parts = []; foreach ($del['records'] as $l => $c) { $parts[] = (int) $c . ' ' . $l; } echo e(implode(', ', $parts)); ?>).
+            Vergi ve ticaret mevzuatı sipariş, fatura ve hakediş kayıtlarının yıllarca saklanmasını ister; silmeden önce gerekiyorsa Dışa aktar ile bir kopyasını alın. Müşterilerin kendi siparişleri silinmez.</p><?php endif; ?>
+        <?php if ($del['blockers']): ?><div class="alert alert-warning"><strong>Önce kapanması gerekenler:</strong><ul><?php foreach ($del['blockers'] as $b): ?><li><?= e($b) ?></li><?php endforeach; ?></ul></div>
+        <?php else: ?>
+        <details><summary class="small">Satıcıyı tamamen sil</summary>
+            <form class="form" method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/sil')) ?>"><?= csrf_field() ?>
+                <label>Sebep (işlem kaydına yazılır)<textarea name="reason" rows="2" maxlength="2000"></textarea></label>
+                <label>Onay için SİL yazın<input name="confirm" required autocomplete="off"></label>
+                <button class="btn btn-danger btn-block" data-confirm="<?= e($v['name'] . ', ürünleri ve bütün kayıtları tamamen silinecek. Geri alınamaz. Emin misiniz?') ?>">Tamamen sil</button></form></details>
+        <?php endif; ?>
+    </section><?php endif; ?>
     <?php if ($v['status'] === 'approved'): ?><section class="card"><h2>Vitrin</h2>
         <form method="post" action="<?= e(url('/yonetim/saticilar/' . $v['id'] . '/one-cikar')) ?>"><?= csrf_field() ?><input type="hidden" name="featured" value="<?= !empty($v['featured']) ? '0' : '1' ?>">
             <button class="btn btn-light btn-block"><?= !empty($v['featured']) ? 'Öne çıkanlardan çıkar' : 'Ana sayfada öne çıkar' ?></button></form></section><?php endif; ?>

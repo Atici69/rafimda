@@ -72,6 +72,7 @@ final class Module extends BaseModule
         $c->set('vendor.reports', fn() => new Reports($app));
         $c->set('vendor.worklist', fn() => new Worklist($app));
         $c->set('vendor.commission_invoices', fn() => new CommissionInvoices($app));
+        $c->set('vendor.analytics', fn() => new VendorAnalytics($app));
 
         // Satıcı paneli ara katmanları: giriş ve rol izni
         $app->middleware('vendor', function (Request $r, callable $next) use ($app) {
@@ -80,6 +81,14 @@ final class Module extends BaseModule
                     throw new HttpException(401);
                 }
                 return Response::redirect(url('/satici-paneli/giris?donus=' . rawurlencode($r->path)));
+            }
+            // Yönetimin eklediği satıcı: sözleşmeyi ilk girişte kendisi onaylar
+            $v = $app->container->get('vendor.auth')->user()['vendor'] ?? [];
+            if (($v['contract_version'] ?? '') === Vendors::CONTRACT_PENDING && $r->path !== '/satici-paneli/sozlesme') {
+                if ($r->wantsJson()) {
+                    throw new HttpException(403, 'Önce satıcı sözleşmesini onaylayın.');
+                }
+                return Response::redirect(url('/satici-paneli/sozlesme'));
             }
             return $next($r);
         });
@@ -583,6 +592,8 @@ final class Module extends BaseModule
         $r->get('/satici-paneli/giris', [AuthController::class, 'loginForm']);
         $r->post('/satici-paneli/giris', [AuthController::class, 'login'])->middleware('throttle:10,300');
         $r->post('/satici-paneli/cikis', [AuthController::class, 'logout']);
+        $r->get('/satici-paneli/sozlesme', [\Sp\Modules\Vendor\Panel\ContractController::class, 'show'])->middleware('vendor');
+        $r->post('/satici-paneli/sozlesme', [\Sp\Modules\Vendor\Panel\ContractController::class, 'accept'])->middleware('vendor');
         $r->get('/satici-paneli/dogrulama', [AuthController::class, 'codeForm']);
         $r->post('/satici-paneli/dogrulama', [AuthController::class, 'code'])->middleware('throttle:10,300');
         $r->get('/satici-paneli/sifremi-unuttum', [AuthController::class, 'forgotForm']);
@@ -695,7 +706,10 @@ final class Module extends BaseModule
         // Yönetim paneli
         $r->group('/yonetim/saticilar', ['auth', 'perm:vendor.manage'], function (Router $r) {
             $r->get('', [VendorsController::class, 'index'])->name('admin.vendors');
+            $r->get('/yeni', [VendorsController::class, 'create']);
+            $r->post('/yeni', [VendorsController::class, 'store']);
             $r->get('/{id:int}', [VendorsController::class, 'show']);
+            $r->post('/{id:int}/sil', [VendorsController::class, 'remove']);
             $r->post('/{id:int}/onayla', [VendorsController::class, 'approve']);
             $r->post('/{id:int}/reddet', [VendorsController::class, 'reject']);
             $r->post('/{id:int}/askiya-al', [VendorsController::class, 'suspend']);
@@ -710,6 +724,7 @@ final class Module extends BaseModule
         $r->get('/yonetim/kararlar', [AdminComplianceController::class, 'decisions'])->middleware('auth', 'perm:vendor.manage');
         $r->get('/yonetim/pazaryeri-raporlari', [AdminReportsController::class, 'index'])->middleware('auth', 'perm:vendor.payouts');
         $r->get('/satici-paneli/raporlar', [PanelReportsController::class, 'index'])->middleware('vendor', 'vendorperm:finance');
+        $r->get('/satici-paneli/analiz', [\Sp\Modules\Vendor\Panel\AnalyticsController::class, 'index'])->middleware('vendor', 'vendorperm:products');
         $r->get('/yonetim/marka-talepleri', [\Sp\Modules\Vendor\Admin\RiskController::class, 'brands'])->middleware('auth', 'perm:vendor.products');
         $r->post('/yonetim/marka-talepleri/{id:int}', [\Sp\Modules\Vendor\Admin\RiskController::class, 'decideBrand'])->middleware('auth', 'perm:vendor.products');
         $r->get('/yonetim/risk-uyarilari', [\Sp\Modules\Vendor\Admin\RiskController::class, 'alerts'])->middleware('auth', 'perm:vendor.manage');
