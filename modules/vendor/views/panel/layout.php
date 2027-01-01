@@ -47,6 +47,10 @@ $icon = fn(string $n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="
     <header class="adm-top">
         <button class="adm-burger" type="button" data-toggle="#adm-side" aria-label="Menü">☰</button>
         <h1><?= e($title) ?></h1>
+        <form class="panel-search" method="get" action="<?= e(url('/satici-paneli/ara')) ?>" role="search" data-panel-search="<?= e(url('/satici-paneli/ara')) ?>">
+            <input type="search" name="q" placeholder="Panelde ara (Ctrl+K)" aria-label="Panelde ara" autocomplete="off" value="<?= e((string) ($_GET['q'] ?? '')) ?>">
+            <div class="panel-search-drop" hidden></div>
+        </form>
         <div class="adm-top-right">
             <?php if (Vendors::visible($vendor)): ?><a class="btn btn-ghost" href="<?= e(url('/magaza/' . $vendor['slug'])) ?>" target="_blank" rel="noopener">Mağazamı aç ↗</a><?php endif; ?>
             <span class="adm-user"><?= e($vendor['name']) ?> · <?= e($user['name']) ?></span>

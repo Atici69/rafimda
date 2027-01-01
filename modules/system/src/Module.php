@@ -78,6 +78,7 @@ final class Module extends BaseModule
                 $r->post('/roller', [UsersController::class, 'saveRoles']);
             });
 
+            $r->get('/ara', [SearchController::class, 'index'])->middleware('throttle:120,60');
             $r->get('/ayarlar', [SettingsController::class, 'index'])->name('admin.settings')->middleware('perm:system.settings');
             $r->post('/ayarlar', [SettingsController::class, 'save'])->middleware('perm:system.settings');
 

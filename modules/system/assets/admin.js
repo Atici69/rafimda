@@ -94,3 +94,56 @@ document.querySelectorAll('.adm-group').forEach((g) => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label); else label();
 })();
+
+// Panel araması (yönetim ve satıcı paneli): yazdıkça gruplu sonuç, Ctrl+K ya da / ile açılır, oklarla gezilir
+document.querySelectorAll('[data-panel-search]').forEach((form) => {
+  const input = form.querySelector('input[name="q"]');
+  const drop = form.querySelector('.panel-search-drop');
+  let timer = null; let seq = 0; let active = -1;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const links = () => [...drop.querySelectorAll('a')];
+  const mark = (i) => { const l = links(); l.forEach((a, k) => a.classList.toggle('is-active', k === i)); active = i; l[i]?.scrollIntoView({ block: 'nearest' }); };
+  const close = () => { drop.hidden = true; active = -1; };
+  const run = async () => {
+    const q = input.value.trim();
+    if (q.length < 2) { close(); return; }
+    const my = ++seq;
+    try {
+      const res = await fetch(form.dataset.panelSearch + '?json=1&q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      if (my !== seq) return;
+      drop.innerHTML = data.groups.length ? data.groups.map((g) => '<div class="psd-group"><div class="psd-title">' + esc(g.title) + '</div>'
+        + g.items.map((it) => '<a href="' + esc(it.url) + '"><strong>' + esc(it.label) + '</strong>' + (it.note ? '<span>' + esc(it.note) + '</span>' : '') + '</a>').join('') + '</div>').join('')
+        + '<a class="psd-all" href="' + esc(form.action + '?q=' + encodeURIComponent(q)) + '">Tüm sonuçlar</a>'
+        : '<div class="psd-empty">Sonuç yok. Başka bir sözcük deneyin.</div>';
+      drop.hidden = false; active = -1;
+    } catch (e) { /* bağlantı yoksa form gönderimi çalışır */ }
+  };
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 180); });
+  input.addEventListener('focus', () => { if (drop.innerHTML && input.value.trim().length >= 2) drop.hidden = false; });
+  input.addEventListener('keydown', (e) => {
+    const l = links();
+    if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); mark(Math.min(l.length - 1, active + 1)); }
+    else if (e.key === 'ArrowUp' && l.length) { e.preventDefault(); mark(Math.max(0, active - 1)); }
+    else if (e.key === 'Enter' && active >= 0 && l[active]) { e.preventDefault(); window.location.href = l[active].href; }
+    else if (e.key === 'Escape') { close(); input.blur(); }
+  });
+  document.addEventListener('click', (e) => { if (!form.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) { e.preventDefault(); input.focus(); input.select(); }
+  });
+});
+
+// Aramadan gelinen ayar kutusu: sayfada kaydırılır ve kısa süre vurgulanır
+(() => {
+  const h = decodeURIComponent(window.location.hash || '');
+  if (!h.startsWith('#ayar-')) return;
+  const el = document.getElementById(h.slice(1));
+  if (!el) return;
+  el.closest('details')?.setAttribute('open', '');
+  el.classList.add('is-found');
+  el.scrollIntoView({ block: 'center' });
+  el.querySelector('input,select,textarea')?.focus({ preventScroll: true });
+  setTimeout(() => el.classList.remove('is-found'), 4000);
+})();
