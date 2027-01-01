@@ -21,6 +21,7 @@ $pageUrl = function (int $n) use ($query) {
 ?>
 <div class="container">
     <?= $this->insert('partials/crumbs', ['breadcrumbs' => $breadcrumbs]) ?>
+    <?= $bandHtml ?? '' /* mağaza sayfasının üst bandı (modül kaçışlar) */ ?>
     <div class="listing">
         <form class="filters" id="filters" method="get">
             <?php if ($q('q') !== ''): ?><input type="hidden" name="q" value="<?= e($q('q')) ?>"><?php endif; ?>

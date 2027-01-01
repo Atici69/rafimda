@@ -124,7 +124,7 @@ final class SellerTrustTest extends TestCase
         $this->assertContains('Takip ettiğim mağazalar', $this->request('GET', '/hesabim')->body);
         $this->request('POST', '/magaza/' . $slug . '/takip');
         $this->assertSame(0, (int) $db->value('SELECT follower_count FROM vendors WHERE id = ?', [$a]));
-        $this->assertContains('Mağazayı takip et', $this->request('GET', '/magaza/' . $slug)->body);
+        $this->assertContains('>Takip et<', $this->request('GET', '/magaza/' . $slug)->body);
     }
 
     public function testSellerScore(): void
@@ -165,7 +165,7 @@ final class SellerTrustTest extends TestCase
         $this->assertSame(6.3, $scores->compute($a)['score'], '10 × (0,233 + 0 + 0,15 + 0,25)');
         $this->assertSame(1, $scores->refreshAll());
         $this->assertSame(6.3, (float) $db->value('SELECT score FROM vendors WHERE id = ?', [$a]));
-        $this->assertContains('Satıcı puanı: <strong>6,3</strong>', $this->request('GET', '/magaza/' . $db->value('SELECT slug FROM vendors WHERE id = ?', [$a]))->body);
+        $this->assertContains('Satıcı puanı <strong>6,3</strong>', $this->request('GET', '/magaza/' . $db->value('SELECT slug FROM vendors WHERE id = ?', [$a]))->body);
         $this->assertContains('6,3', $this->request('GET', '/satici-paneli/degerlendirmeler')->body);
     }
 }
