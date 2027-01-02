@@ -4,16 +4,21 @@ Tarih: 2 Ocak 2027 (ilk sürüm 29 Aralık 2026). Bu belgede yalnızca gerçekte
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (469 test). Son tur ana dalın 183d54d commit'inde (1 Ocak 2027 gecesi) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (472 test). Son tur ana dalın fe7b7c0 commit'inde (2 Ocak 2027) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 469 geçti, 0 başarısız | 129 sn |
-| 8.3.6 | MariaDB 10.11.14 | 469 geçti, 0 başarısız | 664 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 469 geçti, 0 başarısız | 132 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 469 geçti, 0 başarısız | 642 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 469 geçti, 0 başarısız | 139 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 469 geçti, 0 başarısız | 643 sn |
+| 8.3.6 | SQLite (bellekte) | 472 geçti, 0 başarısız | 90 sn |
+| 8.3.6 | MariaDB 10.11.14 | 472 geçti, 0 başarısız | 318 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 472 geçti, 0 başarısız | 79 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 472 geçti, 0 başarısız | 328 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 472 geçti, 0 başarısız | 79 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 472 geçti, 0 başarısız | 324 sn |
+
+Ürünleri toplu sil (2 Ocak 2027, ProductPurgeTest ve SupurgeciStoreTest::testPurgedProductsAreNotImportedAgain, ayrıca elle): 19:54 paketi kuruldu,
+Süpürgeci aktarımı örnek beslemeyle çalıştırıldı, yeni paket eski önbellekle üstüne açıldı (yedek alındı, yönetimde 700 sayfa hatasız). Tarayıcıda iki yedek
+parça kategorisi seçildi, sayfa "5 ürün silinecek · Süpürgeci: 5 ürün" gösterdi, SİL yazılınca 5 ürün fotoğraflarıyla silindi; aktarım yeniden çalışınca
+5'i "atlandı" sayıldı ve geri gelmedi, öteki ürünler açık ve stoklu kaldı.
 
 2 Ocak 2027 paketinin denemeleri: canlı sitenin ürün beslemesinden (rafimda.com.tr/feed/urunler.xml) alınan gerçek açıklamalar
 (PHILIPS, Roborock S9/Qrevo, MOVA, Bosch, Dyson, Samsung, RD1, Mioji) ayrıştırıldı ve testlere kondu (DescriptionTemplateTest). Sunucu önbelleği
