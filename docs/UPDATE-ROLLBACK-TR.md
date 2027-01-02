@@ -14,7 +14,12 @@ Yeni sürüm yine `rafimda-natro-ready.zip` olarak gelir. Veritabanı değişikl
    sonra güncellemeleri kendiliğinden uygular. Bu birkaç saniye sürer; o sırada gelen ziyaretçiler "Site güncelleniyor" sayfası görür
    ve sayfa kendiliğinden yenilenir. Cron önce çalışırsa güncellemeyi o yapar.
    Elle uygulamak isterseniz: Panel › Sistem › Modüller › **Veritabanı güncellemelerini uygula**.
-5. **Kontrol edin:** ana sayfa, bir ürün sayfası, sepet, yönetim ve satıcı paneli. Sistem › Sistem durumu'nda kırmızı satır olmamalı.
+   Sunucunun PHP önbelleği (OPcache) değişen dosyaların eski hâlini çalıştırmayı sürdürebilir (1 Ocak 2027'de canlıda görüldü:
+   yeni dosyalar sunucudaydı ama yeni sayfalar 404 veriyordu). 2 Ocak 2027 ve sonraki paketler güncelleme sırasında bu önbelleği
+   kendiliğinden yeniler; eski kod çalışırsa da bunu fark edip yeniler. Önbellek yenilemesi sunucuda kapalıysa ve yeni sürüm hâlâ
+   görünmüyorsa cPanel › Select PHP Version'da PHP sürümünü bir kez değiştirip geri almak PHP'yi yeniden başlatır.
+5. **Kontrol edin:** ana sayfa, bir ürün sayfası, sepet, yönetim ve satıcı paneli. Yeni sürümün çalıştığını yönetim panelinin üst
+   çubuğundaki "Panelde ara" kutusundan ve Katalog menüsündeki "Ürün açıklaması şablonu" sayfasından anlayabilirsiniz. Sistem › Sistem durumu'nda kırmızı satır olmamalı.
    Sistem › Modüller sayfasında "kurulu" ve dosyadaki sürüm aynı görünmeli.
 6. Bakım modunu kapatın.
 
