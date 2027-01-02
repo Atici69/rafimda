@@ -514,7 +514,8 @@ final class Importer
             [$deactivated, $note] = $h->missing($s, $run);
             $mode = 'none';
         }
-        $linked = (int) $this->db()->value('SELECT COUNT(*) FROM import_links WHERE source_id = ?', [$s['id']]);
+        // toplu silinen (blocked) bağlantılar sayılmaz: kaynakta hâlâ görünseler de ürünleri yok
+        $linked = (int) $this->db()->value('SELECT COUNT(*) FROM import_links WHERE source_id = ? AND blocked = 0', [$s['id']]);
         $seenNow = (int) $this->db()->value('SELECT COUNT(*) FROM import_links WHERE source_id = ? AND last_run_id = ?', [$s['id'], $runId]);
         $missing = $linked - $seenNow;
         if ($mode !== 'none' && $missing > 0) {
@@ -522,7 +523,7 @@ final class Importer
             if ($seenNow < $linked * 0.5 || (int) $run['errors'] > max(20, (int) $run['total'] * 0.3)) {
                 $note = "$missing ürün kaynakta görünmedi ama dosya eksik ya da hatalı göründüğü için kapatılmadı.";
             } else {
-                $ids = array_map('intval', array_column($this->db()->all('SELECT product_id FROM import_links WHERE source_id = ? AND last_run_id != ?', [$s['id'], $runId]), 'product_id'));
+                $ids = array_map('intval', array_column($this->db()->all('SELECT product_id FROM import_links WHERE source_id = ? AND last_run_id != ? AND blocked = 0', [$s['id'], $runId]), 'product_id'));
                 foreach (array_chunk($ids, 500) as $chunk) {
                     $in = implode(',', $chunk);
                     if ($mode === 'passive') {
@@ -592,6 +593,9 @@ final class Importer
             return ['error', 0, 'Ürün adı boş', '', $ext];
         }
         $link = $this->db()->first('SELECT * FROM import_links WHERE source_id = ? AND external_id = ?', [$s['id'], $ext]);
+        if ($link && !empty($link['blocked'])) {
+            return ['skipped', 0, 'Yönetimden toplu silindi; yeniden eklenmez', $r['name'], $ext];
+        }
         $productId = $link ? (int) $link['product_id'] : 0;
         if ($productId && !$this->db()->value('SELECT id FROM products WHERE id = ?', [$productId])) {
             $productId = 0;   // ürün elle silinmiş: yeniden oluşturulur
@@ -701,6 +705,9 @@ final class Importer
         $o = $s['options'];
         $groupKey = 'grup:' . $r['group'];
         $link = $this->db()->first('SELECT * FROM import_links WHERE source_id = ? AND external_id = ?', [$s['id'], $groupKey]);
+        if ($link && !empty($link['blocked'])) {
+            return ['skipped', 0, 'Yönetimden toplu silindi; yeniden eklenmez', $r['name'], $r['external_id']];
+        }
         $productId = $link ? (int) $link['product_id'] : 0;
         if ($productId && !$this->db()->value('SELECT id FROM products WHERE id = ?', [$productId])) {
             $productId = 0;

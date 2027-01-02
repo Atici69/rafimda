@@ -99,6 +99,29 @@ final class SupurgeciStoreTest extends TestCase
         $this->assertSame(6, (int) $db->value("SELECT COUNT(*) FROM jobs WHERE type = 'importer.images'"));
     }
 
+    /** Yakup, 2 Ocak 2027: toplu silinen Süpürgeci ürünleri aktarım "bir daha getirmesin"; öteki ürünler stoksuz ya da kapalı kalmasın. */
+    public function testPurgedProductsAreNotImportedAgain(): void
+    {
+        $app = $this->app();
+        $db = $app->db();
+        [$vid, $sid] = $this->source($app);
+        $imp = $app->container->get('importer');
+        $imp->runNow($sid);
+        $parts = [(int) $db->value("SELECT id FROM categories WHERE name = 'Robot Süpürge Yedek Parça'"), (int) $db->value("SELECT id FROM categories WHERE name = 'Süpürge Yedek Parça'")];
+        $purge = $app->container->get('catalog.purge');
+        $this->assertSame(2, $purge->count($parts));
+        $this->assertSame([['name' => 'Süpürgeci', 'n' => 2]], $purge->byVendor($parts), 'önizlemede satıcı adı');
+        $res = $purge->step($parts);
+        $this->assertSame(['deleted' => 2, 'remaining' => 0], $res);
+        $db->update('import_sources', ['last_run_at' => null], ['id' => $sid]);
+        $run = $imp->runNow($sid);
+        $this->assertSame('done', $run['status'], (string) $run['message']);
+        $this->assertSame(0, (int) $run['created']);
+        $this->assertSame(2, (int) $run['skipped']);
+        $this->assertSame(0, $purge->count($parts), 'silinen parçalar geri gelmedi');
+        $this->assertSame(4, (int) $db->value('SELECT COUNT(*) FROM products WHERE vendor_id = ? AND active = 1 AND stock > 0', [$vid]), 'öteki ürünler açık ve stoklu');
+    }
+
     public function testSparePartsCanBeSwitchedOffAndBackOn(): void
     {
         $app = $this->app();

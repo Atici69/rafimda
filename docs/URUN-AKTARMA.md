@@ -32,3 +32,14 @@ Cloudflare ya da hosting bot koruması `/satici-feed/` adresini engellememeli.
 
 - **Pazaryeri › Satıcı aktarımları:** bütün aktarımlar, durdur/aç.
 - **Pazaryeri › Ürün onayı:** seçilenleri ya da bir satıcının bekleyen bütün ürünlerini tek seferde onayla.
+
+## Ürünleri toplu silme (2 Ocak 2027)
+
+Katalog › **Ürünleri toplu sil**: kategori seçilir (alt kategoriler dahil) ya da "Bütün ürünler" işaretlenir. Sayfa silinecek ürün sayısını,
+satıcılara göre dağılımını ve birkaç örnek adı gösterir; kutuya **SİL** yazılınca ürünler parça parça (her turda en çok 200 ürün ya da
+15 saniye) fotoğrafları, seçenekleri, yorumları, soruları, favori ve sepet kayıtlarıyla kalıcı olarak silinir. Çöp kutusuna kopya bırakılmaz.
+Geçmiş siparişler, satıcı hakedişleri, şikâyet ve itiraz kayıtları kalır.
+
+Aktarımla gelmiş ürünleri aktarım bir daha eklemez (Yakup'un kararı: "Bir daha getirmesin"): bağlantı kaydı `blocked` olarak kalır,
+aktarım raporunda "atlandı" sayılır. Kaynakta yeni çıkan ürünler yine gelir. Silinen ürünler "kaynakta görünmedi" sayılıp öteki ürünleri
+stoksuz bırakmaz. Yetki: `catalog.delete`.

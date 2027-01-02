@@ -92,7 +92,7 @@ final class Module extends BaseModule
         });
 
         // ---- çöp kutusu
-        $ev->on('product.deleting', fn(array $p) => $g()->trash((int) $p['id'], (array) $p['snapshot']));
+        $ev->on('product.deleting', fn(array $p) => empty($p['purge']) ? $g()->trash((int) $p['id'], (array) $p['snapshot']) : null);
         $app->scheduler()->every('growth.trash_purge', 1440, fn() => $g()->purgeTrash());
 
         // ---- pop-up

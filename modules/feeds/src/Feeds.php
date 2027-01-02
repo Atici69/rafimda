@@ -562,6 +562,10 @@ final class Feeds implements VendorHandler
             return ['error', 0, 'Barkod, stok kodu ya da ürün no yok; ürün tanınamadı', $r['name'], ''];
         }
         $link = $this->link($s, $ext);
+        if ($link && !empty($link['blocked'])) {
+            // yönetimden toplu silindi (Yakup, 2 Ocak 2027: "Bir daha getirmesin")
+            return ['skipped', 0, 'Yönetimden toplu silindi; yeniden eklenmez', $r['name'], $show];
+        }
         $productId = $link ? $this->own((int) $link['product_id'], $vendorId) : 0;
         if (!$productId) {
             $productId = $this->findOwn($vendorId, $r, $grouped ? $r['group'] : '');
@@ -1094,7 +1098,8 @@ final class Feeds implements VendorHandler
         }
         $db = $this->db();
         // yönetimin kapattığı bölümün ürünleri bilerek aktarılmadı: eksik sayılmaz
-        $hidden = ' AND product_id NOT IN (SELECT id FROM products WHERE source_hidden = 1)';
+        // toplu silinenler (blocked) de eksik sayılmaz: ürünleri bilerek silindi
+        $hidden = ' AND blocked = 0 AND product_id NOT IN (SELECT id FROM products WHERE source_hidden = 1)';
         $all = (int) $db->value('SELECT COUNT(*) FROM import_links WHERE source_id = ?' . $hidden, [$s['id']]);
         $gone = $db->all('SELECT id, product_id, variant_id FROM import_links WHERE source_id = ? AND last_run_id != ?' . $hidden, [$s['id'], $run['id']]);
         if (!$gone) {

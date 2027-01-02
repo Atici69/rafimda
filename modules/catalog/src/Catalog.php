@@ -632,7 +632,8 @@ final class Catalog
         $this->db()->insert('product_images', ['product_id' => $productId, 'media_id' => $mediaId, 'alt' => $alt, 'sort' => $sort]);
     }
 
-    public function delete(int $id): void
+    /** @param bool $purge toplu kalıcı silme: çöp kutusuna kopya bırakılmaz */
+    public function delete(int $id, bool $purge = false): void
     {
         $db = $this->db();
         $p = $db->first('SELECT id, sku, slug FROM products WHERE id = ?', [$id]);
@@ -644,7 +645,7 @@ final class Catalog
         foreach (['product_categories', 'product_images', 'product_options', 'product_variants'] as $t) {
             $snapshot[$t] = $db->all("SELECT * FROM $t WHERE product_id = ?", [$id]);
         }
-        $this->app->events()->dispatch('product.deleting', ['id' => $id, 'snapshot' => $snapshot]);
+        $this->app->events()->dispatch('product.deleting', ['id' => $id, 'snapshot' => $snapshot, 'purge' => $purge]);
         $db->transaction(function (Database $db) use ($id) {
             foreach (['product_categories', 'product_images', 'product_options', 'product_variants'] as $t) {
                 $db->delete($t, ['product_id' => $id]);
