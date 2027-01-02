@@ -1,21 +1,28 @@
 # Test sonuçları
 
-Tarih: 1 Ocak 2027 (ilk sürüm 29 Aralık 2026). Bu belgede yalnızca gerçekten çalıştırılan denemeler yazılıdır; çalıştırılamayanlar "Denenmedi" bölümündedir.
+Tarih: 2 Ocak 2027 (ilk sürüm 29 Aralık 2026). Bu belgede yalnızca gerçekten çalıştırılan denemeler yazılıdır; çalıştırılamayanlar "Denenmedi" bölümündedir.
 
 ## 1. Otomatik test takımı
 
-`php tests/run.php` (466 test). Son tur ana dalın defffcb commit'inde (1 Ocak 2027 akşamı) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
+`php tests/run.php` (469 test). Son tur ana dalın 183d54d commit'inde (1 Ocak 2027 gecesi) koşuldu; her birleşim temiz veritabanıyla baştan çalıştı.
 
 | PHP | Veritabanı | Sonuç | Süre |
 |---|---|---|---|
-| 8.3.6 | SQLite (bellekte) | 466 geçti, 0 başarısız | 111 sn |
-| 8.3.6 | MariaDB 10.11.14 | 466 geçti, 0 başarısız | 555 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 466 geçti, 0 başarısız | 103 sn |
-| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 465 geçti, 1 başarısız (aşağıda) | 486 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 466 geçti, 0 başarısız | 103 sn |
-| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 466 geçti, 0 başarısız | 492 sn |
+| 8.3.6 | SQLite (bellekte) | 469 geçti, 0 başarısız | 129 sn |
+| 8.3.6 | MariaDB 10.11.14 | 469 geçti, 0 başarısız | 664 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | SQLite (bellekte) | 469 geçti, 0 başarısız | 132 sn |
+| 8.2.37 (resmî PHP kaynağından derlendi) | MariaDB 10.11.14 | 469 geçti, 0 başarısız | 642 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | SQLite (bellekte) | 469 geçti, 0 başarısız | 139 sn |
+| 8.1.2 (Ubuntu 22.04 paketleri) | MariaDB 10.11.14 | 469 geçti, 0 başarısız | 643 sn |
 
-PHP 8.2 + MariaDB turunda MarketingTest::testDealRestartButtonAndAutoRotationKeepsSectionFull bir kez başarısız oldu: otomatik saatlik
+2 Ocak 2027 paketinin denemeleri: canlı sitenin ürün beslemesinden (rafimda.com.tr/feed/urunler.xml) alınan gerçek açıklamalar
+(PHILIPS, Roborock S9/Qrevo, MOVA, Bosch, Dyson, Samsung, RD1, Mioji) ayrıştırıldı ve testlere kondu (DescriptionTemplateTest). Sunucu önbelleği
+denemesi (OpcacheTest ve elle): Apache + PHP 8.1 sunucusunda opcache.validate_timestamps=0 ile 19:54 paketi (defffcb) kuruldu ve sayfalar
+önbelleğe alındı; yeni paket önbellek yenilemesi olmadan açıldığında eski kod çalışmayı sürdürdü (PHILIPS açıklaması bitişik kaldı), yenilemeyle
+ilk istekte yeni kod geldi (açıklama tabloya ayrıldı, şablon sayfası 3 ürünü saydı). Aynı kurulumda yönetimde 700, satıcı panelinde 56 sayfa
+hatasız açıldı; sepete ekleme ve ödeme sayfası çalıştı (gerçek ödeme kuruluşu denenmedi).
+
+1 Ocak akşamı turu (defffcb, 466 test): PHP 8.2 + MariaDB turunda MarketingTest::testDealRestartButtonAndAutoRotationKeepsSectionFull bir kez başarısız oldu: otomatik saatlik
 fırsatta biri bitince sıradaki ürün o turda başlamadı. Aynı test aynı ortamda 5 kez yeniden koşuldu, 5'inde de geçti; öteki beş ortamda
 ve önceki bütün turlarda geçmişti. Saniye sınırına bağlı, ara sıra görülen bir zamanlama durumu olduğunu düşünüyorum; bugünkü değişikliklerle
 ilgili değil. Canlıda etkisi, fırsat alanının bir zamanlanmış görev turu boyunca (en çok 5 dakika) bir ürün eksik kalmasıdır. İncelenmek üzere not edildi.
