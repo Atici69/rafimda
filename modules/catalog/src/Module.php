@@ -14,6 +14,7 @@ final class Module extends BaseModule
         $app->container->set('catalog', fn() => new Catalog($app));
         $app->container->set('catalog.attributes', fn() => new Attributes($app));
         $app->container->set('catalog.description', fn() => new DescriptionTemplate($app));
+        $app->container->set('catalog.purge', fn() => new ProductPurge($app));
 
         $ev = $app->events();
         // Medya silinmeden önce kullanım kontrolü
@@ -87,6 +88,8 @@ final class Module extends BaseModule
                 $r->post('/{id:int}/kopyala', [ProductsController::class, 'duplicate'])->middleware('perm:catalog.manage');
                 $r->post('/toplu', [ProductsController::class, 'bulk'])->middleware('perm:catalog.manage');
             });
+            $r->get('/urunleri-toplu-sil', [PurgeController::class, 'index'])->middleware('perm:catalog.delete');
+            $r->post('/urunleri-toplu-sil', [PurgeController::class, 'run'])->middleware('perm:catalog.delete');
             $r->get('/urun-aciklama-sablonu', [DescriptionTemplateController::class, 'index'])->middleware('perm:catalog.manage');
             $r->post('/urun-aciklama-sablonu', [DescriptionTemplateController::class, 'save'])->middleware('perm:catalog.manage');
             $r->group('/kategori-ozellikleri', ['perm:catalog.manage'], function (Router $r) {
@@ -132,6 +135,7 @@ final class Module extends BaseModule
         return [
             ['label' => 'Ürünler', 'url' => '/yonetim/urunler', 'icon' => 'box', 'permission' => 'catalog.view', 'order' => 100, 'group' => 'Katalog'],
             ['label' => 'Kategoriler', 'url' => '/yonetim/kategoriler', 'icon' => 'folder', 'permission' => 'catalog.manage', 'order' => 110, 'group' => 'Katalog'],
+            ['label' => 'Ürünleri toplu sil', 'url' => '/yonetim/urunleri-toplu-sil', 'icon' => 'trash', 'permission' => 'catalog.delete', 'order' => 114, 'group' => 'Katalog'],
             ['label' => 'Ürün açıklaması şablonu', 'url' => '/yonetim/urun-aciklama-sablonu', 'icon' => 'file', 'permission' => 'catalog.manage', 'order' => 113, 'group' => 'Katalog'],
             ['label' => 'Kategori özellikleri', 'url' => '/yonetim/kategori-ozellikleri', 'icon' => 'tag', 'permission' => 'catalog.manage', 'order' => 112, 'group' => 'Katalog'],
             ['label' => 'Markalar', 'url' => '/yonetim/markalar', 'icon' => 'tag', 'permission' => 'catalog.manage', 'order' => 120, 'group' => 'Katalog'],
